@@ -272,12 +272,12 @@ public abstract class LevelSessionData<P extends Props<?>> {
 		dataMap.set(InternalLevelData.BLOCK_GRAVITY, value);
 	}
 
-	public boolean getSmallGrassHitbox() {
-		return dataMap.get(InternalLevelData.SMALL_GRASS_HITBOX);
+	public boolean isSmallPlantHitbox() {
+		return dataMap.get(InternalLevelData.SMALL_PLANT_HITBOX);
 	}
 
-	public void setSmallGrassHitbox(boolean value) {
-		dataMap.set(InternalLevelData.SMALL_GRASS_HITBOX, value);
+	public void setSmallPlantHitbox(boolean value) {
+		dataMap.set(InternalLevelData.SMALL_PLANT_HITBOX, value);
 	}
 
 	public boolean getSoftBarriers() {

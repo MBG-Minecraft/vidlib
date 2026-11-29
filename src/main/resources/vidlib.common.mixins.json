@@ -16,6 +16,7 @@
 		"DataComponentsMixin",
 		"DimensionTypeMixin",
 		"DisplayEntityMixin",
+		"DoublePlantBlockMixin",
 		"EmoteCommandMixin",
 		"EntityEquipmentMixin",
 		"EntityFluidInteractionMixin",

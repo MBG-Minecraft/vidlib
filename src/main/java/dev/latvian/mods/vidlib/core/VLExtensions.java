@@ -159,7 +159,8 @@ public class VLExtensions {
 					packetCapture.disconnect(player.getUUID());
 				}
 			});
-			lookup.findStaticVarHandle(b, "isSmallTallGrassHitbox", Predicate.class).set((Predicate<BlockGetter>) level -> CommonGameEngine.INSTANCE.isSmallTallGrassHitbox(level));
+			lookup.findStaticVarHandle(b, "bypassPlantHitbox", Function4.class).set((Function4<BlockState, BlockGetter, BlockPos, CollisionContext, Boolean>) (state, level, pos, ctx) -> CommonGameEngine.INSTANCE.bypassPlantHitbox(state, level, pos, ctx));
+			lookup.findStaticVarHandle(b, "isSmallPlantHitbox", Predicate.class).set((Predicate<BlockGetter>) level -> CommonGameEngine.INSTANCE.isSmallPlantHitbox(level));
 			lookup.findStaticVarHandle(b, "disablePricklyBerryBushes", Function4.class).set((Function4<Level, BlockPos, BlockState, Entity, Boolean>) (level, pos, state, entity) -> CommonGameEngine.INSTANCE.disablePricklyBerryBushes(level, pos, state, entity));
 			lookup.findStaticVarHandle(b, "intersectsSolid", Function3.class).set((Function3<Level, @Nullable Entity, AABB, Boolean>) (level, entity, collisionBox) -> LevelSessionData.of(level).intersectsSolid(entity, collisionBox));
 			lookup.findStaticVarHandle(b, "collectShapesIntersecting", Function4.class).set((Function4<CollisionGetter, @Nullable Entity, AABB, List<VoxelShape>, Void>) (level, entity, collisionBox, list) -> {

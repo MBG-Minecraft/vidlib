@@ -247,7 +247,7 @@ public class ClientGameEngine {
 				capeTexture,
 				elytraTexture,
 				skinModel,
-				false
+				true
 			);
 		} else {
 			return original;

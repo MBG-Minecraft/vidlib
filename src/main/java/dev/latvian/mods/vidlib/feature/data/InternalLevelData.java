@@ -1,7 +1,5 @@
 package dev.latvian.mods.vidlib.feature.data;
 
-import dev.latvian.mods.klib.platform.PlatformHelper;
-import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.vidlib.feature.atmosphere.AtmospherePresets;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.environment.FluidPlane;
@@ -19,8 +17,8 @@ public interface InternalLevelData {
 	DataKey<LevelSessionData<?>, FluidPlane> FLUID_PLANE = DataKey.LEVEL.createDefault("fluid_plane", FluidPlane.DATA_TYPE, null);
 	DataKey<LevelSessionData<?>, Boolean> ICE_MELTS = DataKey.LEVEL.createBoolean("ice_melts", true);
 	DataKey<LevelSessionData<?>, Boolean> BLOCK_GRAVITY = DataKey.LEVEL.createBoolean("block_gravity", true);
-	DataKey<LevelSessionData<?>, Boolean> SMALL_GRASS_HITBOX = DataKey.LEVEL.createBoolean("small_grass_hitbox", PlatformHelper.INSTANCE.getPlatform() == PlatformType.NEOFORGE);
-	DataKey<LevelSessionData<?>, Boolean> SOFT_BARRIERS = DataKey.LEVEL.createBoolean("soft_barriers", PlatformHelper.INSTANCE.getPlatform() == PlatformType.NEOFORGE);
+	DataKey<LevelSessionData<?>, Boolean> SMALL_PLANT_HITBOX = DataKey.LEVEL.createBoolean("small_plant_hitbox", true);
+	DataKey<LevelSessionData<?>, Boolean> SOFT_BARRIERS = DataKey.LEVEL.createBoolean("soft_barriers", true);
 
 	@AutoInit
 	static void bootstrap() {

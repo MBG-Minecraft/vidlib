@@ -87,7 +87,8 @@ public class VLBridge {
 	public static Function3<AbstractArrow, Vec3, Vec3, Void> spawnArrowTrail;
 	public static BiConsumer<ServerPlayer, Consumer<Packet<? super ClientGamePacketListener>>> initialPlayerSync;
 	public static BiConsumer<MinecraftServer, ServerPlayer> playerRemoved;
-	public static Predicate<BlockGetter> isSmallTallGrassHitbox;
+	public static Function4<BlockState, BlockGetter, BlockPos, CollisionContext, Boolean> bypassPlantHitbox;
+	public static Predicate<BlockGetter> isSmallPlantHitbox;
 	public static Function4<Level, BlockPos, BlockState, Entity, Boolean> disablePricklyBerryBushes;
 	public static Function3<Level, @Nullable Entity, AABB, Boolean> intersectsSolid;
 	public static Function4<CollisionGetter, @Nullable Entity, AABB, List<VoxelShape>, Void> collectShapesIntersecting;

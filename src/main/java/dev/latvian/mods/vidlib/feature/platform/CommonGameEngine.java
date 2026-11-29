@@ -218,8 +218,12 @@ public class CommonGameEngine {
 		return null;
 	}
 
-	public boolean isSmallTallGrassHitbox(BlockGetter blockGetter) {
-		return blockGetter instanceof Level level && LevelSessionData.of(level).getSmallGrassHitbox();
+	public boolean bypassPlantHitbox(BlockState state, BlockGetter blockGetter, BlockPos pos, CollisionContext ctx) {
+		return false;
+	}
+
+	public boolean isSmallPlantHitbox(BlockGetter blockGetter) {
+		return blockGetter instanceof Level level && LevelSessionData.of(level).isSmallPlantHitbox();
 	}
 
 	public boolean isLadder(LevelReader level, BlockPos pos, BlockState state, LivingEntity entity) {
