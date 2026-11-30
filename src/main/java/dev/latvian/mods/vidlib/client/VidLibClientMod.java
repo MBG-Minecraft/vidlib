@@ -7,10 +7,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 @Mod(value = VidLib.ID, dist = Dist.CLIENT)
+@EventBusSubscriber(modid = VidLib.ID, value = Dist.CLIENT)
 public class VidLibClientMod {
 	public VidLibClientMod(ModContainer mod, IEventBus bus) {
 		VLPlatformHelper.INSTANCE = new VLClientNeoPlatformHelper(mod);
