@@ -295,6 +295,7 @@ tasks.register('buildIgniteJar', Jar) {
 
 	from(sourceSets.main.output) {
 		include 'dev/latvian/mods/vidlib/core/api/*'
+		include 'dev/latvian/mods/vidlib/core/api/bukkit/**'
 		include 'dev/latvian/mods/vidlib/core/mixin/common/**'
 		include 'dev/latvian/mods/vidlib/core/mixin/bukkit/**'
 		include 'ignite.mod.json', 'vidlib.accesswidener', 'vidlib.common.mixins.json', 'vidlib.bukkit.mixins.json'
