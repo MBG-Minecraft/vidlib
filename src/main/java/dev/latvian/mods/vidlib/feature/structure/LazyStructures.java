@@ -28,6 +28,13 @@ public class LazyStructures implements Supplier<List<StructureHolder>> {
 		this.resource = resource;
 	}
 
+	public LazyStructures(Identifier id, List<StructureHolder> structures) {
+		this.id = id;
+		this.path = null;
+		this.resource = null;
+		this.structures = structures;
+	}
+
 	@Override
 	public List<StructureHolder> get() {
 		if (structures == null) {

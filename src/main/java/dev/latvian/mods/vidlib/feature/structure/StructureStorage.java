@@ -4,8 +4,11 @@ import dev.latvian.mods.klib.registry.RefType;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.VidLibPaths;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -13,7 +16,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -50,6 +55,60 @@ public class StructureStorage extends SimplePreparableReloadListener<Map<Identif
 		}
 
 		return null;
+	}
+
+	public static boolean updateRuntime(Identifier id, BlockPos localPos, BlockState state) {
+		var lazy = CLIENT.get(id.toString());
+
+		if (lazy == null) {
+			lazy = findLocal(id);
+		}
+
+		if (lazy == null) {
+			VidLib.LOGGER.error("Cannot update structure " + id + ": not loaded");
+			return false;
+		}
+
+		var list = lazy.get();
+		var newList = new ArrayList<StructureHolder>(list.size());
+		var anyContainsPos = false;
+
+		for (var holder : list) {
+			if (!containsLocalPos(holder, localPos)) {
+				newList.add(holder);
+				continue;
+			}
+
+			anyContainsPos = true;
+			var blocks = new Long2ObjectOpenHashMap<BlockState>(holder.blocks());
+			var key = BlockPos.asLong(localPos.getX(), localPos.getY(), localPos.getZ());
+
+			if (state.isAir()) {
+				blocks.remove(key);
+			} else {
+				blocks.put(key, state);
+			}
+
+			newList.add(blocks.isEmpty() ? StructureHolder.EMPTY : new StructureHolder(blocks, holder.size()));
+		}
+
+		if (!anyContainsPos) {
+			VidLib.LOGGER.error("Cannot update structure " + id + ": position " + localPos + " is out of bounds");
+			return false;
+		}
+
+		CLIENT.put(id.toString(), new LazyStructures(id, newList));
+		return true;
+	}
+
+	private static boolean containsLocalPos(StructureHolder holder, BlockPos localPos) {
+		var size = holder.size();
+
+		if (localPos.getX() < 0 || localPos.getY() < 0 || localPos.getZ() < 0) {
+			return false;
+		}
+
+		return localPos.getX() < size.getX() && localPos.getY() < size.getY() && localPos.getZ() < size.getZ();
 	}
 
 	@Override
