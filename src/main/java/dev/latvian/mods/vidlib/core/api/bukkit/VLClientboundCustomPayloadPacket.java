@@ -2,6 +2,9 @@ package dev.latvian.mods.vidlib.core.api.bukkit;
 
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
@@ -14,8 +17,12 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Modifier;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface VLClientboundCustomPayloadPacket {
+	Set<String> NAMESPACES = Set.of("vidlib", "klib", "video");
+	RegistryAccess REGISTRY_ACCESS = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+
 	MethodHandle DISCARDED = findDiscarded();
 
 	@SuppressWarnings("rawtypes")
@@ -54,11 +61,11 @@ public interface VLClientboundCustomPayloadPacket {
 
 	@SuppressWarnings({"unchecked", "SimplifyOptionalCallChains"})
 	static CustomPacketPayload wrap(CustomPacketPayload payload) {
-		if (DISCARDED == null || payload instanceof DiscardedPayload || payload.type().id().getNamespace().equals("minecraft")) {
+		if (DISCARDED == null || payload instanceof DiscardedPayload || !NAMESPACES.contains(payload.type().id().getNamespace())) {
 			return payload;
 		}
 
-		var buf = Unpooled.buffer();
+		var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), REGISTRY_ACCESS);
 
 		try {
 			var codec = findCodec(payload.getClass()).orElse(null);
@@ -70,7 +77,7 @@ public interface VLClientboundCustomPayloadPacket {
 			var id = payload.type().id();
 			var data = new byte[buf.readableBytes()];
 			buf.readBytes(data);
-			return (CustomPacketPayload) DISCARDED.invokeExact(id, data);
+			return (DiscardedPayload) DISCARDED.invokeExact(id, data);
 		} catch (Throwable ignored) {
 			return payload;
 		} finally {
