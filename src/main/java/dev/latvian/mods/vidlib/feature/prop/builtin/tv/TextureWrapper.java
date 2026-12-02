@@ -4,50 +4,33 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import com.mojang.renderpearl.backend.opengl.GlTexture;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import org.watermedia.api.player.videolan.VideoPlayer;
+import org.watermedia.api.player.MediaPlayer;
+
+import static org.lwjgl.opengl.GL30.*;
 
 public class TextureWrapper extends AbstractTexture {
-	private static final int GL_FRAMEBUFFER = 0x8D40;
-	private static final int GL_READ_FRAMEBUFFER = 0x8CA8;
-	private static final int GL_DRAW_FRAMEBUFFER = 0x8CA9;
-	private static final int GL_COLOR_ATTACHMENT0 = 0x8CE0;
-	private static final int GL_TEXTURE_2D = 0x0DE1;
-	private static final int GL_COLOR_BUFFER_BIT = 0x00004000;
-	private static final int GL_NEAREST = 0x2600;
-
-	private final VideoPlayer player;
-	private int glId;
+	private final MediaPlayer player;
 	private int width;
 	private int height;
 	private int readFbo;
 	private int drawFbo;
 
-	public TextureWrapper(VideoPlayer player) {
+	public TextureWrapper(MediaPlayer player) {
 		this.player = player;
-		this.glId = player.texture();
-		this.width = player.width();
-		this.height = player.height();
-
-		createTexture();
-		installSampler();
+		this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+		createTexture(1, 1);
 	}
 
-	private void createTexture() {
+	private void createTexture(int width, int height) {
+		this.width = width;
+		this.height = height;
 		this.texture = RenderSystem.getDevice()
 			.createTexture("tv_texture", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, width, height, 1, 1);
 		this.textureView = RenderSystem.getDevice().createTextureView(this.texture);
-	}
-
-	private void installSampler() {
-		this.sampler = RenderSystem.getSamplerCache().getSampler(
-			com.mojang.renderpearl.api.textures.AddressMode.CLAMP_TO_EDGE,
-			com.mojang.renderpearl.api.textures.AddressMode.CLAMP_TO_EDGE,
-			FilterMode.NEAREST,
-			FilterMode.NEAREST,
-			false
-		);
 	}
 
 	private void releaseFramebuffers() {
@@ -67,39 +50,16 @@ public class TextureWrapper extends AbstractTexture {
 	 * {@code GlTexture}-with-id constructor is package private), so the video frame is blitted
 	 * into a GPU texture we own every frame.
 	 */
-	private void blit() {
-		if (texture == null || readFbo == 0 || drawFbo == 0) {
-			return;
-		}
-
-		GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, readFbo);
-		GlStateManager._glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, glId, 0);
-		GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, drawFbo);
-		GlStateManager._glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ((com.mojang.renderpearl.backend.opengl.GlTexture) texture).glId(), 0);
-		GlStateManager._glBlitFrameBuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-		GlStateManager._glBindFramebuffer(GL_FRAMEBUFFER, 0);
-	}
-
-	@Override
-	public GpuTexture getTexture() {
-		int newGlId = player.texture();
+	private void updateFrame() {
+		long glId = player.texture();
 		int newWidth = player.width();
 		int newHeight = player.height();
-
-		if (texture == null || glId != newGlId || width != newWidth || height != newHeight) {
-			glId = newGlId;
-			width = newWidth;
-			height = newHeight;
-
-			releaseFramebuffers();
-
-			if (texture != null) {
-				texture.close();
-				texture = null;
-			}
-
-			createTexture();
-			installSampler();
+		if (glId == MediaPlayer.NO_TEXTURE || newWidth <= 0 || newHeight <= 0) {
+			return;
+		}
+		if (width != newWidth || height != newHeight) {
+			releaseTextures();
+			createTexture(newWidth, newHeight);
 		}
 
 		if (readFbo == 0) {
@@ -110,8 +70,27 @@ public class TextureWrapper extends AbstractTexture {
 			drawFbo = GlStateManager.glGenFramebuffers();
 		}
 
-		blit();
-		return texture;
+		int prevReadFbo = glGetInteger(GL_READ_FRAMEBUFFER_BINDING);
+		int prevDrawFbo = glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING);
+		GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, readFbo);
+		GlStateManager._glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, (int) glId, 0);
+		GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, drawFbo);
+		GlStateManager._glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ((GlTexture) texture).glId(), 0);
+		GlStateManager._glBlitFrameBuffer(0, 0, width, height, 0, 0, width, height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+		GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, prevReadFbo);
+		GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prevDrawFbo);
+	}
+
+	@Override
+	public GpuTexture getTexture() {
+		updateFrame();
+		return super.getTexture();
+	}
+
+	@Override
+	public GpuTextureView getTextureView() {
+		updateFrame();
+		return super.getTextureView();
 	}
 
 	@Override

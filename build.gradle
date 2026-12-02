@@ -172,6 +172,13 @@ repositories {
 			includeGroup "com.geckolib"
 		}
 	}
+
+	maven {
+		url = "https://jitpack.io"
+		content {
+			includeGroup "com.github.SrRapero720"
+		}
+	}
 }
 
 dependencies {
@@ -199,8 +206,8 @@ dependencies {
 	accessTransformers("dev.latvian.mods:klib:$klib_version")
 	interfaceInjectionData("dev.latvian.mods:klib:$klib_version")
 
-	compileOnly("maven.modrinth:G922NeHS:fB0LmHnR") // watermedia:2.1.37
-	// compileOnly("maven.modrinth:G922NeHS:FdCZ5Rxq") // watermedia:3.0.0.23 // Fixes linux and mac but conflicts with flashback
+	compileOnly("com.github.SrRapero720:watermedia:3.0.3")
+	compileOnly("com.github.SrRapero720:watermedia-binaries:3.0.2") // jitpack error, 3.0.3 is bugged but used at runtime
 
 	compileOnly('com.github.luben:zstd-jni:1.5.7-7')
 	compileOnly("dev.latvian.mods:imgui-resources:$imgui_resources_version")

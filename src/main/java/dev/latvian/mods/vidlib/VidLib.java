@@ -2,7 +2,6 @@ package dev.latvian.mods.vidlib;
 
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
-import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.registry.CustomRegistryCollector;
 import dev.latvian.mods.replay.api.ReplayMarkerData;
 import dev.latvian.mods.replay.api.ReplayMarkerGroup;
@@ -13,7 +12,6 @@ import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.camera.ScreenShakeType;
 import dev.latvian.mods.vidlib.feature.cutscene.Cutscene;
 import dev.latvian.mods.vidlib.feature.cutscene.step.CutsceneStepType;
-import dev.latvian.mods.vidlib.feature.ffmpeg.FFMPEGBinaries;
 import dev.latvian.mods.vidlib.feature.font.TTFFile;
 import dev.latvian.mods.vidlib.feature.misc.ReplayMarkerPayload;
 import dev.latvian.mods.vidlib.feature.particle.VidLibParticles;
@@ -58,10 +56,6 @@ public class VidLib {
 
 		VidLib.LOGGER.info("VidLib " + VERSION + " loaded");
 		Runtime.getRuntime().addShutdownHook(new Thread(HubServerGateway::stopGateway, "Stop-Server-Hub-Gateway"));
-
-		if (PlatformHelper.INSTANCE.isDevEnv()) {
-			FFMPEGBinaries.initialize();
-		}
 
 		HubConfig.load();
 		VidLibEnvironmentAttributes.init();
