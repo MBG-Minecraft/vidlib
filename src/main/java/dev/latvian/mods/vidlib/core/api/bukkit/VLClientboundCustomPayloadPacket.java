@@ -14,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.lang.reflect.Modifier;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -47,12 +46,22 @@ public interface VLClientboundCustomPayloadPacket {
 
 	@SuppressWarnings("rawtypes")
 	private static Optional<StreamCodec> findCodec0(Class<?> cls) {
-		for (var field : cls.getDeclaredFields()) {
-			if (field.getType() == StreamCodec.class && Modifier.isStatic(field.getModifiers())) {
-				try {
-					return Optional.ofNullable((StreamCodec) MethodHandles.lookup().unreflectGetter(field).invokeExact());
-				} catch (Throwable ignored) {
-				}
+		var fields = cls.getDeclaredFields();
+		var lookup = MethodHandles.lookup();
+		var mt = MethodType.methodType(StreamCodec.class);
+
+		for (var field : fields) {
+			try {
+				return Optional.ofNullable((StreamCodec) lookup.findVirtual(field.getType(), "streamCodec", mt)
+					.invoke(lookup.unreflectGetter(field).invoke()));
+			} catch (Throwable ignored) {
+			}
+		}
+
+		for (var field : fields) {
+			try {
+				return Optional.ofNullable((StreamCodec) lookup.unreflectGetter(field).invokeExact());
+			} catch (Throwable ignored) {
 			}
 		}
 
