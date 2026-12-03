@@ -30,7 +30,7 @@ import org.joml.Vector3d;
 import java.util.ArrayList;
 import java.util.List;
 
-public class StructurePropUI extends PropUI<StructureProp> {
+public class StructurePropUI<P extends StructureProp> extends PropUI<P> {
 	@ClientAutoRegister
 	public static final Factory<StructureProp> FACTORY = new Factory<>(StructureProp.TYPE, StructurePropUI::new);
 
@@ -45,7 +45,7 @@ public class StructurePropUI extends PropUI<StructureProp> {
 	private int blockY;
 	private int blockZ;
 
-	public StructurePropUI(StructureProp prop) {
+	public StructurePropUI(P prop) {
 		super(prop);
 	}
 
@@ -107,11 +107,15 @@ public class StructurePropUI extends PropUI<StructureProp> {
 			positionRow("z", 2);
 			lightRow("sky_light", StructureProp.SKY_LIGHT, prop.skyLight);
 			lightRow("block_light", StructureProp.BLOCK_LIGHT, prop.blockLight);
+			extraRows(graphics);
 
 			ImGui.endTable();
 		}
 
 		structureBlockSection(graphics);
+	}
+
+	protected void extraRows(ImGraphics graphics) {
 	}
 
 	private void structureBlockSection(ImGraphics graphics) {
