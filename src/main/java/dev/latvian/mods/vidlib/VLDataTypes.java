@@ -18,6 +18,7 @@ import dev.latvian.mods.vidlib.feature.particle.ChancedParticle;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticleData;
 import dev.latvian.mods.vidlib.feature.prop.PropType;
 import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
+import dev.latvian.mods.vidlib.feature.structure.StructureChanges;
 import dev.latvian.mods.vidlib.feature.waypoint.Waypoint;
 import dev.latvian.mods.vidlib.feature.zone.Anchor;
 import dev.latvian.mods.vidlib.feature.zone.ZoneRenderType;
@@ -49,5 +50,6 @@ public interface VLDataTypes {
 		registry.register("fluid_plane", FluidPlane.DATA_TYPE);
 		registry.register("skybox_texture_id", SkyboxTextureId.DATA_TYPE);
 		registry.register("atmosphere_preset", AtmospherePresets.DATA_TYPE);
+		registry.register("structure_changes", StructureChanges.DATA_TYPE);
 	}
 }
