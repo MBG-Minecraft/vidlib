@@ -8,12 +8,14 @@ import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.render.SubmitContext;
+import dev.latvian.mods.klib.render.Submittable;
 import dev.latvian.mods.klib.util.Async;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.util.WithCache;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.util.VLBiomes;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
@@ -42,13 +44,13 @@ public class StructureRenderer implements WithCache {
 	private static final RenderType CUTOUT_STRUCTURE = createStructureRenderType("cutout_structure", RenderPipelines.CUTOUT_BLOCK, false);
 	private static final RenderType TRANSLUCENT_STRUCTURE = createStructureRenderType("translucent_structure", RenderPipelines.TRANSLUCENT_BLOCK, true);
 	private static final Map<Identifier, StructureRenderer> RUNTIME_RENDERERS = new HashMap<>();
-	private static final Built EMPTY = new Built(List.of(), List.of(), List.of(), List.of(), null, null);
+	private static final State EMPTY = new State(List.of(), List.of(), List.of(), List.of(), null, null);
 	private static Integer renderingAll = null;
 	public final Identifier id;
 	private final Supplier<StructureHolder> structureProvider;
-	private final Map<Biome, Built> buildCache = new HashMap<>();
+	private final Map<Biome, State> buildCache = new Reference2ObjectOpenHashMap<>();
 	public BlockPos origin;
-	private Built built;
+	private State state;
 	private Biome builtBiome;
 	private boolean rendering;
 	private int generation;
@@ -140,7 +142,7 @@ public class StructureRenderer implements WithCache {
 	private void ensureBuilt(StructureRendererData data) {
 		var biome = resolveBiome();
 
-		if (built != null && builtBiome == biome) {
+		if (state != null && builtBiome == biome) {
 			return;
 		}
 
@@ -151,7 +153,7 @@ public class StructureRenderer implements WithCache {
 		var cached = buildCache.get(biome);
 
 		if (cached != null) {
-			built = cached;
+			state = cached;
 			builtBiome = biome;
 			return;
 		}
@@ -159,7 +161,7 @@ public class StructureRenderer implements WithCache {
 		var structure = structureProvider.get();
 
 		if (structure == null || structure.empty()) {
-			built = EMPTY;
+			state = EMPTY;
 			builtBiome = biome;
 			return;
 		}
@@ -181,11 +183,16 @@ public class StructureRenderer implements WithCache {
 			}
 
 			buildCache.put(buildBiome, result);
-			built = result;
+			state = result;
 			builtBiome = buildBiome;
 			rendering = false;
 			renderingAll = null;
 		}));
+	}
+
+	@Nullable
+	public State getState() {
+		return state;
 	}
 
 	private Biome resolveBiome() {
@@ -202,7 +209,7 @@ public class StructureRenderer implements WithCache {
 		return VLBiomes.VOID;
 	}
 
-	private Built build(StructureHolder structure, StructureRendererData data, Biome biome) {
+	private State build(StructureHolder structure, StructureRendererData data, Biome biome) {
 		var mc = Minecraft.getInstance();
 		var quads = new ArrayList<CachedQuad>();
 		var fluids = new ArrayList<FluidBlock>();
@@ -243,63 +250,19 @@ public class StructureRenderer implements WithCache {
 			}
 		}
 
-		return new Built(quads, fluids, translucentQuads, translucentFluids, level, fluidRenderer);
-	}
-
-	public void submit(SubmitContext ctx, StructureRendererData data) {
-		ensureBuilt(data);
-
-		if (built == null) {
-			return;
-		}
-
-		submitPass(ctx, built.quads, built.fluids, CUTOUT_STRUCTURE);
-		submitPass(ctx, built.translucentQuads, built.translucentFluids, TRANSLUCENT_STRUCTURE);
-	}
-
-	private void submitPass(SubmitContext ctx, List<CachedQuad> quads, List<FluidBlock> fluids, RenderType renderType) {
-		if (quads.isEmpty() && fluids.isEmpty()) {
-			return;
-		}
-
-		ctx.submit(renderType, (pose, buffer) -> {
-			var poseStack = new PoseStack();
-			poseStack.mulPose(pose.pose());
-			var instance = new QuadInstance();
-
-			for (var quad : quads) {
-				instance.setColor(0, quad.color0());
-				instance.setColor(1, quad.color1());
-				instance.setColor(2, quad.color2());
-				instance.setColor(3, quad.color3());
-				instance.setLightCoords(0, quad.light0());
-				instance.setLightCoords(1, quad.light1());
-				instance.setLightCoords(2, quad.light2());
-				instance.setLightCoords(3, quad.light3());
-				instance.setOverlayCoords(quad.overlay());
-
-				poseStack.pushPose();
-				poseStack.translate(quad.x(), quad.y(), quad.z());
-				buffer.putBakedQuad(poseStack.last(), quad.quad(), instance);
-				poseStack.popPose();
-			}
-
-			for (var fluid : fluids) {
-				built.fluidRenderer.tesselate(built.level, fluid.pos(), l -> buffer, fluid.state(), fluid.fluid());
-			}
-		});
+		return new State(quads, fluids, translucentQuads, translucentFluids, level, fluidRenderer);
 	}
 
 	@Override
 	public void clearCache() {
 		generation++;
 		buildCache.clear();
-		built = null;
+		state = null;
 		builtBiome = null;
 		rendering = false;
 	}
 
-	private record CachedQuad(
+	public record CachedQuad(
 		float x, float y, float z,
 		BakedQuad quad,
 		int color0, int color1, int color2, int color3,
@@ -316,16 +279,54 @@ public class StructureRenderer implements WithCache {
 		}
 	}
 
-	private record FluidBlock(BlockPos pos, BlockState state, FluidState fluid) {
+	public record FluidBlock(BlockPos pos, BlockState state, FluidState fluid) {
 	}
 
-	private record Built(
+	public record State(
 		List<CachedQuad> quads,
 		List<FluidBlock> fluids,
 		List<CachedQuad> translucentQuads,
 		List<FluidBlock> translucentFluids,
 		StructureRendererLevel level,
 		FluidRenderer fluidRenderer
-	) {
+	) implements Submittable {
+		@Override
+		public void submit(SubmitContext ctx) {
+			submitPass(ctx, quads, fluids, CUTOUT_STRUCTURE);
+			submitPass(ctx, translucentQuads, translucentFluids, TRANSLUCENT_STRUCTURE);
+		}
+
+		private void submitPass(SubmitContext ctx, List<CachedQuad> quads, List<FluidBlock> fluids, RenderType renderType) {
+			if (quads.isEmpty() && fluids.isEmpty()) {
+				return;
+			}
+
+			ctx.submit(renderType, (pose, buffer) -> {
+				var poseStack = new PoseStack();
+				poseStack.mulPose(pose.pose());
+				var instance = new QuadInstance();
+
+				for (var quad : quads) {
+					instance.setColor(0, quad.color0());
+					instance.setColor(1, quad.color1());
+					instance.setColor(2, quad.color2());
+					instance.setColor(3, quad.color3());
+					instance.setLightCoords(0, quad.light0());
+					instance.setLightCoords(1, quad.light1());
+					instance.setLightCoords(2, quad.light2());
+					instance.setLightCoords(3, quad.light3());
+					instance.setOverlayCoords(quad.overlay());
+
+					poseStack.pushPose();
+					poseStack.translate(quad.x(), quad.y(), quad.z());
+					buffer.putBakedQuad(poseStack.last(), quad.quad(), instance);
+					poseStack.popPose();
+				}
+
+				for (var fluid : fluids) {
+					fluidRenderer.tesselate(level, fluid.pos(), l -> buffer, fluid.state(), fluid.fluid());
+				}
+			});
+		}
 	}
 }

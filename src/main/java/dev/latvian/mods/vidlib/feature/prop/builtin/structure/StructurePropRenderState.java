@@ -30,6 +30,7 @@ public class StructurePropRenderState extends PropRenderState<StructureProp> {
 	public StructureRenderer renderer;
 	public StructureRendererData data;
 	public final Quaternionf rotate = new Quaternionf();
+	public StructureRenderer.State structureState = null;
 
 	@Override
 	public void extractCore(StructureProp prop, VidLibExtractContext ctx) {
@@ -52,11 +53,17 @@ public class StructurePropRenderState extends PropRenderState<StructureProp> {
 		rotate.rotateY((float) Math.toRadians(-prop.getYaw(delta)));
 		rotate.rotateX((float) Math.toRadians(prop.getPitch(delta)));
 		rotate.rotateZ((float) Math.toRadians(prop.getRoll(delta)));
+
+		renderer.preRender(data);
 	}
 
 	@Override
 	public void extract(StructureProp prop, VidLibExtractContext ctx) {
-		renderer.preRender(data);
+		structureState = renderer.getState();
+
+		if (structureState == null) {
+			invisible = true;
+		}
 	}
 
 	@Override
@@ -67,6 +74,6 @@ public class StructurePropRenderState extends PropRenderState<StructureProp> {
 	@Override
 	public void submit(SubmitContext ctx) {
 		ctx.rotate(rotate);
-		renderer.submit(ctx, data);
+		structureState.submit(ctx);
 	}
 }

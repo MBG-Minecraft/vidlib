@@ -297,7 +297,7 @@ public record GhostStructure(
 				ctx.rotate(new Quaternionf().rotationY(rotation.y()).rotateX(rotation.x()).rotateZ(rotation.z()));
 			}
 
-			if (slice != null && Minecraft.getInstance().gui.hud.getDebugOverlay().showDebugScreen()) {
+			if (slice != null && ctx.mc().gui.hud.getDebugOverlay().showDebugScreen()) {
 				var b = slice;
 				ctx.submit(RenderTypes.lines(), (pose, buffer) -> {
 					var callback = pose.transform(buffer).withColor(0xFFFF0000).withLineWidth(ctx.lineWidth());
@@ -310,7 +310,14 @@ public record GhostStructure(
 			}
 
 			renderer.origin = blockPos;
-			renderer.submit(ctx, data);
+			renderer.preRender(data);
+
+			var built = renderer.getState();
+
+			if (built != null) {
+				built.submit(ctx);
+			}
+
 			ctx.pop();
 		}
 	}
