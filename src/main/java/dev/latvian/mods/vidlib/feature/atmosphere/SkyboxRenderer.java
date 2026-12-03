@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.joml.Vector4f;
@@ -20,6 +21,10 @@ import java.util.function.Function;
 
 public class SkyboxRenderer {
 	public static final Map<SkyboxTextureId, Function<Minecraft, AbstractTexture>> CUSTOM_TEXTURES = new Object2ObjectOpenHashMap<>(1);
+
+	public static void setCustomTextureMapping(SkyboxTextureId id, Identifier texturePath) {
+		CUSTOM_TEXTURES.put(id, mc -> mc.getTextureManager().byPath.get(texturePath));
+	}
 
 	public static boolean render(RenderPass renderPass, SkyRenderState skyState) {
 		var vl = ((VLSkyRenderState) skyState).vl$state();

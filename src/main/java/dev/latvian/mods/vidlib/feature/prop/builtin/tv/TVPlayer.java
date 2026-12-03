@@ -1,6 +1,9 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.tv;
 
+import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.latvian.mods.klib.util.ID;
+import dev.latvian.mods.vidlib.feature.media.WaterMediaPlayerTexture;
+import dev.latvian.mods.vidlib.feature.media.WatermediaUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.ClientAsset;
 import org.watermedia.api.player.MediaPlayer;
@@ -11,7 +14,7 @@ import java.net.URI;
 public class TVPlayer {
 	public static final ClientAsset.ResourceTexture TEXTURE = new ClientAsset.ResourceTexture(ID.vidlib("prop/tv/video"));
 
-	private static MediaPlayer player;
+	public static MediaPlayer player;
 	private static long requestId;
 	private static boolean paused;
 	private static boolean muted;
@@ -52,10 +55,11 @@ public class TVPlayer {
 				return;
 			}
 
-			player = PlayerAPI.player(resolved, () -> PlayerAPI.glEngine(mc.getRunningThread(), mc), PlayerAPI::alEngine);
+			player = WatermediaUtils.createPlayer(resolved, true, true);
 
 			if (player != null) {
-				mc.getTextureManager().register(TEXTURE.texturePath(), new TextureWrapper(player));
+				var texture = new WaterMediaPlayerTexture(player, FilterMode.NEAREST);
+				mc.getTextureManager().register(TEXTURE.texturePath(), texture);
 				player.mute(TVPlayer.muted);
 				player.repeat(looping);
 				startPlayback();

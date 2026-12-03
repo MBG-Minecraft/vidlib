@@ -15,6 +15,7 @@ import dev.latvian.mods.replay.api.ReplayAPI;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.core.api.client.VLLevelRenderState;
 import dev.latvian.mods.vidlib.core.api.client.VLSkyRenderState;
+import dev.latvian.mods.vidlib.core.api.client.VLTextureManager;
 import dev.latvian.mods.vidlib.feature.atmosphere.SkyboxRenderer;
 import dev.latvian.mods.vidlib.feature.atmosphere.SkyboxTexture;
 import dev.latvian.mods.vidlib.feature.atmosphere.SkyboxTextureId;
@@ -357,6 +358,10 @@ public class VidLibClientEventHandler {
 		float tick = (float) (mc.level.getGameTime() % 24000L) + worldDelta;
 		Canvas.gameTimeDay = tick / 24000F;
 		Canvas.gameTimeSecond = tick / 20F;
+
+		if (mc.level == null) {
+			((VLTextureManager) Minecraft.getInstance().getTextureManager()).vl$updateDynamicTextures();
+		}
 	}
 
 	@SubscribeEvent
@@ -387,22 +392,29 @@ public class VidLibClientEventHandler {
 				vl.skyboxTexture = tex;
 			}
 
-			vl.skyboxEquirectangular = skyboxData.equirectangular();
+			if (vl.skyboxTexture != null) {
+				vl.skyboxEquirectangular = skyboxData.equirectangular();
 
-			float rotation = skyboxData.rotation();
+				float rotation = skyboxData.rotation();
 
-			if (skyboxData.rotating() != 0F) {
-				float gameTime = mc.level == null ? 0F : ((mc.level.getGameTime() % 24000L) + delta) / 24000F;
-				rotation += 360F * gameTime * skyboxData.rotating();
+				if (skyboxData.rotating() != 0F) {
+					float gameTime = mc.level == null ? 0F : ((mc.level.getGameTime() % 24000L) + delta) / 24000F;
+					rotation += 360F * gameTime * skyboxData.rotating();
+				}
+
+				vl.skyboxRotation = rotation == 0F ? Identity.QUATERNION : Axis.YP.rotationDegrees(rotation);
+				vl.skyboxTint.set(ARGB.vector4fFromARGB32(skyboxData.tint().argb()));
+				vl.skyboxChromaKey.set(ARGB.vector4fFromARGB32(skyboxData.chromaKey().argb()));
+				vl.skyboxChromaKeyRange = skyboxData.chromaKeyRange();
 			}
-
-			vl.skyboxRotation = rotation == 0F ? Identity.QUATERNION : Axis.YP.rotationDegrees(rotation);
-			vl.skyboxTint.set(ARGB.vector4fFromARGB32(skyboxData.tint().argb()));
-			vl.skyboxChromaKey.set(ARGB.vector4fFromARGB32(skyboxData.chromaKey().argb()));
-			vl.skyboxChromaKeyRange = skyboxData.chromaKeyRange();
 		}
 
 		((VLLevelRenderState) event.getRenderState()).vl$state().extract(event);
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOW)
+	public static void extractLow(ExtractLevelRenderStateEvent event) {
+		((VLTextureManager) Minecraft.getInstance().getTextureManager()).vl$updateDynamicTextures();
 	}
 
 	@SubscribeEvent

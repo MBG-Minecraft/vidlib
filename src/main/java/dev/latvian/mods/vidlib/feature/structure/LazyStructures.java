@@ -12,9 +12,7 @@ import java.util.function.Supplier;
 
 public class LazyStructures implements Supplier<List<StructureHolder>> {
 	public final Identifier id;
-	@Nullable
 	public final Path path;
-	@Nullable
 	public final Resource resource;
 	private List<StructureHolder> structures;
 
