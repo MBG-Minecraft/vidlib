@@ -8,20 +8,14 @@ import dev.latvian.mods.klib.data.JOMLDataTypes;
 import dev.latvian.mods.klib.entity.EntityUtils;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.entity.PositionType;
-import dev.latvian.mods.klib.gradient.Gradient;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.knumber.KNumberVariables;
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.math.Rotation;
-import dev.latvian.mods.klib.math.Vec3f;
-import dev.latvian.mods.klib.shape.ColoredShape;
-import dev.latvian.mods.klib.shape.CuboidShape;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.VLFeatures;
 import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
 import dev.latvian.mods.vidlib.feature.sound.SoundData;
-import dev.latvian.mods.vidlib.feature.visual.Visuals;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -395,33 +389,6 @@ public class Prop {
 	@Nullable
 	public SimplePayload createUpdatePacket() {
 		return UpdatePropPayload.of(this);
-	}
-
-	public double getMaxRenderDistance() {
-		return 8192D;
-	}
-
-	public boolean isWithingRenderDistance(double squaredCenterDistanceToCamera) {
-		var r = getMaxRenderDistance();
-		return r >= Double.MAX_VALUE || squaredCenterDistanceToCamera <= r * r;
-	}
-
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		double w = width / 2D;
-		double d = getDepth() / 2D;
-		return frustum.isVisible(x - w, y, z - d, x + w, y + height, z + d);
-	}
-
-	public boolean isVisible(double x, double y, double z, FrustumCheck frustum, Vec3 cameraPos, double squaredCenterDistanceToCamera) {
-		return isWithingRenderDistance(squaredCenterDistanceToCamera) && isVisibleInFrustum(x, y, z, frustum);
-	}
-
-	public void debugVisuals(Visuals visuals, double x, double y, double z, float delta, boolean selected) {
-		if (selected) {
-			visuals.add(new ColoredShape(new CuboidShape(Vec3f.of(width + 0.125D, height + 0.125D, getDepth() + 0.125D)).ref(), Gradient.EMPTY, Gradient.YELLOW).at(x, y + height / 2D, z));
-		} else {
-			visuals.add(new ColoredShape(new CuboidShape(Vec3f.of(width, height, getDepth())).ref(), Gradient.EMPTY, Gradient.WHITE).at(x, y + height / 2D, z));
-		}
 	}
 
 	public Entity asEntity() {

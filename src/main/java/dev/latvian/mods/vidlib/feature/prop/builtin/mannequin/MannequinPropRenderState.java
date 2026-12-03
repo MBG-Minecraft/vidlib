@@ -2,6 +2,7 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.mannequin;
 
 import com.mojang.math.Axis;
 import dev.latvian.mods.klib.icon.renderer.IconRenderState;
+import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.util.Empty;
@@ -35,9 +36,7 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 		public final AvatarRenderState mannequinState = new AvatarRenderState();
 	}
 
-	public double x;
-	public double y;
-	public double z;
+	public double maxRenderDistance;
 	public ClientMannequin mannequin;
 	public IconRenderState plumbob = null;
 	public InstanceState[] instanceStates = new InstanceState[0];
@@ -47,6 +46,8 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 		var mc = ctx.mc();
 		float delta = ctx.worldPartialTick();
 		float tick = p.getTick(delta);
+
+		maxRenderDistance = Math.max(p.spreadRadius, p.renderDistance * height);
 
 		var profile = PlayerProfiles.get(p.profile.id());
 		// var mannequin = new AvatarRenderState();
@@ -222,6 +223,21 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 			float s = (float) (p.height / 1.92D);
 			istate.transform.scale(s, s, s);
 		}
+	}
+
+	@Override
+	public double getMaxRenderDistance() {
+		return maxRenderDistance;
+	}
+
+	@Override
+	public boolean isVisibleInFrustum(FrustumCheck frustum) {
+		if (instanceStates.length > 1) {
+			return true;
+		}
+
+		double s = height * 1.05D;
+		return frustum.isVisible(x - s, y - s * 0.2D, z - s, x + s, y + s, z + s);
 	}
 
 	@Override

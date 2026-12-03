@@ -2,7 +2,6 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.structure;
 
 import dev.latvian.mods.klib.block.PositionedBlock;
 import dev.latvian.mods.klib.entity.PlayerTarget;
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
@@ -193,10 +192,5 @@ public class StructureProp extends Prop {
 
 	public StructureRendererData createRendererData() {
 		return new StructureRendererData(centerX, centerY, centerZ, cull, skyLight, blockLight);
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		return true;
 	}
 }

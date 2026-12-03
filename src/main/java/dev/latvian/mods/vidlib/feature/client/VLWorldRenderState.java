@@ -41,6 +41,7 @@ public class VLWorldRenderState {
 	public final List<Submittable> submittable = new ArrayList<>();
 	public final List<Decal> decals = new ArrayList<>();
 	public final List<PropRenderState<?>> props = new ArrayList<>();
+	public final List<PropRenderState<?>> sortedProps = new ArrayList<>();
 	public final List<AAIBB> anchorVolumes = new ArrayList<>();
 	public FluidPlaneRenderState fluidPlane = null;
 	public final List<PhysicsParticleManager> physicsParticles = new ArrayList<>();
@@ -59,6 +60,7 @@ public class VLWorldRenderState {
 		submittable.clear();
 		decals.clear();
 		props.clear();
+		sortedProps.clear();
 		anchorVolumes.clear();
 		fluidPlane = null;
 
@@ -101,7 +103,7 @@ public class VLWorldRenderState {
 			numberContext
 		);
 
-		levelSession.props.extractAll(ctx);
+		levelSession.props.extractAll(ctx, props, sortedProps);
 
 		for (var decal : session.debugDecals) {
 			if (decal.type != DecalType.NONE) {
@@ -252,6 +254,14 @@ public class VLWorldRenderState {
 
 		if (!props.isEmpty()) {
 			for (var state : props) {
+				ctx.push(state.x, state.y, state.z);
+				state.submit(ctx);
+				ctx.pop();
+			}
+		}
+
+		if (!sortedProps.isEmpty()) {
+			for (var state : sortedProps) {
 				ctx.push(state.x, state.y, state.z);
 				state.submit(ctx);
 				ctx.pop();

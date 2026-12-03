@@ -1,7 +1,6 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.danger;
 
 import dev.latvian.mods.klib.block.BlockUtils;
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
 import dev.latvian.mods.vidlib.feature.prop.Prop;
 import dev.latvian.mods.vidlib.feature.prop.PropContext;
@@ -36,10 +35,5 @@ public class DangerProp extends Prop {
 	public void tick() {
 		super.tick();
 		groundY = BlockUtils.getGroundY(level, pos.x, pos.y, pos.z);
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		return true;
 	}
 }

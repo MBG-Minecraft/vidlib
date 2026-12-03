@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.multiplayer.ClientLevel;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
@@ -127,15 +126,10 @@ public class ClientProps extends Props<ClientLevel> {
 		all.removeIf(pws -> pws.prop.isRemoved());
 	}
 
-	public List<PropRenderState<?>> extractAll(VidLibExtractContext ctx) {
+	public void extractAll(VidLibExtractContext ctx, List<PropRenderState<?>> props, List<PropRenderState<?>> sortedProps) {
 		if (all.isEmpty() || !VISIBLE.get()) {
-			return List.of();
+			return;
 		}
-
-		float delta = ctx.worldPartialTick();
-
-		List<PropRenderState<?>> states = List.of();
-		List<PropRenderState<?>> sortedStates = List.of();
 
 		boolean renderDebug = ctx.mc().debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES) || !OPEN_PROPS.isEmpty();
 
@@ -152,7 +146,7 @@ public class ClientProps extends Props<ClientLevel> {
 
 			var state = entry.extractCore(ctx);
 
-			if (prop.isVisible(state.x, state.y, state.z, ctx, ctx.cameraPos(), state.squaredDistanceToCamera)) {
+			if (!state.invisible && state.isVisible(ctx, ctx.cameraPos())) {
 				entry.extract(ctx);
 
 				if (state.invisible) {
@@ -160,40 +154,22 @@ public class ClientProps extends Props<ClientLevel> {
 				}
 
 				if (state.shouldSort) {
-					if (sortedStates.isEmpty()) {
-						sortedStates = new ArrayList<>();
-					}
-
-					sortedStates.add(state);
+					sortedProps.add(state);
 				} else {
-					if (states.isEmpty()) {
-						states = new ArrayList<>(all.size());
-					}
-
-					states.add(state);
+					props.add(state);
 				}
 
 				if (renderDebug) {
 					boolean selected = !HIDE_OUTLINE.get() && OPEN_PROPS.contains(prop.id);
-					prop.debugVisuals(ctx.visuals(), state.x, state.y, state.z, delta, selected);
+					state.debugVisuals(ctx.visuals(), selected);
 				}
 			}
 		}
 
 		// Might not be required anymore
 
-		if (!sortedStates.isEmpty()) {
-			if (sortedStates.size() >= 2) {
-				sortedStates.sort(PropRenderState.COMPARATOR);
-			}
-
-			if (states.isEmpty()) {
-				states = sortedStates;
-			} else {
-				states.addAll(sortedStates);
-			}
+		if (sortedProps.size() >= 2) {
+			sortedProps.sort(PropRenderState.COMPARATOR);
 		}
-
-		return states;
 	}
 }

@@ -1,7 +1,6 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.mannequin;
 
 import dev.latvian.mods.klib.data.DataTypes;
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.math.Identity;
 import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.SkinTexture;
@@ -163,22 +162,6 @@ public class MannequinProp extends Prop {
 		setYaw(player.yBodyRot);
 		setPitch(player.getXRot());
 		additionalHeadYaw = Mth.wrapDegrees(player.getYRot() - player.yBodyRot);
-	}
-
-	@Override
-	public double getMaxRenderDistance() {
-		double distance = renderDistance;
-		return Math.max(spreadRadius, distance * height);
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		if (count > 1) {
-			return true;
-		}
-
-		double s = height * 1.05D;
-		return frustum.isVisible(x - s, y - s * 0.2D, z - s, x + s, y + s, z + s);
 	}
 
 	@Override

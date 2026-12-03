@@ -3,11 +3,14 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.tv;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.latvian.mods.klib.color.TransparencyLevel;
+import dev.latvian.mods.klib.math.FrustumCheck;
+import dev.latvian.mods.klib.math.RotatedQuadData;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.util.client.EntityRenderTypes;
 import dev.latvian.mods.vidlib.feature.client.VidLibExtractContext;
 import dev.latvian.mods.vidlib.feature.prop.PropRenderState;
+import dev.latvian.mods.vidlib.feature.visual.Visuals;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.ClientAsset;
@@ -22,8 +25,8 @@ public class TVPropRenderState extends PropRenderState<TVProp> {
 	public static final RenderType TEXTURE_NO_VIDEO = EntityRenderTypes.texture(new ClientAsset.ResourceTexture(ID.vidlib("prop/tv/no_video")), TransparencyLevel.TRANSLUCENT);
 
 	public final Matrix4f bbMat = new Matrix4f();
-	public float width;
-	public float height;
+	public final RotatedQuadData rotatedQuadData = new RotatedQuadData();
+
 	public int light;
 	public float offset;
 	public float px;
@@ -33,11 +36,9 @@ public class TVPropRenderState extends PropRenderState<TVProp> {
 	public float videoS;
 
 	@Override
-	public void extract(TVProp prop, VidLibExtractContext ctx) {
+	public void extractCore(TVProp prop, VidLibExtractContext ctx) {
+		super.extractCore(prop, ctx);
 		float delta = ctx.worldPartialTick();
-
-		width = (float) prop.width;
-		height = (float) prop.height;
 
 		bbMat.identity();
 		bbMat.rotateY((float) Math.toRadians(-prop.getYaw(delta)));
@@ -47,16 +48,28 @@ public class TVPropRenderState extends PropRenderState<TVProp> {
 			bbMat.translate(0F, height / 2F, 0F);
 		}
 
-		light = prop.fullBright ? LightCoordsUtil.FULL_BRIGHT : prop.getPackedLight();
+		rotatedQuadData.update(bbMat, width, height);
+	}
 
+	@Override
+	public void extract(TVProp prop, VidLibExtractContext ctx) {
+		light = prop.fullBright ? LightCoordsUtil.FULL_BRIGHT : prop.getPackedLight();
 		offset = Math.clamp((float) ((squaredDistanceToCamera - 1000D) / 1000D), 0.01F, 0.5F);
 		px = 1F / 16F;
 		tint = 0xFFFFFFFF;
 		videoW = (float) prop.videoWidth;
 		videoH = (float) prop.videoHeight;
 		videoS = Math.min(width / videoW, height / videoH);
+	}
 
-		prop.rotatedQuadData.update(bbMat, width, height);
+	@Override
+	public boolean isVisibleInFrustum(FrustumCheck frustum) {
+		return frustum.isVisible(rotatedQuadData.getClipBox().aabb(x, y, z));
+	}
+
+	@Override
+	public void debugVisuals(Visuals visuals, boolean selected) {
+		visuals.addDebugCube(x, y, z, rotatedQuadData.getClipBox(), selected);
 	}
 
 	@Override

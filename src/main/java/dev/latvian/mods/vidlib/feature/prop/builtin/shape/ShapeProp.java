@@ -2,7 +2,6 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.shape;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.gradient.Gradient;
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.shape.CubeShape;
 import dev.latvian.mods.klib.shape.Shape;
@@ -54,10 +53,5 @@ public class ShapeProp extends Prop {
 		this.texture = SpriteKey.EMPTY;
 		this.canCollide = false;
 		this.canInteract = false;
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		return true;
 	}
 }

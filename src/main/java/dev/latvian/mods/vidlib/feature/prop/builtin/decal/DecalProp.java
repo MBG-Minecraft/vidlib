@@ -1,6 +1,5 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.decal;
 
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
 import dev.latvian.mods.vidlib.feature.decal.Decal;
 import dev.latvian.mods.vidlib.feature.prop.Prop;
@@ -36,10 +35,5 @@ public class DecalProp extends Prop {
 		this.height = 1F;
 		this.canCollide = false;
 		this.canInteract = false;
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		return true;
 	}
 }

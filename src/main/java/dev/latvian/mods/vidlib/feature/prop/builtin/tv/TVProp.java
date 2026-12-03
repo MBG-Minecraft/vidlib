@@ -1,14 +1,11 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.tv;
 
-import dev.latvian.mods.klib.math.FrustumCheck;
-import dev.latvian.mods.klib.math.RotatedQuadData;
 import dev.latvian.mods.klib.math.Rotation;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
 import dev.latvian.mods.vidlib.feature.prop.Prop;
 import dev.latvian.mods.vidlib.feature.prop.PropContext;
 import dev.latvian.mods.vidlib.feature.prop.PropData;
 import dev.latvian.mods.vidlib.feature.prop.PropType;
-import dev.latvian.mods.vidlib.feature.visual.Visuals;
 import net.minecraft.client.Minecraft;
 
 public class TVProp extends Prop {
@@ -40,8 +37,6 @@ public class TVProp extends Prop {
 	public boolean autoRotatePitch;
 	public boolean fullBright;
 
-	public RotatedQuadData rotatedQuadData;
-
 	public TVProp(PropContext<?> ctx) {
 		super(ctx);
 		this.height = 4D;
@@ -51,8 +46,6 @@ public class TVProp extends Prop {
 		this.autoRotateYaw = false;
 		this.autoRotatePitch = false;
 		this.fullBright = false;
-
-		this.rotatedQuadData = new RotatedQuadData();
 	}
 
 	@Override
@@ -65,12 +58,6 @@ public class TVProp extends Prop {
 	public void setHeight(double height) {
 		super.setHeight(height);
 		setWidth(height * (double) videoWidth / (double) videoHeight);
-		this.rotatedQuadData = new RotatedQuadData();
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		return frustum.isVisible(rotatedQuadData.getClipBox().aabb(x, y, z));
 	}
 
 	@Override
@@ -95,13 +82,6 @@ public class TVProp extends Prop {
 			if (autoRotatePitch) {
 				rotation.x = -r.pitchDeg();
 			}
-		}
-	}
-
-	@Override
-	public void debugVisuals(Visuals visuals, double x, double y, double z, float delta, boolean selected) {
-		if (rotatedQuadData != null) {
-			visuals.addDebugCube(x, y, z, rotatedQuadData.getClipBox(), selected);
 		}
 	}
 }

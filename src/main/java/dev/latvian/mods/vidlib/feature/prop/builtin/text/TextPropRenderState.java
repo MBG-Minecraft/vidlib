@@ -1,16 +1,25 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.text;
 
 import dev.latvian.mods.klib.color.Color;
+import dev.latvian.mods.klib.math.FrustumCheck;
+import dev.latvian.mods.klib.math.RotatedQuadData;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.vidlib.feature.client.VidLibExtractContext;
 import dev.latvian.mods.vidlib.feature.prop.PropRenderState;
+import dev.latvian.mods.vidlib.feature.visual.Visuals;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import org.joml.Matrix4f;
 
 public class TextPropRenderState extends PropRenderState<TextProp> {
+	public float yOffset;
 	public final Matrix4f bbMat = new Matrix4f();
-	public float width;
-	public float y;
+	public int textChanges = -1;
+	public final RotatedQuadData rotatedQuadData = new RotatedQuadData();
+	public FormattedCharSequence[] textLines = new FormattedCharSequence[0];
+	public int[] textWidth = new int[0];
+	public int totalTextWidth = 0;
+
 	public int light;
 	public boolean shadow;
 	public boolean seeThrough;
@@ -24,15 +33,14 @@ public class TextPropRenderState extends PropRenderState<TextProp> {
 	public float shadowDistance;
 
 	@Override
-	public void extract(TextProp prop, VidLibExtractContext ctx) {
+	public void extractCore(TextProp prop, VidLibExtractContext ctx) {
+		super.extractCore(prop, ctx);
 		float delta = ctx.worldPartialTick();
 
-		width = (float) prop.width;
-		float height = (float) prop.height;
-		y = -height;
+		yOffset = -height;
 
 		if (!prop.shadow) {
-			y++;
+			yOffset++;
 		}
 
 		float scale = 1F / -height * (float) prop.height;
@@ -46,6 +54,39 @@ public class TextPropRenderState extends PropRenderState<TextProp> {
 			bbMat.translate(0F, height / 2F, 0F);
 		}
 
+		if (textChanges != prop.textChanges) {
+			textChanges = prop.textChanges;
+			textLines = ctx.mc().font.split(prop.getText(), prop.wrap).toArray(new FormattedCharSequence[0]);
+			textWidth = new int[textLines.length];
+			totalTextWidth = 0;
+
+			for (int i = 0; i < textLines.length; i++) {
+				textWidth[i] = ctx.mc().font.width(textLines[i]);
+				totalTextWidth = Math.max(totalTextWidth, textWidth[i]);
+			}
+		}
+
+		if (totalTextWidth == 0) {
+			invisible = true;
+			return;
+		}
+
+		float w2 = totalTextWidth / 2F;
+		float off = 0F;
+
+		if (!prop.backgroundColor.isTransparent()) {
+			off = 1F;
+		}
+
+		rotatedQuadData.update(bbMat, 0F, 0F);
+		rotatedQuadData.tl.set(-w2 - off, y - off, 0F).mulPosition(bbMat);
+		rotatedQuadData.bl.set(-w2 - off, off, 0F).mulPosition(bbMat);
+		rotatedQuadData.br.set(w2 + off, off, 0F).mulPosition(bbMat);
+		rotatedQuadData.tr.set(w2 + off, y - off, 0F).mulPosition(bbMat);
+	}
+
+	@Override
+	public void extract(TextProp prop, VidLibExtractContext ctx) {
 		light = prop.fullBright ? LightCoordsUtil.FULL_BRIGHT : prop.getPackedLight();
 		shadow = prop.shadow;
 		seeThrough = prop.seeThrough;
@@ -57,6 +98,11 @@ public class TextPropRenderState extends PropRenderState<TextProp> {
 		autoRotatePitch = prop.autoRotatePitch;
 		lineHeight = prop.lineHeight;
 		shadowDistance = prop.shadowDistance;
+	}
+
+	@Override
+	public boolean isVisibleInFrustum(FrustumCheck frustum) {
+		return frustum.isVisible(rotatedQuadData.getClipBox().aabb(x, y + yOffset, z));
 	}
 
 	@Override
@@ -74,44 +120,7 @@ public class TextPropRenderState extends PropRenderState<TextProp> {
 		 */
 
 		/*
-		float delta = ctx.delta();
-
 		var font = ctx.frame().mc().font;
-
-		var cachedData = prop.cachedData;
-
-		if (cachedData == null) {
-			cachedData = new CachedTextData(font.split(prop.getText(), prop.wrap).toArray(new FormattedCharSequence[0]));
-			prop.cachedData = cachedData;
-
-			for (int i = 0; i < cachedData.lines.length; i++) {
-				cachedData.width[i] = font.width(cachedData.lines[i]);
-				cachedData.totalWidth = Math.max(cachedData.totalWidth, cachedData.width[i]);
-			}
-		}
-
-		if (cachedData.lines.length == 0) {
-			return;
-		}
-
-		float height = prop.lineHeight * cachedData.lines.length;
-		float y = -height;
-
-		if (!prop.shadow) {
-			y++;
-		}
-
-		float scale = 1F / -height * (float) prop.height;
-		prop.width = cachedData.totalWidth * scale;
-
-		var bbMat = new Matrix4f();
-		bbMat.scale(scale, scale, scale);
-		bbMat.rotateY((float) Math.toRadians(180F - prop.getYaw(delta)));
-		bbMat.rotateX((float) Math.toRadians(prop.getPitch(delta)));
-
-		if (prop.centered) {
-			bbMat.translate(0F, height / 2F, 0F);
-		}
 
 		var matrix4f = ctx.frame().poseStack().last();
 		matrix4f.mulPose(bbMat);
@@ -129,20 +138,6 @@ public class TextPropRenderState extends PropRenderState<TextProp> {
 			buffer.addVertex(matrix4f, w2 + 1F, y - 1F, 0F).setColor(bgColor).setLight(light);
 			off = 1F;
 		}
-
-		cachedData.va.set(-w2 - off, y - off, 0F).mulPosition(bbMat);
-		cachedData.vb.set(-w2 - off, off, 0F).mulPosition(bbMat);
-		cachedData.vc.set(w2 + off, off, 0F).mulPosition(bbMat);
-		cachedData.vd.set(w2 + off, y - off, 0F).mulPosition(bbMat);
-
-		cachedData.box = new AABB(
-			Math.min(Math.min(cachedData.va.x, cachedData.vb.x), Math.min(cachedData.vc.x, cachedData.vd.x)) - 0.05F,
-			Math.min(Math.min(cachedData.va.y, cachedData.vb.y), Math.min(cachedData.vc.y, cachedData.vd.y)) - 0.05F,
-			Math.min(Math.min(cachedData.va.z, cachedData.vb.z), Math.min(cachedData.vc.z, cachedData.vd.z)) - 0.05F,
-			Math.max(Math.max(cachedData.va.x, cachedData.vb.x), Math.max(cachedData.vc.x, cachedData.vd.x)) + 0.05F,
-			Math.max(Math.max(cachedData.va.y, cachedData.vb.y), Math.max(cachedData.vc.y, cachedData.vd.y)) + 0.05F,
-			Math.max(Math.max(cachedData.va.z, cachedData.vb.z), Math.max(cachedData.vc.z, cachedData.vd.z)) + 0.05F
-		);
 
 		int color = prop.color.argb();
 		var displayMode = prop.seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET;
@@ -175,5 +170,10 @@ public class TextPropRenderState extends PropRenderState<TextProp> {
 			y += prop.lineHeight;
 		}
 		 */
+	}
+
+	@Override
+	public void debugVisuals(Visuals visuals, boolean selected) {
+		visuals.addDebugCube(x, y + yOffset, z, rotatedQuadData.getClipBox(), selected);
 	}
 }

@@ -10,10 +10,10 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3d;
 
 public class DangerPropRenderState extends PropRenderState<DangerProp> {
-	public Vector3d position = new Vector3d();
+	public final Vector3d position = new Vector3d();
 
 	@Override
-	public void extract(DangerProp prop, VidLibExtractContext ctx) {
+	public void extractCore(DangerProp prop, VidLibExtractContext ctx) {
 		invisible = true;
 
 		if (Double.isNaN(prop.groundY)) {

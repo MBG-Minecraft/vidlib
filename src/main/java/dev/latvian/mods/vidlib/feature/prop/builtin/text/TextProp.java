@@ -2,14 +2,12 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.text;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.data.DataTypes;
-import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.math.Rotation;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
 import dev.latvian.mods.vidlib.feature.prop.Prop;
 import dev.latvian.mods.vidlib.feature.prop.PropContext;
 import dev.latvian.mods.vidlib.feature.prop.PropData;
 import dev.latvian.mods.vidlib.feature.prop.PropType;
-import dev.latvian.mods.vidlib.feature.visual.Visuals;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
@@ -48,6 +46,7 @@ public class TextProp extends Prop {
 	);
 
 	private Component text;
+	public int textChanges;
 	public Color color;
 	public boolean shadow;
 	public boolean seeThrough;
@@ -60,13 +59,12 @@ public class TextProp extends Prop {
 	public float lineHeight;
 	public float shadowDistance;
 
-	CachedTextData cachedData;
-
 	public TextProp(PropContext<?> ctx) {
 		super(ctx);
 		this.width = 1F;
 		this.height = 2F;
 		this.text = Component.literal("Text");
+		this.textChanges = 0;
 		this.color = Color.WHITE;
 		this.shadow = true;
 		this.seeThrough = false;
@@ -82,16 +80,16 @@ public class TextProp extends Prop {
 
 	public void setText(Component text) {
 		this.text = text;
-		this.cachedData = null;
+
+		if (textChanges == Integer.MAX_VALUE) {
+			textChanges = 0;
+		} else {
+			textChanges++;
+		}
 	}
 
 	public Component getText() {
 		return text;
-	}
-
-	@Override
-	public boolean isVisibleInFrustum(double x, double y, double z, FrustumCheck frustum) {
-		return cachedData == null || cachedData.lines.length > 0 && frustum.isVisible(cachedData.box.aabb(x, y, z));
 	}
 
 	@Override
@@ -114,13 +112,6 @@ public class TextProp extends Prop {
 			if (autoRotatePitch) {
 				rotation.x = -r.pitchDeg();
 			}
-		}
-	}
-
-	@Override
-	public void debugVisuals(Visuals visuals, double x, double y, double z, float delta, boolean selected) {
-		if (cachedData != null) {
-			visuals.addDebugCube(x, y, z, cachedData.box, selected);
 		}
 	}
 }
