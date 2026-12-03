@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface ZoneCommands {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("zones", (command, buildContext) -> command
-		.requires(source -> Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.literal("count-blocks")
 			.then(Commands.argument("id", Zone.DATA_TYPE.argument(buildContext))
 				.executes(ctx -> countBlocks(ctx.getSource(), Zone.DATA_TYPE.get(ctx, "id"), BlockFilter.NONE))

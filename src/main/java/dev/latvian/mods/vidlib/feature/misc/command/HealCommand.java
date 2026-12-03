@@ -5,7 +5,6 @@ import dev.latvian.mods.vidlib.feature.auto.ServerCommandHolder;
 import dev.latvian.mods.vidlib.feature.entity.VLEntityUtils;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -15,7 +14,7 @@ import java.util.List;
 public interface HealCommand {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("heal", (command, buildContext) -> command
-		.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.argument("target", EntityArgument.entities())
 			.executes(ctx -> heal(EntityArgument.getEntities(ctx, "target")))
 		)

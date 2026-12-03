@@ -5,12 +5,11 @@ import dev.latvian.mods.vidlib.feature.auto.ServerCommandHolder;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 
 public class BulkCommands {
 	@AutoRegister
 	public static final ServerCommandHolder COMMAND = new ServerCommandHolder("bulk", (command, buildContext) -> command
-		.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.literal("undo")
 			.then(Commands.literal("last")
 				.executes(ctx -> {

@@ -15,14 +15,13 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.permissions.Permissions;
 
 public interface LevelDataCommand {
 	SuggestionProvider<CommandSourceStack> SESSION_NAMES = (ctx, builder) -> SharedSuggestionProvider.suggest(LevelSessionData.of(PlatformHelper.INSTANCE.getLevel(ctx.getSource())).globalData.levelMap.keySet().stream().map(ResourceKey::identifier).map(ID::idToString), builder);
 
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("level-data", (command, buildContext) -> {
-		command.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+		command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
 		var levelCmd = Commands.argument("dimension", DimensionArgument.dimension());
 		levelCmd.suggests(SESSION_NAMES);

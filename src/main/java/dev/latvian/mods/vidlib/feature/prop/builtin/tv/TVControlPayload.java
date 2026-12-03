@@ -5,8 +5,20 @@ import dev.latvian.mods.vidlib.feature.net.Context;
 import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
 import net.minecraft.network.codec.ByteBufCodecs;
+import org.intellij.lang.annotations.MagicConstant;
 
-public record TVControlPayload(int control) implements SimplePayload {
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+public record TVControlPayload(@Usage int control) implements SimplePayload {
+	@Target(ElementType.PARAMETER)
+	@Retention(RetentionPolicy.CLASS)
+	@MagicConstant(valuesFromClass = TVControlPayload.class)
+	public @interface Usage {
+	}
+
 	public static final int STOP = 0;
 	public static final int PLAY = 1;
 	public static final int PAUSE = 2;

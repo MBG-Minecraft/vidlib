@@ -406,6 +406,7 @@ public class VidLibClientEventHandler {
 				vl.skyboxTint.set(ARGB.vector4fFromARGB32(skyboxData.tint().argb()));
 				vl.skyboxChromaKey.set(ARGB.vector4fFromARGB32(skyboxData.chromaKey().argb()));
 				vl.skyboxChromaKeyRange = skyboxData.chromaKeyRange();
+				vl.skyboxYOffset = skyboxData.yOffset();
 			}
 		}
 

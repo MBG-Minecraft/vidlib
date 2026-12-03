@@ -39,6 +39,7 @@ public class SkyboxRenderer {
 		var indexBuffer = autoIndices.getBuffer(indexCount);
 		var modelViewStack = RenderSystem.getModelViewStack();
 		modelViewStack.pushMatrix();
+		modelViewStack.translate(0F, vl.skyboxYOffset, 0F);
 		modelViewStack.rotate(vl.skyboxRotation);
 		var dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(modelViewStack), vl.skyboxTint);
 		renderPass.pushDebugGroup(() -> "VidLib Skybox");

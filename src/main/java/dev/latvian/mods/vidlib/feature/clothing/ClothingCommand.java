@@ -7,7 +7,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -15,7 +14,7 @@ import java.util.Collection;
 public interface ClothingCommand {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("clothing", (command, buildContext) -> command
-		.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.literal("set")
 			.then(Commands.argument("player", EntityArgument.players())
 				.then(Commands.literal("custom")

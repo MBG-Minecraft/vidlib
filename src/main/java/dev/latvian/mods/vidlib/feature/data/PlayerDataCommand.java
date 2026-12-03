@@ -15,14 +15,13 @@ import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.server.permissions.Permissions;
 
 public interface PlayerDataCommand {
 	SuggestionProvider<CommandSourceStack> SESSION_NAMES = (ctx, builder) -> SharedSuggestionProvider.suggest(LevelSessionData.of(PlatformHelper.INSTANCE.getLevel(ctx.getSource())).globalData.playerMap.values().stream().map(PlayerSessionData::getName), builder);
 
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("player-data", (command, buildContext) -> {
-		command.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+		command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
 		command.then(Commands.literal("preload-all")
 			.executes(ctx -> {

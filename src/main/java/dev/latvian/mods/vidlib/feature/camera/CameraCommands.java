@@ -8,7 +8,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Collection;
@@ -17,7 +16,7 @@ import java.util.List;
 public interface CameraCommands {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("camera", (command, buildContext) -> command
-		.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.literal("shake")
 			.then(Commands.literal("add")
 				.then(Commands.literal("basic")

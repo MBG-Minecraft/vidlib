@@ -16,4 +16,5 @@ public class VLExtraSkyRenderState {
 	public final Vector4f skyboxTint = new Vector4f(1F, 1F, 1F, 1F);
 	public final Vector4f skyboxChromaKey = new Vector4f(0F, 0F, 0F, 0F);
 	public Range skyboxChromaKeyRange = Range.FULL;
+	public float skyboxYOffset = 0F;
 }
