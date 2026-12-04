@@ -39,6 +39,7 @@ public class StructurePropUI<P extends StructureProp> extends PropUI<P> {
 	@Nullable
 	private Identifier builderValue;
 
+	private final ImString search = ImGuiUtils.resizableString();
 	private final ImString blockInput = ImGuiUtils.resizableString();
 	private boolean blockInputSynced;
 	private int blockX;
@@ -73,25 +74,30 @@ public class StructurePropUI<P extends StructureProp> extends PropUI<P> {
 				prop.c2sEdit(StructureProp.STRUCTURE, structureBuilder.build(), update.isFull());
 			}
 
-			var keys = StructureStorage.CLIENT.keySet();
+			var keys = new ArrayList<Identifier>(StructureStorage.CLIENT.size());
+
+			for (var key : StructureStorage.CLIENT.keySet()) {
+				try {
+					keys.add(Identifier.parse(key));
+				} catch (Exception ignored) {
+					// Skip malformed registry keys rather than breaking the selector
+				}
+			}
 
 			if (!keys.isEmpty()) {
+				keys.sort(Identifier::compareNamespaced);
+
 				ImGui.tableNextRow();
 				ImGui.tableNextColumn();
 				ImGui.alignTextToFramePadding();
 				ImGui.textDisabled("available");
 				ImGui.tableNextColumn();
 				ImGui.pushItemWidth(-1F);
-				var current = prop.structure.toString();
 
-				if (ImGui.beginCombo("###available", current)) {
-					for (var key : keys) {
-						if (ImGui.selectable(key, key.equals(current))) {
-							prop.c2sEdit(StructureProp.STRUCTURE, Identifier.parse(key), true);
-						}
-					}
+				var selected = new Identifier[]{prop.structure};
 
-					ImGui.endCombo();
+				if (graphics.combo("###available", selected, "", keys, Identifier::toString, search).isAny() && selected[0] != null && !selected[0].equals(prop.structure)) {
+					prop.c2sEdit(StructureProp.STRUCTURE, selected[0], true);
 				}
 
 				ImGui.popItemWidth();
