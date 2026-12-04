@@ -3,20 +3,17 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.structure;
 import dev.latvian.mods.klib.block.PositionedBlock;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.util.ID;
-import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
 import dev.latvian.mods.vidlib.feature.prop.Prop;
 import dev.latvian.mods.vidlib.feature.prop.PropContext;
 import dev.latvian.mods.vidlib.feature.prop.PropData;
 import dev.latvian.mods.vidlib.feature.prop.PropType;
-import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.structure.StructureChanges;
 import dev.latvian.mods.vidlib.feature.structure.StructureHolder;
 import dev.latvian.mods.vidlib.feature.structure.StructureRenderer;
 import dev.latvian.mods.vidlib.feature.structure.StructureRendererData;
 import dev.latvian.mods.vidlib.feature.structure.StructureStorage;
 import dev.latvian.mods.vidlib.feature.structure.UpdateStructureBlockPayload;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -118,19 +115,25 @@ public class StructureProp extends Prop {
 		}
 
 		if (level.isClientSide()) {
-			var any = false;
-
-			for (var mod : changed) {
-				any |= StructureStorage.updateRuntime(structure, mod.pos(), mod.state());
-			}
-
-			if (any) {
-				StructureRenderer.redrawAll();
-			}
+			clientSideChanges(changed);
 		} else {
+			var target = PlayerTarget.of(level);
+
 			for (var mod : changed) {
-				PlayerTarget.of(level).s2c(new UpdateStructureBlockPayload(structure, mod.pos(), mod.state()));
+				target.s2c(new UpdateStructureBlockPayload(structure, mod.pos(), mod.state()));
 			}
+		}
+	}
+
+	private void clientSideChanges(List<PositionedBlock> changed) {
+		var any = false;
+
+		for (var mod : changed) {
+			any |= StructureStorage.updateRuntime(structure, mod.pos(), mod.state());
+		}
+
+		if (any) {
+			StructureRenderer.redrawAll();
 		}
 	}
 
@@ -159,35 +162,6 @@ public class StructureProp extends Prop {
 		}
 
 		return null;
-	}
-
-	@AutoInit(AutoInit.Type.CLIENT_STRUCTURES_LOADED)
-	public static void reapplyChanges() {
-		var mc = Minecraft.getInstance();
-
-		if (mc == null || mc.level == null) {
-			return;
-		}
-
-		var props = LevelSessionData.of(mc.level).props;
-
-		if (props == null) {
-			return;
-		}
-
-		var any = false;
-
-		for (var prop : props.levelProps) {
-			if (prop instanceof StructureProp structureProp && !structureProp.changes.modifications().isEmpty()) {
-				for (var mod : structureProp.changes.modifications()) {
-					any |= StructureStorage.updateRuntime(structureProp.structure, mod.pos(), mod.state());
-				}
-			}
-		}
-
-		if (any) {
-			StructureRenderer.redrawAll();
-		}
 	}
 
 	public StructureRendererData createRendererData() {

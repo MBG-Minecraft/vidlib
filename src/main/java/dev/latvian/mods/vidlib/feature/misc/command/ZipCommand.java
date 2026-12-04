@@ -11,7 +11,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,7 +30,7 @@ import java.util.zip.ZipOutputStream;
 public interface ZipCommand {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("zip", (command, buildContext) -> command
-		.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.argument("custom-name", StringArgumentType.greedyString())
 			.executes(ctx -> zip(ctx.getSource(), StringArgumentType.getString(ctx, "custom-name")))
 		)

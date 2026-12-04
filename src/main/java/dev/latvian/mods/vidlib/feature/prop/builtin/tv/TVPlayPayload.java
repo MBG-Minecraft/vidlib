@@ -8,19 +8,30 @@ import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.fml.loading.FMLPaths;
+import org.intellij.lang.annotations.MagicConstant;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.net.URI;
 
 public record TVPlayPayload(Either<String, String> path, int flags) implements SimplePayload {
+	@Target(ElementType.PARAMETER)
+	@Retention(RetentionPolicy.CLASS)
+	@MagicConstant(flagsFromClass = TVPlayPayload.class)
+	public @interface Usage {
+	}
+
 	public static final int START_PAUSED = 1;
 	public static final int LOOPING = 2;
 	public static final int MUTED = 4;
 
-	public static TVPlayPayload uri(String uri, int flags) {
+	public static TVPlayPayload uri(String uri, @Usage int flags) {
 		return new TVPlayPayload(Either.left(uri), flags);
 	}
 
-	public static TVPlayPayload file(String file, int flags) {
+	public static TVPlayPayload file(String file, @Usage int flags) {
 		return new TVPlayPayload(Either.right(file), flags);
 	}
 

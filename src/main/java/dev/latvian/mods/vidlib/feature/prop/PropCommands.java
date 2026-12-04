@@ -20,7 +20,6 @@ import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,7 +30,7 @@ public interface PropCommands {
 
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("prop", (command, buildContext) -> command
-		.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.literal("spawn")
 			.then(Commands.argument("prop", StringArgumentType.string())
 				.suggests(TYPE_SUGGESTION_PROVIDER)

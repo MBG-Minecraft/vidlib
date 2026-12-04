@@ -8,12 +8,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.server.permissions.Permissions;
 
 public interface ServerDataCommand {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("server-data", (command, buildContext) -> {
-		command.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+		command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
 		for (var key : DataKey.GLOBAL.all.values()) {
 			var cmd = Commands.literal(key.id);

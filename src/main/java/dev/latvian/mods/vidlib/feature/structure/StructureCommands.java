@@ -17,7 +17,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.Locale;
 import java.util.function.BiFunction;
@@ -26,7 +25,7 @@ public interface StructureCommands {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("structure", (command, buildContext) -> {
 		build(command, buildContext);
-		command.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+		command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 	});
 
 	@ClientAutoRegister

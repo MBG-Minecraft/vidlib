@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 public interface AnchorCommands {
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("anchor", (command, buildContext) -> command
-		.requires(source -> Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(source))
+		.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 		.then(Commands.literal("set")
 			.then(Commands.argument("start", BlockPosArgument.blockPos())
 				.then(Commands.argument("end", BlockPosArgument.blockPos())
