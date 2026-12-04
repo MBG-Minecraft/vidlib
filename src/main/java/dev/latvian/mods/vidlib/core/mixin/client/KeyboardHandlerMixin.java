@@ -3,6 +3,7 @@ package dev.latvian.mods.vidlib.core.mixin.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.latvian.mods.vidlib.feature.imgui.ImGuiHooks;
+import imgui.ImGui;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyboardHandler;
@@ -95,6 +96,7 @@ public abstract class KeyboardHandlerMixin {
 	@Inject(method = "charTyped", at = @At("HEAD"), cancellable = true)
 	public void vl$onChar(long handle, CharacterEvent event, CallbackInfo ci) {
 		if (ImGuiHooks.shouldInterceptKeyboard()) {
+			ImGui.getIO().addInputCharacter(event.codepoint());
 			ci.cancel();
 		}
 	}
