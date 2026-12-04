@@ -129,6 +129,15 @@ public class VLImGuiImplSdl {
 			}
 		}
 
+		boolean wantTextInput = io.getWantCaptureKeyboard() || io.getWantTextInput();
+		boolean textInputActive = SDLKeyboard.SDL_TextInputActive(windowId);
+
+		if (wantTextInput && !textInputActive) {
+			SDLKeyboard.SDL_StartTextInput(windowId);
+		} else if (!wantTextInput && textInputActive && mc.gui.screen() == null) {
+			SDLKeyboard.SDL_StopTextInput(windowId);
+		}
+
 		// --- mouse: global position translated into window space ---
 		if (!mc.mouseHandler.isMouseGrabbed()) {
 			windowPosX.rewind();
