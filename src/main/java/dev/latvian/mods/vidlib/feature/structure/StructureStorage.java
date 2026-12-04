@@ -79,7 +79,7 @@ public class StructureStorage extends SimplePreparableReloadListener<Map<Identif
 			}
 
 			anyContainsPos = true;
-			var blocks = new Long2ObjectOpenHashMap<BlockState>(holder.blocks());
+			var blocks = new Long2ObjectOpenHashMap<>(holder.blocks());
 			var key = BlockPos.asLong(localPos.getX(), localPos.getY(), localPos.getZ());
 
 			if (state.isAir()) {
