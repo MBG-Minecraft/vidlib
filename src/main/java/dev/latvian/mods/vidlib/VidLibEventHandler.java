@@ -23,10 +23,10 @@ import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
 import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
 import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
+import dev.latvian.mods.vidlib.feature.session.ServerLevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerPlayerSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerSessionData;
 import dev.latvian.mods.vidlib.feature.zone.AnchorTickets;
-import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
 import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.math.knumber.VLKNumbers;
 import dev.latvian.mods.vidlib.math.kvector.VLKVectors;
@@ -72,8 +72,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-
-import java.util.ArrayList;
 
 @EventBusSubscriber(modid = VidLib.ID)
 public class VidLibEventHandler {
@@ -162,17 +160,7 @@ public class VidLibEventHandler {
 				VidLib.sync(player, 0);
 			}
 
-			for (var level : ServerSessionData.of(event.getPlayerList().getServer()).levelMap.values()) {
-				var list = new ArrayList<ResolvedZone>();
-
-				for (var zone : Zone.REGISTRY) {
-					if (zone.value().dimension() == level.dimension) {
-						list.add(new ResolvedZone(level.zones, zone));
-					}
-				}
-
-				level.zones.update(list);
-			}
+			ServerSessionData.of(event.getPlayerList().getServer()).updateZones(Zone.REGISTRY.values());
 		}
 	}
 
@@ -228,6 +216,7 @@ public class VidLibEventHandler {
 	public static void serverStarted(ServerStartedEvent event) {
 		CommonGameEngine.INSTANCE.setupServer(event.getServer());
 		AutoInit.Type.SERVER_STARTED.invoke(event.getServer());
+		ServerSessionData.of(event.getServer()).updateZones(Zone.REGISTRY.values());
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
@@ -253,10 +242,13 @@ public class VidLibEventHandler {
 
 	@SubscribeEvent
 	public static void levelSaved(LevelEvent.Save event) {
-		if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
-			var session = ServerSessionData.of(level.getServer());
-			session.save();
-			AutoInit.Type.SAVE_GAME.invoke();
+		if (event.getLevel() instanceof ServerLevel level) {
+			ServerLevelSessionData.of(level).save();
+
+			if (level.dimension() == Level.OVERWORLD) {
+				ServerSessionData.of(level.getServer()).save();
+				AutoInit.Type.SAVE_GAME.invoke();
+			}
 		}
 	}
 

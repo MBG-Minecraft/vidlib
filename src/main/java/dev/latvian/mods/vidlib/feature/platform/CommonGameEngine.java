@@ -4,11 +4,10 @@ import dev.latvian.mods.klib.entity.EntityUtils;
 import dev.latvian.mods.klib.particle.LineParticleOptions;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformModInfo;
+import dev.latvian.mods.klib.util.GameUtils;
 import dev.latvian.mods.klib.util.RuntimeDebugger;
 import dev.latvian.mods.klib.util.StringUtils;
 import dev.latvian.mods.vidlib.VidLib;
-import dev.latvian.mods.vidlib.core.api.VLGameRules;
-import dev.latvian.mods.vidlib.core.api.VLServer;
 import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
 import dev.latvian.mods.vidlib.feature.entity.VLEntityUtils;
 import dev.latvian.mods.vidlib.feature.gradient.VLGradients;
@@ -74,7 +73,7 @@ public class CommonGameEngine {
 	public static CommonGameEngine INSTANCE = new CommonGameEngine();
 
 	private static <T> void setRule(GameRules rules, GameRule<T> rule, T value, MinecraftServer server) {
-		((VLGameRules) rules).vl$set(rule, value, server);
+		GameUtils.setGameRule(rules, rule, value, server);
 	}
 
 	public boolean privacyMode() {
@@ -87,7 +86,7 @@ public class CommonGameEngine {
 			server.clockManager().setTotalTicks(overworldClock.get(), 6000);
 		}
 
-		((VLServer) server).vl$setWeatherParameters(20000000, 20000000, false, false);
+		GameUtils.setWeatherParameters(server, 20000000, 20000000, false, false);
 		// 26.3 removed MinecraftServer#setFlightAllowed: flight is now a per-player ability
 		// (see the mayFly hook in core/mixin/neo/IPlayerExtensionMixin.java).
 
@@ -292,7 +291,7 @@ public class CommonGameEngine {
 	}
 
 	public float getAmbientLight(float fallback) {
-		if (PlatformHelper.INSTANCE.getSide().isClient()) {
+		if (PlatformHelper.INSTANCE.getGameType().isClient()) {
 			return ClientGameEngine.INSTANCE.getAmbientLight(fallback);
 		}
 

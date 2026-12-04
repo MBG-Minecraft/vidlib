@@ -12,15 +12,19 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 
-public abstract class Props<L extends Level> {
+public abstract class Props {
 	public final LevelSessionData<?> levelData;
-	public final L level;
+	private final Level level;
 	public final PropList levelProps;
 
-	public Props(LevelSessionData<?> levelData, L level) {
+	public Props(LevelSessionData<?> levelData, Level level) {
 		this.levelData = levelData;
 		this.level = level;
 		levelProps = new PropList(this);
+	}
+
+	public Level getLevel() {
+		return level;
 	}
 
 	public <P extends Prop> PropContext<P> context(PropType<P> type, PropSpawnType spawnType, long createdTime) {
@@ -47,6 +51,8 @@ public abstract class Props<L extends Level> {
 
 	public void add(Prop prop) {
 		if (isValid(prop.spawnType)) {
+			var level = getLevel();
+
 			if (levelProps.queueNewProps || level.isClientSide()) {
 				levelProps.add(prop, null);
 			} else {
@@ -91,13 +97,13 @@ public abstract class Props<L extends Level> {
 
 	@Nullable
 	public <P extends Prop> P add(PropType<P> type, @Nullable Consumer<P> onCreated) {
-		var result = create(context(type, PropSpawnType.GAME, level.getGameTime()), true, true, null, null, onCreated);
+		var result = create(context(type, PropSpawnType.GAME, getLevel().getGameTime()), true, true, null, null, onCreated);
 		return result.isSuccess() ? result.getOrThrow() : null;
 	}
 
 	@Nullable
 	public <P extends Prop> P addDelayed(PropType<P> type, int delay, @Nullable Consumer<P> onCreated) {
-		var result = create(context(type, PropSpawnType.GAME, level.getGameTime() + delay), false, true, null, null, onCreated);
+		var result = create(context(type, PropSpawnType.GAME, getLevel().getGameTime() + delay), false, true, null, null, onCreated);
 
 		if (result.isSuccess()) {
 			var prop = result.getOrThrow();
@@ -110,7 +116,7 @@ public abstract class Props<L extends Level> {
 
 	@Nullable
 	public <P extends Prop> P createDummy(PropType<P> type, @Nullable Consumer<P> onCreated) {
-		var result = create(context(type, PropSpawnType.DUMMY, level.getGameTime()), false, false, null, null, onCreated);
+		var result = create(context(type, PropSpawnType.DUMMY, getLevel().getGameTime()), false, false, null, null, onCreated);
 		return result.isSuccess() ? result.getOrThrow() : null;
 	}
 

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
  */
 @Mixin(ItemStacksResourceHandler.class)
 public class ItemStackHandlerMixin {
-	@ModifyConstant(method = "getCapacity", constant = @Constant(intValue = 99))
+	@ModifyConstant(method = "getCapacity*", constant = @Constant(intValue = 99))
 	private int vl$maxSlotSize(int original) {
 		return 1_000_000_000;
 	}

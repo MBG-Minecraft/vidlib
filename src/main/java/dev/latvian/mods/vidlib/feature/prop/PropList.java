@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 public class PropList implements Iterable<Prop> {
-	public final Props<?> props;
+	public final Props props;
 	final Int2ObjectMap<Prop> map;
 	public final Map<PropRemoveType, IntList> removed;
 	public final List<Prop> collidingProps;
@@ -30,7 +30,7 @@ public class PropList implements Iterable<Prop> {
 	boolean queueNewProps;
 	private final List<Prop> propQueue;
 
-	public PropList(Props<?> props) {
+	public PropList(Props props) {
 		this.props = props;
 		this.map = new Int2ObjectLinkedOpenHashMap<>();
 		this.removed = new EnumMap<>(PropRemoveType.class);
@@ -45,7 +45,7 @@ public class PropList implements Iterable<Prop> {
 	}
 
 	private boolean fullTick(Prop prop) {
-		if (prop.fullTick(props.level.getGameTime())) {
+		if (prop.fullTick(prop.level.getGameTime())) {
 			prop.onRemoved();
 			props.onRemoved(prop);
 			removed.get(prop.removed).add(prop.id);
@@ -64,7 +64,7 @@ public class PropList implements Iterable<Prop> {
 	}
 
 	private boolean fullTickBukkit(Prop prop) {
-		if (prop.fullTickBukkit(props.level.getGameTime())) {
+		if (prop.fullTickBukkit(prop.level.getGameTime())) {
 			prop.onRemoved();
 			props.onRemoved(prop);
 			removed.get(prop.removed).add(prop.id);
@@ -85,7 +85,7 @@ public class PropList implements Iterable<Prop> {
 	public void tick(@Nullable S2CPacketConsumer updates, boolean tick) {
 		if (!tick) {
 			if (!map.isEmpty() && props.levelData.globalData.isReplay) {
-				var time = props.level.getGameTime();
+				var time = props.getLevel().getGameTime();
 
 				for (var prop : map.values()) {
 					prop.prevTick = prop.tick;
@@ -205,7 +205,7 @@ public class PropList implements Iterable<Prop> {
 		props.onAdded(prop);
 		prop.snap();
 
-		if (props.level.isClientSide()) {
+		if (props.getLevel().isClientSide()) {
 			prop.defaultValues = new Reference2ObjectOpenHashMap<>();
 
 			for (var entry : prop.type.data()) {
@@ -247,7 +247,7 @@ public class PropList implements Iterable<Prop> {
 		int id = 0;
 
 		while (id <= 0 || map.containsKey(id)) {
-			id = props.level.getRandom().nextInt(32768, Integer.MAX_VALUE);
+			id = props.getLevel().getRandom().nextInt(32768, Integer.MAX_VALUE);
 		}
 
 		return id;

@@ -7,7 +7,7 @@ import dev.latvian.mods.vidlib.feature.session.ServerLevelSessionData;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
-public class ServerProps extends Props<ServerLevel> {
+public class ServerProps extends Props {
 	public ServerProps(ServerLevelSessionData levelData, ServerLevel level) {
 		super(levelData, level);
 	}
@@ -19,7 +19,7 @@ public class ServerProps extends Props<ServerLevel> {
 		levelProps.tick(updates, tick);
 
 		if (updates != null) {
-			updates.send(PlayerTarget.of(level));
+			updates.send(PlayerTarget.of(getLevel()));
 		}
 	}
 

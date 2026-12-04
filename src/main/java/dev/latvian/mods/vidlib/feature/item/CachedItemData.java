@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.item;
 
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.util.FormattedCharSinkPartBuilder;
-import dev.latvian.mods.klib.util.MiscUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentPatch;
@@ -23,8 +23,8 @@ public record CachedItemData(ItemStack stack, ItemKey key, VisualItemKey visualK
 		public Context(Minecraft mc) {
 			this(
 				mc,
-				mc.level == null ? MiscUtils.STATIC_REGISTRY_ACCESS : mc.level.registryAccess(),
-				mc.level == null ? Item.TooltipContext.of(MiscUtils.STATIC_REGISTRY_ACCESS) : Item.TooltipContext.of(mc.level),
+				mc.level == null ? KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS : mc.level.registryAccess(),
+				mc.level == null ? Item.TooltipContext.of(KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS) : Item.TooltipContext.of(mc.level),
 				mc.player,
 				ClientTooltipFlag.of((mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL).asCreative())
 			);

@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public interface VLClientboundCustomPayloadPacket {
-	Set<String> NAMESPACES = Set.of("vidlib", "klib", "video");
+	Set<String> NAMESPACES = Set.of("klib", "vidlib", "video");
 	RegistryAccess REGISTRY_ACCESS = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
 
 	MethodHandle DISCARDED = findDiscarded();

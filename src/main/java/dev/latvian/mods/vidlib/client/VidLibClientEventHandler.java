@@ -160,7 +160,7 @@ public class VidLibClientEventHandler {
 
 	public static void syncSetup() {
 		Zone.REGISTRY.addUpdateListener((values, type) -> {
-			if (type == CustomRegistryUpdateCallback.Type.REMOTE) {
+			if (type == CustomRegistryUpdateCallback.Type.REMOTE_PLAY) {
 				ClientSessionData.of(Minecraft.getInstance()).updateZones(values);
 			}
 		});

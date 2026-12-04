@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 
 public class DataMap<K> {
 	public final LevelGameTimeProvider worldSession;
@@ -156,7 +157,7 @@ public class DataMap<K> {
 		}
 	}
 
-	public void save(MinecraftServer server, Path path) {
+	public void save(MinecraftServer server, Supplier<Path> pathSupplier) {
 		boolean needsSave = false;
 
 		for (var v : map) {
@@ -171,6 +172,8 @@ public class DataMap<K> {
 		}
 
 		try {
+			var path = pathSupplier.get();
+
 			if (Files.notExists(path)) {
 				Files.createDirectories(path.getParent());
 			}

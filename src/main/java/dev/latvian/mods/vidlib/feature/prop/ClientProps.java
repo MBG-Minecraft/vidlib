@@ -16,7 +16,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-public class ClientProps extends Props<ClientLevel> {
+public class ClientProps extends Props {
 	public record PropWithState<P extends Prop, S extends PropRenderState<P>>(P prop, S state) {
 		public S extractCore(VidLibExtractContext ctx) {
 			state.extractCore(prop, ctx);
@@ -82,7 +82,7 @@ public class ClientProps extends Props<ClientLevel> {
 	@Override
 	public void tick(boolean tick) {
 		if (ReplayProp.MAP != null && ReplayProp.LIST != null) {
-			var now = level.getGameTime();
+			var now = getLevel().getGameTime();
 
 			for (var existing : levelProps) {
 				if (existing.clientSideOnly) {

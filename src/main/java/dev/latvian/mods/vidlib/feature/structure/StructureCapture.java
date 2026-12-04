@@ -119,8 +119,9 @@ public interface StructureCapture {
 				Files.writeString(jar.getPath("/pack.mcmeta"), """
 					{
 						"pack": {
-							"pack_format": 8,
-							"supported_formats": [8, 9999],
+							"pack_format": 121,
+							"min_format": 121,
+							"max_format": 9999,
 							"description": "§e'%s' Ghost Chunks"
 						}
 					}""".formatted(name));

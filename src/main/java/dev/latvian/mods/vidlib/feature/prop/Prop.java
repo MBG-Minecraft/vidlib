@@ -64,7 +64,7 @@ public class Prop {
 	public static final PropData<Prop, Boolean> CAN_INTERACT = PropData.createBoolean(Prop.class, "can_interact", p -> p.canInteract, (p, v) -> p.canInteract = v);
 	public static final PropData<Prop, Boolean> PAUSED = PropData.createBoolean(Prop.class, "paused", p -> p.paused, (p, v) -> p.paused = v);
 
-	public final Props<?> props;
+	public final Props props;
 	public final PropType<?> type;
 	public final PropSpawnType spawnType;
 	public final long createdTime;
@@ -96,7 +96,7 @@ public class Prop {
 		this.spawnType = ctx.spawnType();
 		this.createdTime = ctx.createdTime();
 		this.sync = new ReferenceArraySet<>();
-		this.level = props.level;
+		this.level = props.getLevel();
 		this.id = 0;
 		this.removed = PropRemoveType.NONE;
 		this.tick = 0;
@@ -382,7 +382,7 @@ public class Prop {
 		return new AddPropPayload(this);
 	}
 
-	public void handleAddPacket(Props<?> props) {
+	public void handleAddPacket(Props props) {
 		props.add(this);
 	}
 

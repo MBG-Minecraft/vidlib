@@ -56,8 +56,6 @@ import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
 import dev.latvian.mods.vidlib.feature.sound.VidLibSoundInstance;
 import dev.latvian.mods.vidlib.feature.vote.NumberVotingScreen;
 import dev.latvian.mods.vidlib.feature.vote.YesNoVotingScreen;
-import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
-import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.feature.zone.ZoneHit;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubClientGateway;
 import io.netty.buffer.Unpooled;
@@ -95,7 +93,6 @@ import org.joml.Vector4f;
 import java.io.BufferedOutputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -432,20 +429,6 @@ public class ClientSessionData extends GlobalSessionData implements VLFeatures, 
 		if (shake != Identity.DVEC_2) {
 			var vec = new Vector4f((float) shake.x(), (float) shake.y(), 0F, 1F).rotate(camera.rotation());
 			camera.klib$setPosition(camera.position().add(vec.x(), vec.y(), vec.z()));
-		}
-	}
-
-	public void updateZones(Collection<Ref<Zone>> values) {
-		for (var level : levelMap.values()) {
-			var list = new ArrayList<ResolvedZone>();
-
-			for (var ref : values) {
-				if (ref.value().dimension() == level.dimension) {
-					list.add(new ResolvedZone(level.zones, ref));
-				}
-			}
-
-			level.zones.update(list);
 		}
 	}
 

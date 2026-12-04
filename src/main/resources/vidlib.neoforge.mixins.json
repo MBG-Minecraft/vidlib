@@ -4,13 +4,11 @@
 	"package": "dev.latvian.mods.vidlib.core.mixin.neoforge",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"GameRulesMixin",
 		"IBlockExtensionMixin",
 		"IdDispatchCodecMixin",
 		"IEntityExtensionMixin",
 		"IPlayerExtensionMixin",
 		"ItemStackHandlerMixin",
-		"MinecraftServerWeatherMixin",
 		"NeoPlayerMixin",
 		"NetworkRegistryMixin",
 		"ReloadableResourceManagerMixin",

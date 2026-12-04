@@ -3,11 +3,11 @@ package dev.latvian.mods.vidlib.feature.imgui.builder;
 import com.mojang.brigadier.StringReader;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.serialization.JsonOps;
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.texture.UV;
 import dev.latvian.mods.klib.util.JsonUtils;
 import dev.latvian.mods.klib.util.Lazy;
-import dev.latvian.mods.klib.util.MiscUtils;
 import dev.latvian.mods.vidlib.VidLibPaths;
 import dev.latvian.mods.vidlib.feature.gallery.ItemIcons;
 import dev.latvian.mods.vidlib.feature.imgui.ImColorVariant;
@@ -218,7 +218,7 @@ public class ItemStackImBuilder implements ImBuilder<ItemStack>, ListButtonImBui
 					var map = new LinkedHashMap<ItemKey, CachedItemData>();
 					map.put(CachedItemData.AIR.key(), CachedItemData.AIR);
 
-					CreativeModeTabs.tryRebuildTabContents(graphics.player == null ? FeatureFlagSet.of() : graphics.mc.player.connection.enabledFeatures(), true, graphics.mc.level == null ? MiscUtils.STATIC_REGISTRY_ACCESS : graphics.mc.level.registryAccess());
+					CreativeModeTabs.tryRebuildTabContents(graphics.player == null ? FeatureFlagSet.of() : graphics.mc.player.connection.enabledFeatures(), true, graphics.mc.level == null ? KLibBuiltInRegistries.CLIENT_REGISTRY_ACCESS : graphics.mc.level.registryAccess());
 
 					var stacks = CreativeModeTabs.searchTab().getDisplayItems();
 					var ctx = new CachedItemData.Context(graphics.mc);

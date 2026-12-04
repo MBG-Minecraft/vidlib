@@ -76,7 +76,7 @@ public @interface AutoInit {
 
 		AutoHelper.load(AutoInit.class, EnumSet.of(ElementType.TYPE, ElementType.METHOD, ElementType.FIELD), (source, classLoader, ad) -> {
 			var types = AutoHelper.getEnumValues(ad, Type.class, "value", EnumSet.of(Type.DEFAULT));
-			var currentSide = PlatformHelper.INSTANCE.getSide();
+			var currentSide = PlatformHelper.INSTANCE.getGameType();
 
 			for (var type : types) {
 				if (type == Type.DEFAULT) {

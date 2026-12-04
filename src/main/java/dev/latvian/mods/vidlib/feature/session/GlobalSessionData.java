@@ -4,16 +4,18 @@ import com.google.gson.JsonElement;
 import com.mojang.brigadier.StringReader;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
+import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.knumber.KNumberVariables;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
+import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.LevelGameTimeProvider;
-import dev.latvian.mods.klib.util.MiscUtils;
 import dev.latvian.mods.klib.util.PauseType;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
+import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.util.NameDrawType;
 import dev.latvian.mods.vidlib.util.RepeatingTask;
 import dev.latvian.mods.vidlib.util.ScheduledTask;
@@ -32,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
@@ -91,7 +94,7 @@ public abstract class GlobalSessionData implements LevelGameTimeProvider {
 	protected abstract PlayerSessionData createPlayerData(UUID uuid);
 
 	public void updateOps(@Nullable RegistryAccess r) {
-		registryAccess = r == null ? MiscUtils.STATIC_REGISTRY_ACCESS : r;
+		registryAccess = r == null ? KLibBuiltInRegistries.getRegistryAccess() : r;
 		jsonOps = registryAccess.createSerializationContext(JsonOps.INSTANCE);
 		nbtOps = registryAccess.createSerializationContext(NbtOps.INSTANCE);
 		nbtParser = TagParser.create(nbtOps);
@@ -130,6 +133,12 @@ public abstract class GlobalSessionData implements LevelGameTimeProvider {
 				return DustParticleOptions.REDSTONE;
 			}
 		});
+	}
+
+	public void updateZones(Collection<Ref<Zone>> values) {
+		for (var level : levelMap.values()) {
+			level.updateZones(values);
+		}
 	}
 
 	public void sync(S2CPacketConsumer packets) {

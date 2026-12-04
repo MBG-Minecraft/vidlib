@@ -29,7 +29,9 @@ import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -37,6 +39,14 @@ public class ServerSessionData extends GlobalSessionData {
 	private static final Function<MinecraftServer, ServerSessionData> FACTORY = server -> {
 		var data = new ServerSessionData(server);
 		data.load();
+
+		for (var level : server.getAllLevels()) {
+			var levelData = new ServerLevelSessionData(data, server, level);
+			data.levelMap.put(level.dimension(), levelData);
+			levelData.load();
+			VLExtensions.set(level, 523, new LevelSessionDataEnvironmentAttributeSystem(VLExtensions.get(level, 0), levelData));
+		}
+
 		return data;
 	};
 
@@ -62,8 +72,20 @@ public class ServerSessionData extends GlobalSessionData {
 		}
 	}
 
+	public Path getDataPath() {
+		return server.getWorldPath(LevelResource.DATA).resolve("vidlib/server.nbt");
+	}
+
 	public void load() {
-		dataMap.load(server, server.getWorldPath(LevelResource.ROOT).resolve("vidlib.nbt"));
+		dataMap.load(server, getDataPath());
+	}
+
+	public void save() {
+		dataMap.save(server, this::getDataPath);
+
+		if (packetCapture != null) {
+			packetCapture.saveAll();
+		}
 	}
 
 	@Override
@@ -88,7 +110,7 @@ public class ServerSessionData extends GlobalSessionData {
 
 	@Override
 	protected ServerLevelSessionData createLevelData(ResourceKey<Level> dimension) {
-		return new ServerLevelSessionData(this, dimension, server.getLevel(dimension));
+		return new ServerLevelSessionData(this, server, Objects.requireNonNull(server.getLevel(dimension), "ServerLevel '" + dimension.identifier() + "' not found"));
 	}
 
 	@Override
@@ -172,7 +194,7 @@ public class ServerSessionData extends GlobalSessionData {
 				PlayerTarget.of(server).s2c(new RemovePlayerDataPayload(uuid));
 
 				try {
-					Files.deleteIfExists(data.dataMapPath);
+					Files.deleteIfExists(data.getDataPath());
 				} catch (Exception ex) {
 					ex.printStackTrace();
 				}
@@ -197,14 +219,6 @@ public class ServerSessionData extends GlobalSessionData {
 		}
 
 		return packetCapture;
-	}
-
-	public void save() {
-		dataMap.save(server, server.getWorldPath(LevelResource.ROOT).resolve("vidlib.nbt"));
-
-		if (packetCapture != null) {
-			packetCapture.saveAll();
-		}
 	}
 
 	public void preloadAllSessions() {

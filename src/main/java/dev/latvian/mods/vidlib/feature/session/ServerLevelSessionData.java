@@ -15,15 +15,16 @@ import dev.latvian.mods.vidlib.feature.zone.Anchor;
 import dev.latvian.mods.vidlib.feature.zone.AnchorTickets;
 import it.unimi.dsi.fastutil.longs.LongArraySet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.TicketStorage;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 
-import java.util.Objects;
+import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -34,19 +35,37 @@ public class ServerLevelSessionData extends LevelSessionData<ServerProps> {
 		return VLExtensions.compute(level, 522, FACTORY);
 	}
 
-	public final ServerLevel level;
+	public final MinecraftServer server;
+	private final ServerLevel level;
 
-	public ServerLevelSessionData(ServerSessionData worldData, ResourceKey<Level> dimension, ServerLevel level) {
-		super(worldData, dimension);
-		this.level = Objects.requireNonNull(level, "ServerLevel is null");
+	public ServerLevelSessionData(ServerSessionData worldData, MinecraftServer server, ServerLevel level) {
+		super(worldData, level.dimension());
+		this.server = server;
+		this.level = level;
 		this.props = new ServerProps(this, level);
-		VLExtensions.set(level, 523, new LevelSessionDataEnvironmentAttributeSystem(VLExtensions.get(level, 0), this));
+	}
+
+	public ServerLevel getLevel() {
+		return level;
+	}
+
+	public Path getDataPath() {
+		var dimensionPath = dimension.identifier().getNamespace() + "_" + dimension.identifier().getPath();
+		return server.getWorldPath(LevelResource.DATA).resolve("vidlib/dimensions/" + dimensionPath.replace('/', '_') + ".nbt");
+	}
+
+	public void load() {
+		dataMap.load(server, getDataPath());
+	}
+
+	public void save() {
+		dataMap.save(server, this::getDataPath);
 	}
 
 	@Override
 	public KNumberContext createGlobalContext() {
 		var ctx = new KNumberContext(globalData.globalVariables);
-		ctx.updateLevelData(level);
+		ctx.updateLevelData(getLevel());
 		return ctx;
 	}
 
@@ -76,6 +95,7 @@ public class ServerLevelSessionData extends LevelSessionData<ServerProps> {
 	}
 
 	public void updateLoadedChunks() {
+		var level = getLevel();
 		var ticketStorage = level.getDataStorage().computeIfAbsent(TicketStorage.TYPE);
 		var currentlyLoaded = new LongOpenHashSet();
 

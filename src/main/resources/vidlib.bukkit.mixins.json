@@ -4,9 +4,6 @@
 	"package": "dev.latvian.mods.vidlib.core.mixin.bukkit",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ClientboundCustomPayloadPacketMixin",
-		"GameRulesMixin",
-		"MinecraftServerWeatherMixin",
 		"PlayerListMixin"
 	],
 	"injectors": {
