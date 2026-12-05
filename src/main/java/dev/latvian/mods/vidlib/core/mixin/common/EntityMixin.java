@@ -4,8 +4,11 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.latvian.mods.vidlib.core.api.VLBridge;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,5 +44,18 @@ public abstract class EntityMixin {
 	@Inject(method = "addPassenger", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/ImmutableList;copyOf(Ljava/util/Collection;)Lcom/google/common/collect/ImmutableList;"))
 	private void vl$addPassenger(Entity passenger, CallbackInfo ci, @Local List<Entity> list) {
 		VLBridge.sortPassengers.accept((Entity) (Object) this, list);
+	}
+
+	@ModifyReturnValue(method = "pick", at = @At("RETURN"))
+	private HitResult vl$pick(HitResult original, @Local(argsOnly = true) double range, @Local(argsOnly = true) float a, @Local(argsOnly = true) boolean withLiquids) {
+		if (!(original instanceof BlockHitResult blockHit)) {
+			return original;
+		}
+
+		var self = (Entity) (Object) this;
+		var from = self.getEyePosition(a);
+		var to = from.add(self.getViewVector(a).scale(range));
+		var ctx = new ClipContext(from, to, ClipContext.Block.OUTLINE, withLiquids ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, self);
+		return VLBridge.clip.apply(self.level(), blockHit, ctx);
 	}
 }
