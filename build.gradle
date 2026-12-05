@@ -310,6 +310,7 @@ tasks.register('buildIgniteJar', Jar) {
 
 	from(zipTree(igniteDependencyJar('dev.latvian.mods', 'klib'))) {
 		include 'dev/latvian/mods/klib/core/api/*'
+		include 'dev/latvian/mods/klib/core/api/bukkit/**'
 		include 'dev/latvian/mods/klib/core/mixin/common/**'
 		include 'dev/latvian/mods/klib/core/mixin/bukkit/**'
 		include 'klib.common.mixins.json', 'klib.bukkit.mixins.json'
