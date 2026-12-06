@@ -136,6 +136,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -672,6 +673,13 @@ public class VidLibClientEventHandler {
 	@SubscribeEvent
 	public static void flipFrame(FlipFrameEvent event) {
 		VLBuffers.endFrame();
+	}
+
+	@SubscribeEvent
+	public static void renderHand(RenderHandEvent event) {
+		if (!ClientGameEngine.INSTANCE.shouldRenderHand(Minecraft.getInstance())) {
+			event.setCanceled(true);
+		}
 	}
 
 	@SubscribeEvent

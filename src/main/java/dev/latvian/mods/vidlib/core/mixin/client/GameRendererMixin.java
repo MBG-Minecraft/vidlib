@@ -1,10 +1,7 @@
 package dev.latvian.mods.vidlib.core.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.latvian.mods.vidlib.core.api.client.VLGameRenderer;
 import dev.latvian.mods.vidlib.feature.canvas.Canvas;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
@@ -70,13 +67,6 @@ public abstract class GameRendererMixin implements VLGameRenderer {
 	private void vl$hideGui(CallbackInfoReturnable<Boolean> cir) {
 		if (ClientGameEngine.INSTANCE.hideBlockOutline(minecraft)) {
 			cir.setReturnValue(false);
-		}
-	}
-
-	@WrapOperation(method = "render3dHud", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
-	private void vl$render(GameRenderer instance, CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView depthTextureView, Operation<Void> original) {
-		if (ClientGameEngine.INSTANCE.shouldRenderHand(minecraft)) {
-			original.call(instance, cameraState, playerState, depthTextureView);
 		}
 	}
 
