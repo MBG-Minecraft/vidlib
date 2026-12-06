@@ -18,6 +18,9 @@ public final class ImGuiIni {
 	private static final Map<Long, String> WRITTEN = new HashMap<>();
 	private static final Set<Long> RESTORED = new HashSet<>();
 	private static final Set<Long> LOGGED_FAILURES = new HashSet<>();
+	// Matches Dear ImGui's default io.IniSavingRate of 5 seconds
+	private static final long SAVE_INTERVAL_MS = 5000L;
+	private static long lastSaveTime = 0L;
 
 	private ImGuiIni() {
 	}
@@ -51,6 +54,12 @@ public final class ImGuiIni {
 				Path path = path1;
 				restore(key, path);
 			}
+
+			long now = System.currentTimeMillis();
+			if (now - lastSaveTime < SAVE_INTERVAL_MS) {
+				return;
+			}
+			lastSaveTime = now;
 
 			String ini = ImGui.saveIniSettingsToMemory();
 			if (ini == null) {
