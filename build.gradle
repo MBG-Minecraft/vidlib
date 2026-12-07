@@ -206,8 +206,8 @@ dependencies {
 	accessTransformers("dev.latvian.mods:klib:$klib_version")
 	interfaceInjectionData("dev.latvian.mods:klib:$klib_version")
 
-	compileOnly("com.github.SrRapero720:watermedia:3.0.3")
-	compileOnly("com.github.SrRapero720:watermedia-binaries:3.0.2") // jitpack error, 3.0.3 is bugged but used at runtime
+	compileOnly("com.github.SrRapero720:watermedia:3.0.4")
+	compileOnly("com.github.SrRapero720:watermedia-binaries:3.0.4")
 
 	compileOnly('com.github.luben:zstd-jni:1.5.7-7')
 	compileOnly("dev.latvian.mods:imgui-resources:$imgui_resources_version")

@@ -1,6 +1,7 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.mannequin;
 
 import com.mojang.math.Axis;
+import dev.latvian.mods.klib.block.BlockUtils;
 import dev.latvian.mods.klib.icon.renderer.IconRenderState;
 import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.math.KMath;
@@ -18,11 +19,9 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerSkin;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -39,15 +38,21 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 	public double maxRenderDistance;
 	public ClientMannequin mannequin;
 	public IconRenderState plumbob = null;
+	public int instanceCount = 0;
 	public InstanceState[] instanceStates = new InstanceState[0];
+
+	@Override
+	public void extractCore(MannequinProp p, VidLibExtractContext ctx) {
+		super.extractCore(p, ctx);
+		maxRenderDistance = Math.max(p.spreadRadius, p.renderDistance * height);
+		instanceCount = p.count;
+	}
 
 	@Override
 	public void extract(MannequinProp p, VidLibExtractContext ctx) {
 		var mc = ctx.mc();
 		float delta = ctx.worldPartialTick();
 		float tick = p.getTick(delta);
-
-		maxRenderDistance = Math.max(p.spreadRadius, p.renderDistance * height);
 
 		var profile = PlayerProfiles.get(p.profile.id());
 		// var mannequin = new AvatarRenderState();
@@ -149,6 +154,9 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 			skinIndices[j] = tmp;
 		}
 
+		var blockPos = new BlockPos.MutableBlockPos();
+		int outlineColor = p.outlineColor.argb();
+
 		for (var i = 0; i < instanceStates.length; i++) {
 			var instance = instances[i];
 			var istate = instanceStates[i];
@@ -157,8 +165,8 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 			renderer.extractRenderState(mannequin, istate.mannequinState, delta);
 
 			var eyePos = new Vec3(mannequinState.x, mannequinState.y + mannequin.getEyeHeight(), mannequinState.z);
-			var blockpos = BlockPos.containing(eyePos);
-			int light = LightCoordsUtil.pack(mc.level.getBrightness(LightLayer.BLOCK, blockpos), mc.level.getBrightness(LightLayer.SKY, blockpos));
+			blockPos.set(eyePos.x, eyePos.y, eyePos.z);
+			mannequinState.lightCoords = BlockUtils.getPackedLight(mc.level, blockPos);
 
 			mannequinState.showHat = true;
 			mannequinState.showJacket = true;
@@ -193,6 +201,7 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 			mannequinState.mainArm = HumanoidArm.RIGHT;
 			mannequinState.swingAnimation = 0F;
 			mannequinState.ticksUsingItem = 0;
+			mannequinState.outlineColor = outlineColor;
 
 			istate.transform.identity();
 
@@ -232,7 +241,7 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 
 	@Override
 	public boolean isVisibleInFrustum(FrustumCheck frustum) {
-		if (instanceStates.length > 1) {
+		if (instanceCount > 1) {
 			return true;
 		}
 
@@ -242,7 +251,6 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 
 	@Override
 	public void submit(SubmitContext ctx) {
-		ctx.push(x, y, z);
 		var poseStack = ctx.poseStack();
 
 		for (var istate : instanceStates) {
@@ -251,8 +259,6 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 			ctx.mc().getEntityRenderDispatcher().submit(istate.mannequinState, ctx.cameraState(), 0D, 0D, 0D, poseStack, ctx.collector());
 			poseStack.popPose();
 		}
-
-		ctx.pop();
 
 		if (plumbob != null) {
 			plumbob.submit(ctx);

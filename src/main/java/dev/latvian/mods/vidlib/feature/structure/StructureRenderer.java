@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.render.SubmitContext;
@@ -64,8 +63,7 @@ public class StructureRenderer implements WithCache {
 	private static RenderType createStructureRenderType(String name, RenderPipeline pipeline, boolean translucent) {
 		var setup = RenderSetup.builder(pipeline)
 			.useLightmap()
-			.withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache()
-				.getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.NEAREST, FilterMode.NEAREST, false))
+			.withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, () -> RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, false))
 			.affectsCrumbling()
 			.setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
 
