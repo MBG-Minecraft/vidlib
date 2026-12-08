@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.util.Cast;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 
 public class TrackedDataMapValue<K> {
 	public final DataKey<K, ?> dataKey;
@@ -22,12 +22,12 @@ public class TrackedDataMapValue<K> {
 		}
 	}
 
-	public void update(GlobalSessionData worldData, K key, Object update) {
+	public void update(CommonSessionData commonData, K key, Object update) {
 		data = update;
 
 		if (!dataKey.onReceived.isEmpty()) {
 			for (var listener : dataKey.onReceived) {
-				listener.onUpdate(worldData, key, Cast.to(data));
+				listener.onUpdate(commonData, key, Cast.to(data));
 			}
 		}
 	}

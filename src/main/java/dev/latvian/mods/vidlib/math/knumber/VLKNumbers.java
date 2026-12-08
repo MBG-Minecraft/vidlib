@@ -7,11 +7,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public interface VLKNumbers {
 	static void register(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KNumber> registry) {
-		registry.register(GlobalDataKNumber.TYPE);
+		registry.register(ServerDataKNumber.TYPE);
 		registry.register(LevelDataKNumber.TYPE);
 		registry.register(PlayerDataKNumber.TYPE);
 
-		KNumber.PREFIX_LIST.add("global_data:", DataKey.GLOBAL.dataKeyCodec, GlobalDataKNumber::new);
+		KNumber.PREFIX_LIST.add("server_data:", DataKey.SERVER.dataKeyCodec, ServerDataKNumber::new);
 		KNumber.PREFIX_LIST.add("level_data:", DataKey.LEVEL.dataKeyCodec, LevelDataKNumber::new);
 		KNumber.PREFIX_LIST.add("player_data:", DataKey.PLAYER.dataKeyCodec, PlayerDataKNumber::new);
 	}

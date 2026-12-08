@@ -63,7 +63,7 @@ public interface ClientWaypoints {
 
 		var levelSession = ClientLevelSessionData.of(level);
 
-		var projectedCoordinates = levelSession.globalData.projectedCoordinates;
+		var projectedCoordinates = levelSession.clientData.projectedCoordinates;
 
 		if (projectedCoordinates == null) {
 			return;

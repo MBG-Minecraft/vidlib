@@ -47,16 +47,16 @@ public abstract class MinecraftClientMixin implements VLMinecraftClient {
 	private int vl$reloadCount = 0;
 
 	@Unique
-	private ClientSessionData vl$globalData;
+	private ClientSessionData vl$commonData;
 
 	@Override
-	public ClientSessionData vl$getGlobalData() {
-		return vl$globalData;
+	public ClientSessionData vl$getCommonData() {
+		return vl$commonData;
 	}
 
 	@Override
-	public void vl$setGlobalData(@Nullable ClientSessionData data) {
-		vl$globalData = data;
+	public void vl$setCommonData(@Nullable ClientSessionData data) {
+		vl$commonData = data;
 	}
 
 	@WrapOperation(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
@@ -170,11 +170,11 @@ public abstract class MinecraftClientMixin implements VLMinecraftClient {
 
 	@Inject(method = "setLevel", at = @At("RETURN"))
 	private void vl$setLevel(ClientLevel level, CallbackInfo ci) {
-		vl$globalData.levelChanged(level);
+		vl$commonData.levelChanged(level);
 	}
 
 	@Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("RETURN"))
 	private void vl$close(CallbackInfo ci) {
-		vl$globalData = null;
+		vl$commonData = null;
 	}
 }

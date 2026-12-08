@@ -7,12 +7,12 @@ import dev.latvian.mods.klib.texture.SpriteKey;
 import dev.latvian.mods.klib.texture.UV;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMapValue;
-import dev.latvian.mods.vidlib.feature.data.UpdateGlobalDataValuePayload;
 import dev.latvian.mods.vidlib.feature.data.UpdateLevelDataValuePayload;
 import dev.latvian.mods.vidlib.feature.data.UpdatePlayerDataValuePayload;
+import dev.latvian.mods.vidlib.feature.data.UpdateServerDataValuePayload;
 import dev.latvian.mods.vidlib.feature.misc.MainMenuOpenedEvent;
 import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import net.minecraft.client.Minecraft;
@@ -39,11 +39,11 @@ public interface VLMinecraftClient {
 		return (Minecraft) this;
 	}
 
-	default ClientSessionData vl$getGlobalData() {
+	default ClientSessionData vl$getCommonData() {
 		throw new NoMixinException(this);
 	}
 
-	default void vl$setGlobalData(@Nullable ClientSessionData data) {
+	default void vl$setCommonData(@Nullable ClientSessionData data) {
 		throw new NoMixinException(this);
 	}
 
@@ -61,8 +61,8 @@ public interface VLMinecraftClient {
 		return sprite.isSpecial() ? UV.FULL : getSprite(sprite).uv();
 	}
 
-	default <T> void updateServerDataValue(DataKey<GlobalSessionData, T> key, T value) {
-		vl$self().player.c2s(new UpdateGlobalDataValuePayload(List.of(new DataMapValue<>(key, value))));
+	default <T> void updateServerDataValue(DataKey<CommonSessionData, T> key, T value) {
+		vl$self().player.c2s(new UpdateServerDataValuePayload(List.of(new DataMapValue<>(key, value))));
 	}
 
 	default <T> void updateLevelDataValue(ResourceKey<Level> dimension, DataKey<LevelSessionData<?>, T> key, T value) {

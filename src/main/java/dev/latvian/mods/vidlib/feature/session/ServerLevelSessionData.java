@@ -35,11 +35,13 @@ public class ServerLevelSessionData extends LevelSessionData<ServerProps> {
 		return VLExtensions.compute(level, 522, FACTORY);
 	}
 
+	public final ServerSessionData serverData;
 	public final MinecraftServer server;
 	private final ServerLevel level;
 
-	public ServerLevelSessionData(ServerSessionData worldData, MinecraftServer server, ServerLevel level) {
-		super(worldData, level.dimension());
+	public ServerLevelSessionData(ServerSessionData serverData, MinecraftServer server, ServerLevel level) {
+		super(serverData, level.dimension());
+		this.serverData = serverData;
 		this.server = server;
 		this.level = level;
 		this.props = new ServerProps(this, level);
@@ -64,7 +66,7 @@ public class ServerLevelSessionData extends LevelSessionData<ServerProps> {
 
 	@Override
 	public KNumberContext createGlobalContext() {
-		var ctx = new KNumberContext(globalData.globalVariables);
+		var ctx = new KNumberContext(serverData.globalVariables);
 		ctx.updateLevelData(getLevel());
 		return ctx;
 	}

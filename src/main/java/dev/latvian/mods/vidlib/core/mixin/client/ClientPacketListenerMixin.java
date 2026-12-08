@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import dev.latvian.mods.vidlib.core.api.client.VLClientPacketListener;
 import dev.latvian.mods.vidlib.feature.entity.VLVehicle;
 import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -33,13 +33,13 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void vl$init(Minecraft mc, Connection connection, CommonListenerCookie cookie, CallbackInfo ci) {
 		if (connection.getPacketListener() instanceof VLClientPacketListener config) {
-			mc.vl$setGlobalData((ClientSessionData) config.vl$getGlobalData());
+			mc.vl$setCommonData((ClientSessionData) config.vl$getCommonData());
 		}
 	}
 
 	@Override
-	public GlobalSessionData vl$getGlobalData() {
-		return minecraft.vl$getGlobalData();
+	public CommonSessionData vl$getCommonData() {
+		return minecraft.vl$getCommonData();
 	}
 
 	@ModifyExpressionValue(method = {"handleRespawn", "handleLogin"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/CommonPlayerSpawnInfo;isFlat()Z"))

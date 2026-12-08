@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.LevelGameTimeProvider;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -29,7 +29,7 @@ public class DataMap<K> {
 	public DataMapOverrides.OverrideDataMap<K> overrides;
 	private Optional<Object>[] superOverrides;
 
-	public DataMap(GlobalSessionData worldSession, K key, DataKeyStorage<K> storage) {
+	public DataMap(CommonSessionData worldSession, K key, DataKeyStorage<K> storage) {
 		this.worldSession = worldSession;
 		this.key = key;
 		this.storage = storage;
@@ -203,10 +203,10 @@ public class DataMap<K> {
 		}
 	}
 
-	public void update(GlobalSessionData worldData, List<DataMapValue<K>> update) {
+	public void update(CommonSessionData commonData, List<DataMapValue<K>> update) {
 		for (var data : update) {
 			if (data.key() != null) {
-				init(data.key()).update(worldData, key, data.value());
+				init(data.key()).update(commonData, key, data.value());
 			}
 		}
 	}

@@ -9,7 +9,7 @@ import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.render.Submittable;
 import dev.latvian.mods.klib.visual.renderer.VisualExactContext;
 import dev.latvian.mods.klib.visual.renderer.VisualRenderer;
-import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.decal.Decal;
 import dev.latvian.mods.vidlib.feature.decal.DecalCanvas;
 import dev.latvian.mods.vidlib.feature.decal.DecalTexture;
@@ -143,7 +143,7 @@ public class VLWorldRenderState {
 
 		var tempBlockPos = new BlockPos.MutableBlockPos();
 
-		if (!session.dataMap.get(InternalGlobalData.HIDE_PLUMBOBS)) {
+		if (!session.dataMap.get(InternalServerData.HIDE_PLUMBOBS)) {
 			for (var player : mc.level.players()) {
 				if (player.isInvisibleTo(mc.player)) {
 					continue;

@@ -52,7 +52,7 @@ public record HubLogRequest(
 			type,
 			content,
 			0,
-			(LevelSessionData.of(player.level()).globalData.isReplay ? "replay:" : "") + player.level().dimension().identifier().toString(),
+			(LevelSessionData.of(player.level()).commonData.isReplay ? "replay:" : "") + player.level().dimension().identifier().toString(),
 			Optional.of(player.position()),
 			player.level().getGameTime(),
 			Optional.empty()

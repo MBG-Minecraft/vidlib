@@ -15,15 +15,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientConfigurationPacketListenerImpl.class)
 public abstract class ClientConfigurationPacketListenerImplMixin implements VLClientPacketListener {
 	@Unique
-	private ClientSessionData vl$globalData;
+	private ClientSessionData vl$commonData;
 
 	@Inject(method = "<init>", at = @At("RETURN"))
 	protected void vl$init(Minecraft minecraft, Connection connection, CommonListenerCookie cookie, CallbackInfo ci) {
-		vl$globalData = new ClientSessionData(minecraft, cookie.receivedRegistries(), cookie.localGameProfile().id());
+		vl$commonData = new ClientSessionData(minecraft, cookie.receivedRegistries(), cookie.localGameProfile().id());
 	}
 
 	@Override
-	public ClientSessionData vl$getGlobalData() {
-		return vl$globalData;
+	public ClientSessionData vl$getCommonData() {
+		return vl$commonData;
 	}
 }

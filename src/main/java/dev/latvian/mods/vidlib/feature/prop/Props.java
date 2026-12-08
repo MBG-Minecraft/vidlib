@@ -107,7 +107,7 @@ public abstract class Props {
 
 		if (result.isSuccess()) {
 			var prop = result.getOrThrow();
-			levelData.globalData.schedule(delay, () -> add(prop));
+			levelData.commonData.schedule(delay, () -> add(prop));
 			return prop;
 		}
 

@@ -22,7 +22,7 @@ public interface SuperOverrideCommand {
 			var set = Commands.literal("set");
 			var reset = Commands.literal("reset");
 
-			for (var key : DataKey.GLOBAL.all.values()) {
+			for (var key : DataKey.SERVER.all.values()) {
 				set.then(Commands.literal(key.id)
 					.then(Commands.argument("value", key.type.argument(buildContext))
 						.executes(ctx -> {

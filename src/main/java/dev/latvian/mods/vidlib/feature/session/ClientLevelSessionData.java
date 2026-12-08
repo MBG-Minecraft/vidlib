@@ -13,19 +13,19 @@ public class ClientLevelSessionData extends LevelSessionData<ClientProps> {
 		return ((VLClientLevel) level).vl$getLevelData();
 	}
 
-	public final ClientSessionData globalData;
+	public final ClientSessionData clientData;
 
-	public ClientLevelSessionData(ClientSessionData globalData, ResourceKey<Level> dimension) {
-		super(globalData, dimension);
-		this.globalData = globalData;
+	public ClientLevelSessionData(ClientSessionData clientData, ResourceKey<Level> dimension) {
+		super(clientData, dimension);
+		this.clientData = clientData;
 	}
 
 	@Override
 	public KNumberContext createGlobalContext() {
-		var ctx = new KNumberContext(globalData.globalVariables);
-		ctx.updateLevelData(globalData.mc.level);
-		ctx.entity = globalData.mc.player;
-		ctx.delta = globalData.mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		var ctx = new KNumberContext(clientData.globalVariables);
+		ctx.updateLevelData(clientData.mc.level);
+		ctx.entity = clientData.mc.player;
+		ctx.delta = clientData.mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		return ctx;
 	}
 

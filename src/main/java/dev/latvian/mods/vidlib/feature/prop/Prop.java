@@ -137,7 +137,7 @@ public class Prop {
 
 		snap();
 
-		if (props.levelData.globalData.isReplay) {
+		if (props.levelData.commonData.isReplay) {
 			tick = Math.max(0, (int) (time - createdTime));
 		}
 
@@ -151,7 +151,7 @@ public class Prop {
 			return true;
 		}
 
-		if (!paused && !props.levelData.globalData.isReplay) {
+		if (!paused && !props.levelData.commonData.isReplay) {
 			tick++;
 		}
 
@@ -539,7 +539,7 @@ public class Prop {
 
 	public void onClientPlayerCollision(Player player) {
 		// Not needed in a Flashback context, because the server isn't real, and this event already happened in the recording.
-		if (clientSideOnly || props.levelData.globalData.isReplay) {
+		if (clientSideOnly || props.levelData.commonData.isReplay) {
 			return;
 		}
 
@@ -587,7 +587,7 @@ public class Prop {
 
 		setData(data, value);
 
-		if (sync && !props.levelData.globalData.isReplay) {
+		if (sync && !props.levelData.commonData.isReplay) {
 			var payload = UpdatePropRequestPayload.of(this, List.of(data));
 
 			if (payload != null) {

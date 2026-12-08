@@ -17,7 +17,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceKey;
 
 public interface LevelDataCommand {
-	SuggestionProvider<CommandSourceStack> SESSION_NAMES = (ctx, builder) -> SharedSuggestionProvider.suggest(LevelSessionData.of(PlatformHelper.INSTANCE.getLevel(ctx.getSource())).globalData.levelMap.keySet().stream().map(ResourceKey::identifier).map(ID::idToString), builder);
+	SuggestionProvider<CommandSourceStack> SESSION_NAMES = (ctx, builder) -> SharedSuggestionProvider.suggest(LevelSessionData.of(PlatformHelper.INSTANCE.getLevel(ctx.getSource())).commonData.levelMap.keySet().stream().map(ResourceKey::identifier).map(ID::idToString), builder);
 
 	@AutoRegister
 	ServerCommandHolder COMMAND = new ServerCommandHolder("level-data", (command, buildContext) -> {
@@ -39,7 +39,7 @@ public interface LevelDataCommand {
 						if (value == null) {
 							return Component.literal(vl.dimension.identifier() + ": ").append(Component.literal("null").withColor(TextColor.RED));
 						} else {
-							var nbt = key.type.codec().encodeStart(vl.globalData.nbtOps, Cast.to(value)).getOrThrow();
+							var nbt = key.type.codec().encodeStart(vl.commonData.nbtOps, Cast.to(value)).getOrThrow();
 							return Component.literal(vl.dimension.identifier() + ": ").append(NbtUtils.toPrettyComponent(nbt));
 						}
 					}, false);

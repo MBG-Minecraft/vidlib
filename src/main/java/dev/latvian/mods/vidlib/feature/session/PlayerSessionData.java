@@ -33,13 +33,13 @@ import java.util.UUID;
 import java.util.function.Function;
 
 public class PlayerSessionData implements Comparable<PlayerSessionData> {
-	private static final Function<Player, PlayerSessionData> FACTORY = player -> LevelSessionData.of(player.level()).globalData.getPlayer(player.getUUID());
+	private static final Function<Player, PlayerSessionData> FACTORY = player -> LevelSessionData.of(player.level()).commonData.getPlayer(player.getUUID());
 
 	public static PlayerSessionData of(Player player) {
 		return VLExtensions.compute(player, 522, FACTORY);
 	}
 
-	public final GlobalSessionData globalData;
+	public final CommonSessionData commonData;
 	public final UUID uuid;
 	public final DataMap<PlayerSessionData> dataMap;
 	public final long startTime;
@@ -48,10 +48,10 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	public List<ResolvedZone> zonesIn;
 	public Set<ZoneTag> zoneTagsIn;
 
-	public PlayerSessionData(GlobalSessionData globalData, UUID uuid) {
-		this.globalData = globalData;
+	public PlayerSessionData(CommonSessionData commonData, UUID uuid) {
+		this.commonData = commonData;
 		this.uuid = uuid;
-		this.dataMap = new DataMap<>(globalData, this, DataKey.PLAYER);
+		this.dataMap = new DataMap<>(commonData, this, DataKey.PLAYER);
 		this.startTime = System.currentTimeMillis();
 		this.prevInput = PlayerInput.NONE;
 		this.input = PlayerInput.NONE;
@@ -79,7 +79,7 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 
 		CustomRegistry.syncAll(player, packets);
 
-		packets.s2c(new SyncGlobalNumberVariablesPayload(globalData.globalVariables));
+		packets.s2c(new SyncGlobalNumberVariablesPayload(commonData.globalVariables));
 
 		if (syncType > 0) {
 			player.refreshDisplayName();
@@ -89,11 +89,11 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 			}
 		}
 
-		globalData.sync(packets);
+		commonData.sync(packets);
 
 		dataMap.syncAll(packets, SyncPlayerDataPayload::new);
 
-		for (var s : globalData.playerMap.values()) {
+		for (var s : commonData.playerMap.values()) {
 			if (s != this) {
 				packets.s2c(new SyncPlayerInputToClient(s.uuid, s.input));
 				s.dataMap.syncAll(packets, SyncPlayerDataPayload::new);

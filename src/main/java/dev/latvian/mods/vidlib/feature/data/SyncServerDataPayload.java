@@ -4,15 +4,15 @@ import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
 import dev.latvian.mods.vidlib.feature.net.Context;
 import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 
 import java.util.List;
 
-public record SyncServerDataPayload(List<DataMapValue<GlobalSessionData>> update) implements SimplePayload {
+public record SyncServerDataPayload(List<DataMapValue<CommonSessionData>> update) implements SimplePayload {
 	@AutoPacket
-	public static final SimplePayloadType<SyncServerDataPayload> TYPE = SimplePayloadType.vidlib("sync_server_data", DataKey.GLOBAL.valueListStreamCodec.map(SyncServerDataPayload::new, SyncServerDataPayload::update));
+	public static final SimplePayloadType<SyncServerDataPayload> TYPE = SimplePayloadType.vidlib("sync_server_data", DataKey.SERVER.valueListStreamCodec.map(SyncServerDataPayload::new, SyncServerDataPayload::update));
 
-	public SyncServerDataPayload(GlobalSessionData ignored, List<DataMapValue<GlobalSessionData>> update) {
+	public SyncServerDataPayload(CommonSessionData ignored, List<DataMapValue<CommonSessionData>> update) {
 		this(update);
 	}
 
@@ -34,7 +34,7 @@ public record SyncServerDataPayload(List<DataMapValue<GlobalSessionData>> update
 
 	@Override
 	public void handle(Context ctx) {
-		var session = ctx.globalSessionData();
-		ctx.globalSessionData().dataMap.update(session, update);
+		var session = ctx.commonSessionData();
+		ctx.commonSessionData().dataMap.update(session, update);
 	}
 }

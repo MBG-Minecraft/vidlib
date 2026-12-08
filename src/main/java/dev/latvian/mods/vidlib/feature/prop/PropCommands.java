@@ -144,7 +144,7 @@ public interface PropCommands {
 		var level = PlatformHelper.INSTANCE.getLevel(source);
 		var props = LevelSessionData.of(level).props;
 
-		var propResult = props.create(props.context(type, PropSpawnType.USER, level.getGameTime()), true, true, initialData == null ? null : props.levelData.globalData.nbtOps, initialData, prop -> {
+		var propResult = props.create(props.context(type, PropSpawnType.USER, level.getGameTime()), true, true, initialData == null ? null : props.levelData.commonData.nbtOps, initialData, prop -> {
 			if (level.isClientSide()) {
 				prop.clientSideOnly = true;
 			}
@@ -235,7 +235,7 @@ public interface PropCommands {
 		var prop = props.levelProps.get(propId);
 
 		if (prop != null) {
-			var result = prop.merge(props.levelData.globalData.nbtOps, data);
+			var result = prop.merge(props.levelData.commonData.nbtOps, data);
 
 			if (result.isError()) {
 				source.sendFailure(Component.literal(result.error().get().message()));

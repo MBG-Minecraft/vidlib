@@ -28,7 +28,7 @@ import dev.latvian.mods.vidlib.feature.cutscene.ClientCutscene;
 import dev.latvian.mods.vidlib.feature.cutscene.Cutscene;
 import dev.latvian.mods.vidlib.feature.cutscene.CutsceneScreen;
 import dev.latvian.mods.vidlib.feature.data.DataMapOverrides;
-import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.decal.Decal;
 import dev.latvian.mods.vidlib.feature.entity.PlayerActionHandler;
 import dev.latvian.mods.vidlib.feature.entity.PlayerActionType;
@@ -99,9 +99,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class ClientSessionData extends GlobalSessionData implements VLFeatures, CustomSkyboxRenderer {
+public class ClientSessionData extends CommonSessionData implements VLFeatures, CustomSkyboxRenderer {
 	public static ClientSessionData of(Minecraft mc) {
-		return mc.vl$getGlobalData();
+		return mc.vl$getCommonData();
 	}
 
 	public final Minecraft mc;
@@ -360,7 +360,7 @@ public class ClientSessionData extends GlobalSessionData implements VLFeatures, 
 			}
 		}
 
-		var overrides = dataMap.getOptional(InternalGlobalData.MAP_TEXTURE_OVERRIDES);
+		var overrides = dataMap.getOptional(InternalServerData.MAP_TEXTURE_OVERRIDES);
 		return overrides == null ? null : overrides.get(id);
 	}
 

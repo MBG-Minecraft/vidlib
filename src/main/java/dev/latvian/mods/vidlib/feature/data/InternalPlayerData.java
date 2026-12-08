@@ -15,8 +15,8 @@ public interface InternalPlayerData {
 	DataKey<PlayerSessionData, Boolean> STAFF = DataKey.PLAYER.createBoolean("staff", false);
 	DataKey<PlayerSessionData, Boolean> TALENT = DataKey.PLAYER.createBoolean("talent", false);
 	DataKey<PlayerSessionData, Boolean> CAN_FLY = DataKey.PLAYER.createBoolean("can_fly", false);
-	DataKey<PlayerSessionData, String> NAME = DataKey.PLAYER.create("name", DataTypes.STRING, () -> "");
-	DataKey<PlayerSessionData, Boolean> SUSPENDED = DataKey.PLAYER.create("suspended", DataTypes.BOOL, () -> false);
+	DataKey<PlayerSessionData, String> NAME = DataKey.PLAYER.createString("name", "");
+	DataKey<PlayerSessionData, Boolean> SUSPENDED = DataKey.PLAYER.createBoolean("suspended", false);
 	DataKey<PlayerSessionData, Component> NICKNAME = DataKey.PLAYER.create("nickname", DataTypes.TEXT_COMPONENT, Component::empty);
 	DataKey<PlayerSessionData, Plumbob> PLUMBOB = DataKey.PLAYER.create("plumbob", Plumbob.DATA_TYPE, null);
 	DataKey<PlayerSessionData, PlayerClothing> CLOTHING = DataKey.PLAYER.create("clothing", PlayerClothing.DATA_TYPE, () -> PlayerClothing.NONE);

@@ -42,7 +42,7 @@ public record SyncLevelDataPayload(ResourceKey<Level> dimension, List<DataMapVal
 
 	@Override
 	public void handle(Context ctx) {
-		var session = ctx.globalSessionData();
+		var session = ctx.commonSessionData();
 		session.getLevel(dimension).dataMap.update(session, update);
 	}
 }

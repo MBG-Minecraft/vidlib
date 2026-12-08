@@ -14,7 +14,7 @@ public interface ServerDataCommand {
 	ServerCommandHolder COMMAND = new ServerCommandHolder("server-data", (command, buildContext) -> {
 		command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
-		for (var key : DataKey.GLOBAL.all.values()) {
+		for (var key : DataKey.SERVER.all.values()) {
 			var cmd = Commands.literal(key.id);
 
 			cmd.then(Commands.literal("get")

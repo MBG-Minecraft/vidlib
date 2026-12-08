@@ -99,7 +99,7 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 		var server = !level.isClientSide();
 		var packets = server ? new S2CPacketBundleBuilder() : null;
 
-		boolean collectUndoable = (undoable && server) || (!future && !server && LevelSessionData.of(level).globalData.isReplay);
+		boolean collectUndoable = (undoable && server) || (!future && !server && LevelSessionData.of(level).commonData.isReplay);
 
 		for (var sd : sections.values()) {
 			if (!sd.modified) {

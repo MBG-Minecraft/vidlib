@@ -13,7 +13,7 @@ import dev.latvian.mods.klib.util.PauseType;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
-import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
 import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.util.NameDrawType;
@@ -38,20 +38,20 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
-public abstract class GlobalSessionData implements LevelGameTimeProvider {
-	public static GlobalSessionData of(Level level) {
-		return LevelSessionData.of(level).globalData;
+public abstract class CommonSessionData implements LevelGameTimeProvider {
+	public static CommonSessionData of(Level level) {
+		return LevelSessionData.of(level).commonData;
 	}
 
-	public static GlobalSessionData of(Player player) {
-		return PlayerSessionData.of(player).globalData;
+	public static CommonSessionData of(Player player) {
+		return PlayerSessionData.of(player).commonData;
 	}
 
 	public final Map<ResourceKey<Level>, LevelSessionData<?>> levelMap;
 	public final Map<UUID, PlayerSessionData> playerMap;
 	public final KNumberVariables globalVariables;
 	public final ScheduledTask.Handler scheduledTaskHandler;
-	public final DataMap<GlobalSessionData> dataMap;
+	public final DataMap<CommonSessionData> dataMap;
 	public RegistryAccess registryAccess;
 	public DynamicOps<JsonElement> jsonOps;
 	public DynamicOps<Tag> nbtOps;
@@ -59,12 +59,12 @@ public abstract class GlobalSessionData implements LevelGameTimeProvider {
 	public boolean isReplay;
 	public final Map<String, ParticleOptions> particleCache;
 
-	public GlobalSessionData(RegistryAccess registryAccess) {
+	public CommonSessionData(RegistryAccess registryAccess) {
 		this.levelMap = new Reference2ObjectOpenHashMap<>();
 		this.playerMap = new Object2ObjectOpenHashMap<>();
 		this.globalVariables = new KNumberVariables();
 		this.scheduledTaskHandler = new ScheduledTask.Handler(this);
-		this.dataMap = new DataMap<>(this, this, DataKey.GLOBAL);
+		this.dataMap = new DataMap<>(this, this, DataKey.SERVER);
 		updateOps(registryAccess);
 		this.isReplay = false;
 		this.particleCache = new Object2ObjectOpenHashMap<>();
@@ -146,16 +146,16 @@ public abstract class GlobalSessionData implements LevelGameTimeProvider {
 	}
 
 	public NameDrawType getNameDrawType() {
-		return dataMap.get(InternalGlobalData.NAME_DRAW_TYPE);
+		return dataMap.get(InternalServerData.NAME_DRAW_TYPE);
 	}
 
 	public void setNameDrawType(NameDrawType type) {
-		dataMap.set(InternalGlobalData.NAME_DRAW_TYPE, type);
+		dataMap.set(InternalServerData.NAME_DRAW_TYPE, type);
 	}
 
 	public void setNameDrawDistance(double min, double mid, double max) {
-		dataMap.set(InternalGlobalData.NAME_DRAW_MIN_DIST, min);
-		dataMap.set(InternalGlobalData.NAME_DRAW_MID_DIST, mid);
-		dataMap.set(InternalGlobalData.NAME_DRAW_MAX_DIST, max);
+		dataMap.set(InternalServerData.NAME_DRAW_MIN_DIST, min);
+		dataMap.set(InternalServerData.NAME_DRAW_MID_DIST, mid);
+		dataMap.set(InternalServerData.NAME_DRAW_MAX_DIST, max);
 	}
 }

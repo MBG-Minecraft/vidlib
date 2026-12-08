@@ -130,6 +130,10 @@ public class DataKeyStorage<K> {
 		return create(id, DataTypes.DOUBLE, UnitSupplier.of(defaultValue));
 	}
 
+	public DataKey<K, String> createString(String id, String defaultValue) {
+		return create(id, DataTypes.STRING, UnitSupplier.of(defaultValue));
+	}
+
 	public <E> DataKey<K, E> createEnum(String id, DataType<E> type, E defaultValue) {
 		return create(id, type, UnitSupplier.of(defaultValue));
 	}

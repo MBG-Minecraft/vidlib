@@ -41,7 +41,7 @@ public record SyncPlayerDataPayload(UUID player, List<DataMapValue<PlayerSession
 
 	@Override
 	public void handle(Context ctx) {
-		var session = ctx.globalSessionData();
+		var session = ctx.commonSessionData();
 		session.getPlayer(player).dataMap.update(session, update);
 	}
 }
