@@ -22,6 +22,7 @@ import dev.mrbeastgaming.mods.hub.file.HubFileUploads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -505,6 +506,11 @@ public class CommonGameEngine {
 
 	public boolean allowFlight(Player player) {
 		return PlayerSessionData.of(player).getCanFly();
+	}
+
+	@Nullable
+	public Component getBelowNameText(Entity entity, @Nullable Component original) {
+		return original;
 	}
 
 	public String getServerGatewayName(MinecraftServer server) {

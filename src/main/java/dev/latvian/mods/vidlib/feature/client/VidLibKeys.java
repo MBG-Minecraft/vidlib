@@ -4,8 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.latvian.mods.klib.client.KLibKeys;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.util.ID;
-import dev.latvian.mods.vidlib.feature.entity.PlayerActionHandler;
-import dev.latvian.mods.vidlib.feature.entity.PlayerActionType;
 import dev.latvian.mods.vidlib.feature.misc.MiscClientUtils;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
 import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
@@ -23,10 +21,8 @@ public class VidLibKeys {
 
 	public static KeyMapping freezeTickKeyMapping;
 	public static KeyMapping clearParticlesKeyMapping;
-	public static KeyMapping reloadKeyMapping;
 	public static KeyMapping repeatLastCommandKeyMapping;
 	public static KeyMapping reloadShadersKeyMapping;
-	public static KeyMapping playerGlowKeyMapping;
 	public static KeyMapping capturePanoramaKeyMapping;
 
 	private static KeyMapping register(RegisterKeyMappingsEvent event, String name, KeyModifier modifier, int defaultKey, KeyConflictContext conflict) {
@@ -44,10 +40,8 @@ public class VidLibKeys {
 
 		freezeTickKeyMapping = register(event, "key.vidlib.freeze_tick", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_UNKNOWN);
 		clearParticlesKeyMapping = register(event, "key.vidlib.clear_particles", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_UNKNOWN);
-		reloadKeyMapping = register(event, "key.vidlib.reload", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_R);
 		repeatLastCommandKeyMapping = register(event, "key.vidlib.repeat_last_command", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_UNKNOWN);
 		reloadShadersKeyMapping = register(event, "key.vidlib.reload_shaders", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_UNKNOWN);
-		playerGlowKeyMapping = register(event, "key.vidlib.player_glow", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_GRAVE);
 		capturePanoramaKeyMapping = register(event, "key.vidlib.capture_panorama", KeyModifier.NONE, SDLScancode.SDL_SCANCODE_UNKNOWN);
 	}
 
@@ -68,10 +62,6 @@ public class VidLibKeys {
 
 		while (clearParticlesKeyMapping.consumeClick()) {
 			ClientSessionData.of(mc).removeAllParticles();
-		}
-
-		while (reloadKeyMapping.consumeClick()) {
-			PlayerActionHandler.handle(mc.player, PlayerActionType.RELOAD, true);
 		}
 
 		while (repeatLastCommandKeyMapping.consumeClick()) {

@@ -105,4 +105,5 @@ public class VLBridge {
 	public static ToFloatFunction<Player> getPlayerFlightSpeedModifier;
 	public static BiPredicate<Player, Entity> preventDismount;
 	public static Consumer<ServerPlayer> tickPlayerSync;
+	public static BiFunction<Entity, Component, Component> getBelowNameText;
 }

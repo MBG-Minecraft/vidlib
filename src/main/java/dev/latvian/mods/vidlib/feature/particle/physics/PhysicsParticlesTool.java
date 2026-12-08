@@ -75,7 +75,7 @@ public enum PhysicsParticlesTool implements VidLibTool, PlayerActionHandler {
 
 	@Override
 	public Set<PlayerActionType> getHandledPlayerActions() {
-		return PlayerActionType.SWAP_AND_RELOAD_SET;
+		return PlayerActionType.SWAP_AND_DROP_SET;
 	}
 
 	@Override
@@ -90,7 +90,7 @@ public enum PhysicsParticlesTool implements VidLibTool, PlayerActionHandler {
 
 	@Override
 	public void onPlayerAction(ServerPlayer player, ItemStack item, InteractionHand hand, PlayerActionType action) {
-		if (action == PlayerActionType.RELOAD) {
+		if (action == PlayerActionType.DROP) {
 			PlayerTarget.of(player).s2c(new SpawnClientParticlePayload(
 				List.of(
 					Either.right("klib:shape{quads:'cyan',lines:'transparent',shape:{type:'cube',size:0.2}}"),

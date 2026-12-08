@@ -16,6 +16,7 @@ import dev.latvian.mods.vidlib.feature.explosion.ExplosionData;
 import dev.latvian.mods.vidlib.feature.maptextureoverride.MapTextureOverrides;
 import dev.latvian.mods.vidlib.feature.particle.ChancedParticle;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticleData;
+import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.prop.PropType;
 import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
 import dev.latvian.mods.vidlib.feature.structure.StructureChanges;
@@ -51,5 +52,6 @@ public interface VLDataTypes {
 		registry.register("skybox_texture_id", SkyboxTextureId.DATA_TYPE);
 		registry.register("atmosphere_preset", AtmospherePresets.DATA_TYPE);
 		registry.register("structure_changes", StructureChanges.DATA_TYPE);
+		registry.register("plumbob", Plumbob.DATA_TYPE);
 	}
 }

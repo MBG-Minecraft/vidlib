@@ -2,7 +2,6 @@ package dev.latvian.mods.vidlib.feature.client;
 
 import dev.latvian.mods.klib.texture.SpriteKey;
 import dev.latvian.mods.klib.texture.UV;
-import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.vidlib.feature.entity.VLVehicle;
 import dev.latvian.mods.vidlib.feature.misc.MiscClientUtils;
@@ -242,11 +241,7 @@ public interface VidLibEntityRenderStates {
 			state.nameTag = ClientGameEngine.INSTANCE.getFullPlayerWorldName(player, state.nameTag);
 		}
 
-		var scoreText = ClientGameEngine.INSTANCE.getScoreText(player);
-
-		if (scoreText != null) {
-			state.scoreText = Empty.isEmpty(scoreText) ? null : scoreText;
-		}
+		state.scoreText = player.belowNameDisplay();
 	}
 
 	static boolean isCreative(LivingEntityRenderState state) {

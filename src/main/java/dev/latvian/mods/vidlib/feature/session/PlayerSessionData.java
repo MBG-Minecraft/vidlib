@@ -2,10 +2,8 @@ package dev.latvian.mods.vidlib.feature.session;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.entity.PlayerInput;
-import dev.latvian.mods.klib.icon.Icon;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.klib.registry.CustomRegistry;
-import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.vidlib.core.VLExtensions;
@@ -16,6 +14,7 @@ import dev.latvian.mods.vidlib.feature.data.InternalPlayerData;
 import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
 import dev.latvian.mods.vidlib.feature.input.SyncPlayerInputToClient;
+import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
 import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
 import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
@@ -181,11 +180,12 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 		dataMap.set(InternalPlayerData.NICKNAME, Empty.isEmpty(nickname) ? Empty.COMPONENT : nickname);
 	}
 
-	public Ref<Icon> getPlumbob() {
+	@Nullable
+	public Plumbob getPlumbob() {
 		return dataMap.get(InternalPlayerData.PLUMBOB);
 	}
 
-	public void setPlumbob(Ref<Icon> icon) {
+	public void setPlumbob(@Nullable Plumbob icon) {
 		dataMap.set(InternalPlayerData.PLUMBOB, icon);
 	}
 

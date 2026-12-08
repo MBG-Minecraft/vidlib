@@ -1,6 +1,6 @@
 package dev.latvian.mods.vidlib.core.api.client;
 
-import dev.latvian.mods.klib.util.Empty;
+import dev.latvian.mods.klib.texture.KLibTextures;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +46,6 @@ public interface VLRenderType {
 
 	default Identifier vl$getTextureSafe() {
 		var tex = vl$getTexture();
-		return tex == null ? Empty.TEXTURE.texturePath() : tex;
+		return tex == null ? KLibTextures.WHITE.texturePath() : tex;
 	}
 }

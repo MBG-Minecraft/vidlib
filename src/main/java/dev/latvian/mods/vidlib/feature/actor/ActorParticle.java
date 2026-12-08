@@ -2,10 +2,9 @@ package dev.latvian.mods.vidlib.feature.actor;
 
 import com.mojang.authlib.GameProfile;
 import dev.latvian.mods.klib.block.BlockUtils;
-import dev.latvian.mods.klib.icon.Icon;
-import dev.latvian.mods.klib.icon.renderer.IconRenderState;
 import dev.latvian.mods.klib.icon.renderer.IconRenderer;
 import dev.latvian.mods.klib.icon.renderer.IconWorldExactContext;
+import dev.latvian.mods.klib.icon.renderer.LevelIconRenderState;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.particle.CustomParticle;
 import dev.latvian.mods.klib.render.SubmitContext;
@@ -38,7 +37,7 @@ public class ActorParticle extends CustomParticle {
 		public double y;
 		public double z;
 		public final AvatarRenderState mannequinState = new AvatarRenderState();
-		public IconRenderState plumbob = null;
+		public LevelIconRenderState plumbob = new LevelIconRenderState();
 
 		@Override
 		public void submit(SubmitContext ctx) {
@@ -46,7 +45,7 @@ public class ActorParticle extends CustomParticle {
 			ctx.mc().getEntityRenderDispatcher().submit(mannequinState, ctx.cameraState(), 0D, 0D, 0D, ctx.poseStack(), ctx.collector());
 			ctx.pop();
 
-			if (plumbob != null) {
+			if (plumbob.icon != null) {
 				plumbob.submit(ctx);
 			}
 		}
@@ -179,16 +178,27 @@ public class ActorParticle extends CustomParticle {
 
 		var plumbob = recording.get(ActorDataType.PLUMBOB, offset);
 
-		if (plumbob != null && plumbob != Icon.EMPTY) {
-			state.plumbob = IconRenderer.extract(plumbob, new IconWorldExactContext(mc, cameraPos, delta, 255, null));
+		if (plumbob != null) {
+			state.plumbob.icon = IconRenderer.extract(plumbob.icon(), new IconWorldExactContext(mc, cameraPos, delta, 255, null));
 
-			if (state.plumbob != null) {
+			if (state.plumbob.icon != null) {
+				state.plumbob.icon.light = light;
+				state.plumbob.icon.outlineColor = plumbob.outlineColor().isPresent() ? plumbob.outlineColor().get().argb() : state.mannequinState.outlineColor;
+
 				state.plumbob.x = state.x;
-				state.plumbob.y = state.y + 0.52F;
+				state.plumbob.y = state.y + 0.52D + plumbob.offset() + (plumbob.scale() - 1F) * 0.2F;
+
+				if (state.mannequinState.nameTag != null) {
+					state.plumbob.y += 0.45D;
+				}
+
+				if (state.mannequinState.scoreText != null) {
+					state.plumbob.y += 0.3D;
+				}
+
 				state.plumbob.z = state.z;
 				state.plumbob.rotation = camera.rotation();
-				state.plumbob.scale = 0.4F;
-				state.plumbob.light = light;
+				state.plumbob.scale = plumbob.scale() * 0.4F;
 			}
 		} else {
 			state.plumbob = null;

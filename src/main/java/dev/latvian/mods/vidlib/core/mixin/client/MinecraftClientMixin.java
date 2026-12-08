@@ -131,10 +131,19 @@ public abstract class MinecraftClientMixin implements VLMinecraftClient {
 	}
 
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
-	private void vl$isCurrentlyGlowing(Entity entity, CallbackInfoReturnable<Boolean> cir) {
+	private void vl$shouldEntityAppearGlowing(Entity entity, CallbackInfoReturnable<Boolean> cir) {
 		if (ClientGameEngine.INSTANCE.isGlowing(vl$self(), entity)) {
 			cir.setReturnValue(true);
 		}
+	}
+
+	@ModifyExpressionValue(method = "shouldEntityAppearGlowing", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
+	private boolean vl$shouldEntityAppearGlowingPermissions(boolean original) {
+		if (!original && ClientGameEngine.INSTANCE.allowPlayerHighlighting(vl$self())) {
+			return true;
+		}
+
+		return original;
 	}
 
 	@Override

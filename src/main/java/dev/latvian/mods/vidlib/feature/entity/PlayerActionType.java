@@ -26,8 +26,8 @@ public enum PlayerActionType implements StringRepresentable {
 	public static final StreamCodec<ByteBuf, PlayerActionType> STREAM_CODEC = KLibStreamCodecs.anyEnum(VALUES);
 
 	public static final Set<PlayerActionType> SWAP_SET = Set.of(SWAP);
-	public static final Set<PlayerActionType> RELOAD_SET = Set.of(RELOAD);
-	public static final Set<PlayerActionType> SWAP_AND_RELOAD_SET = Set.of(SWAP, RELOAD);
+	public static final Set<PlayerActionType> DROP_SET = Set.of(DROP);
+	public static final Set<PlayerActionType> SWAP_AND_DROP_SET = Set.of(SWAP, DROP);
 
 	private final String name;
 	private final boolean mouse;

@@ -3,8 +3,6 @@ package dev.latvian.mods.vidlib.feature.platform;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.entity.EntityUtils;
-import dev.latvian.mods.klib.icon.Icon;
-import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.FormattedCharSinkPartBuilder;
 import dev.latvian.mods.klib.util.SkinTexture;
@@ -29,6 +27,7 @@ import dev.latvian.mods.vidlib.feature.misc.MiscClientUtils;
 import dev.latvian.mods.vidlib.feature.net.Context;
 import dev.latvian.mods.vidlib.feature.net.PacketDebuggerPanel;
 import dev.latvian.mods.vidlib.feature.particle.ChancedParticle;
+import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.session.ClientLevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
@@ -137,8 +136,12 @@ public class ClientGameEngine {
 		return override != null ? override : entity instanceof Player player ? PlayerSessionData.of(player).getGlowColor() : null;
 	}
 
+	public boolean allowPlayerHighlighting(Minecraft mc) {
+		return PlayerSessionData.of(mc.player).isStaffOrTalent();
+	}
+
 	public boolean isGlowing(Minecraft mc, Entity entity) {
-		return entity instanceof Player && VidLibKeys.playerGlowKeyMapping.isDown() && PlayerSessionData.of(mc.player).isStaffOrTalent();
+		return false;
 	}
 
 	public Component getPlayerWorldName(Player player, Component fallback) {
@@ -165,11 +168,7 @@ public class ClientGameEngine {
 	}
 
 	@Nullable
-	public Component getScoreText(Player player) {
-		return null;
-	}
-
-	public Ref<Icon> getPlumbob(Player player) {
+	public Plumbob getPlumbob(Player player) {
 		return PlayerSessionData.of(player).getPlumbob();
 	}
 

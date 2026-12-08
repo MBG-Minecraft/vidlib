@@ -188,6 +188,7 @@ public class VLExtensions {
 			lookup.findStaticVarHandle(b, "getPlayerFlightSpeedModifier", ToFloatFunction.class).set((ToFloatFunction<Player>) player -> CommonGameEngine.INSTANCE.getFlightSpeedModifier(player));
 			lookup.findStaticVarHandle(b, "preventDismount", BiPredicate.class).set((BiPredicate<Player, Entity>) (player, vehicle) -> vehicle instanceof VLVehicle v && v.preventDismount(player));
 			lookup.findStaticVarHandle(b, "tickPlayerSync", Consumer.class).set((Consumer<ServerPlayer>) player -> CommonGameEngine.INSTANCE.tickPlayerSync(player));
+			lookup.findStaticVarHandle(b, "getBelowNameText", BiFunction.class).set((BiFunction<Entity, Component, Component>) (entity, original) -> CommonGameEngine.INSTANCE.getBelowNameText(entity, original));
 
 			VidLib.LOGGER.info("VLExtensions initialized");
 		} catch (Throwable ex) {

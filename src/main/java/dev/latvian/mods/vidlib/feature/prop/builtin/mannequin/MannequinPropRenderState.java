@@ -2,7 +2,7 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.mannequin;
 
 import com.mojang.math.Axis;
 import dev.latvian.mods.klib.block.BlockUtils;
-import dev.latvian.mods.klib.icon.renderer.IconRenderState;
+import dev.latvian.mods.klib.icon.renderer.LevelIconRenderState;
 import dev.latvian.mods.klib.math.FrustumCheck;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.klib.render.SubmitContext;
@@ -37,7 +37,7 @@ public class MannequinPropRenderState extends PropRenderState<MannequinProp> {
 
 	public double maxRenderDistance;
 	public ClientMannequin mannequin;
-	public IconRenderState plumbob = null;
+	public LevelIconRenderState plumbob = null;
 	public int instanceCount = 0;
 	public InstanceState[] instanceStates = new InstanceState[0];
 

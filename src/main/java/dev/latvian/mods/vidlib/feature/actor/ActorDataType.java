@@ -1,12 +1,11 @@
 package dev.latvian.mods.vidlib.feature.actor;
 
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
-import dev.latvian.mods.klib.icon.Icon;
-import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.SimilarityCheck;
 import dev.latvian.mods.vidlib.feature.clothing.PlayerClothing;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
+import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,6 +20,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Objects;
@@ -28,10 +28,10 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-public record ActorDataType<T>(String name, StreamCodec<?, T> streamCodec, T defaultValue, SimilarityCheck<T> similarityCheck, ActorValueGetter<T> getter) implements StringRepresentable {
+public record ActorDataType<T>(String name, StreamCodec<?, T> streamCodec, @Nullable T defaultValue, SimilarityCheck<T> similarityCheck, ActorValueGetter<T> getter) implements StringRepresentable {
 	public static final Map<String, ActorDataType<?>> MAP = new Object2ObjectOpenHashMap<>();
 
-	public static <T> ActorDataType<T> add(String name, StreamCodec<?, T> streamCodec, T defaultValue, SimilarityCheck<T> similarityCheck, ActorValueGetter<T> getter) {
+	public static <T> ActorDataType<T> add(String name, StreamCodec<?, T> streamCodec, @Nullable T defaultValue, SimilarityCheck<T> similarityCheck, ActorValueGetter<T> getter) {
 		var type = new ActorDataType<>(name, streamCodec, defaultValue, similarityCheck, getter);
 		MAP.put(name, type);
 		return type;
@@ -83,7 +83,7 @@ public record ActorDataType<T>(String name, StreamCodec<?, T> streamCodec, T def
 	public static final ActorDataType<Float> WALK_ANIMATION_POS = addFloat("walk_animation_pos", 0F, (p, d) -> p.walkAnimation.position(d));
 	public static final ActorDataType<Float> WALK_ANIMATION_SPEED = addFloat("walk_animation_speed", 0F, (p, d) -> p.walkAnimation.speed(d));
 	public static final ActorDataType<PlayerClothing> CLOTHING = add("clothing", PlayerClothing.DATA_TYPE.streamCodec(), PlayerClothing.NONE, (p) -> p instanceof AbstractClientPlayer player ? ClientGameEngine.INSTANCE.getClothing(player) : PlayerClothing.NONE);
-	public static final ActorDataType<Ref<Icon>> PLUMBOB = add("plumbob", Icon.STREAM_CODEC, Icon.EMPTY, SimilarityCheck.getDefault(), (p, d) -> ClientGameEngine.INSTANCE.getPlumbob(p));
+	public static final ActorDataType<Plumbob> PLUMBOB = add("plumbob", Plumbob.STREAM_CODEC, null, SimilarityCheck.getDefault(), (p, d) -> ClientGameEngine.INSTANCE.getPlumbob(p));
 
 	@Override
 	public String getSerializedName() {

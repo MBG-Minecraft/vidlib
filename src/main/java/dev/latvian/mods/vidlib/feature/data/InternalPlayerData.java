@@ -2,11 +2,10 @@ package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.data.DataTypes;
-import dev.latvian.mods.klib.icon.Icon;
-import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.clothing.PlayerClothing;
+import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
@@ -19,7 +18,7 @@ public interface InternalPlayerData {
 	DataKey<PlayerSessionData, String> NAME = DataKey.PLAYER.createDefault("name", DataTypes.STRING, "");
 	DataKey<PlayerSessionData, Boolean> SUSPENDED = DataKey.PLAYER.createDefault("suspended", DataTypes.BOOL, false);
 	DataKey<PlayerSessionData, Component> NICKNAME = DataKey.PLAYER.createDefault("nickname", DataTypes.TEXT_COMPONENT, Component.empty());
-	DataKey<PlayerSessionData, Ref<Icon>> PLUMBOB = DataKey.PLAYER.createDefault("plumbob", Icon.DATA_TYPE, Icon.EMPTY);
+	DataKey<PlayerSessionData, Plumbob> PLUMBOB = DataKey.PLAYER.createDefault("plumbob", Plumbob.DATA_TYPE, null);
 	DataKey<PlayerSessionData, PlayerClothing> CLOTHING = DataKey.PLAYER.createDefault("clothing", PlayerClothing.DATA_TYPE, PlayerClothing.NONE);
 	DataKey<PlayerSessionData, SkinTexture> SKIN_OVERRIDE = DataKey.PLAYER.createDefault("skin_override", SkinTexture.DATA_TYPE, null);
 	DataKey<PlayerSessionData, ClientAsset.Texture> CAPE_OVERRIDE = DataKey.PLAYER.createDefault("cape_override", DataTypes.TEXTURE, null);

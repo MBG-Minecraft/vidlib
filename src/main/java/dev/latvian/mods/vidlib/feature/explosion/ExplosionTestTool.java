@@ -96,7 +96,7 @@ public enum ExplosionTestTool implements VidLibTool, PlayerActionHandler {
 
 	@Override
 	public Set<PlayerActionType> getHandledPlayerActions() {
-		return PlayerActionType.SWAP_AND_RELOAD_SET;
+		return PlayerActionType.SWAP_AND_DROP_SET;
 	}
 
 	@Override
@@ -111,7 +111,7 @@ public enum ExplosionTestTool implements VidLibTool, PlayerActionHandler {
 
 	@Override
 	public void onPlayerAction(ServerPlayer player, ItemStack item, InteractionHand hand, PlayerActionType action) {
-		if (action == PlayerActionType.RELOAD) {
+		if (action == PlayerActionType.DROP) {
 			player.sendOverlayMessage(Component.literal("Modified %,d blocks".formatted(LevelSessionData.of(player.level()).undoLastModification(player.level()))));
 		}
 	}

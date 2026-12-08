@@ -1,13 +1,12 @@
 package dev.latvian.mods.vidlib.feature.client;
 
 import dev.latvian.mods.klib.block.BlockUtils;
-import dev.latvian.mods.klib.icon.Icon;
 import dev.latvian.mods.klib.icon.renderer.IconRenderer;
 import dev.latvian.mods.klib.icon.renderer.IconWorldExactContext;
+import dev.latvian.mods.klib.icon.renderer.LevelIconRenderState;
 import dev.latvian.mods.klib.math.AAIBB;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.render.Submittable;
-import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.visual.renderer.VisualExactContext;
 import dev.latvian.mods.klib.visual.renderer.VisualRenderer;
 import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
@@ -32,7 +31,6 @@ import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector2d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -151,41 +149,49 @@ public class VLWorldRenderState {
 					continue;
 				}
 
-				var icon = ClientGameEngine.INSTANCE.getPlumbob(player);
+				var plumbob = ClientGameEngine.INSTANCE.getPlumbob(player);
 
-				if (icon == Icon.EMPTY || player == mc.player && mc.options.getCameraType().isFirstPerson()) {
+				if (plumbob == null) {
+					continue;
+				}
+
+				if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
 					continue;
 				}
 
 				float delta = player == mc.player ? playerDelta : worldDelta;
 				var pos = player.getEyePosition(delta);
 
-				if (Vector2d.distanceSquared(pos.x, pos.z, cameraPos.x, cameraPos.z) <= 0.01D * 0.01D) {
+				var iconState = IconRenderer.extract(plumbob.icon(), new IconWorldExactContext(mc, cameraPos, delta, 255, null));
+
+				if (iconState == null) {
 					continue;
 				}
 
-				var iconState = IconRenderer.extract(icon, new IconWorldExactContext(mc, cameraPos, delta, 255, null));
+				tempBlockPos.set(pos.x, pos.y, pos.z);
+				iconState.light = BlockUtils.getPackedLight(mc.level, tempBlockPos);
+				iconState.outlineColor = plumbob.outlineColor().isPresent() ? plumbob.outlineColor().get().argb() : player.isCurrentlyGlowing() ? (0xFF000000 | player.getTeamColor()) : 0;
 
-				if (iconState != null) {
-					// var crouching = player.isCrouching();
-					var scoreText = !Empty.isEmpty(ClientGameEngine.INSTANCE.getScoreText(player));
+				var levelIconState = new LevelIconRenderState();
+				// var crouching = player.isCrouching();
 
-					iconState.x = pos.x;
-					iconState.y = pos.y + 0.52D;
-					iconState.z = pos.z;
+				levelIconState.icon = iconState;
+				levelIconState.x = pos.x;
+				levelIconState.y = pos.y + 0.52D + plumbob.offset() + (plumbob.scale() - 1F) * 0.2F;
+				levelIconState.z = pos.z;
 
-					if (scoreText) {
-						iconState.y += 0.3D;
-					}
-
-					iconState.rotation = cameraRotation;
-					iconState.scale = 0.4F;
-
-					tempBlockPos.set(pos.x, pos.y, pos.z);
-					iconState.light = BlockUtils.getPackedLight(mc.level, tempBlockPos);
-
-					add(iconState);
+				if (!ClientGameEngine.INSTANCE.hideRenderedName(player)) {
+					levelIconState.y += 0.45D;
 				}
+
+				if (player.belowNameDisplay() != null) {
+					levelIconState.y += 0.3D;
+				}
+
+				levelIconState.rotation = cameraRotation;
+				levelIconState.scale = plumbob.scale() * 0.4F;
+
+				add(levelIconState);
 			}
 		}
 
