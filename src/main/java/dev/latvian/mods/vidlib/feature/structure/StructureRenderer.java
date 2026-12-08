@@ -10,7 +10,6 @@ import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.render.Submittable;
 import dev.latvian.mods.klib.util.Async;
 import dev.latvian.mods.klib.util.ID;
-import dev.latvian.mods.klib.util.WithCache;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.util.VLBiomes;
@@ -38,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public class StructureRenderer implements WithCache {
+public class StructureRenderer {
 	public static final Codec<StructureRenderer> GHOST_CODEC = ID.CODEC.xmap(StructureRenderer::createGhost, r -> r.id);
 	private static final RenderType CUTOUT_STRUCTURE = createStructureRenderType("cutout_structure", RenderPipelines.CUTOUT_BLOCK, false);
 	private static final RenderType TRANSLUCENT_STRUCTURE = createStructureRenderType("translucent_structure", RenderPipelines.TRANSLUCENT_BLOCK, true);
@@ -78,7 +77,7 @@ public class StructureRenderer implements WithCache {
 		var oldRenderer = RUNTIME_RENDERERS.get(id);
 
 		if (oldRenderer != null) {
-			oldRenderer.clearCache();
+			oldRenderer.redraw();
 		}
 
 		var renderer = new StructureRenderer(id, structure);
@@ -98,12 +97,26 @@ public class StructureRenderer implements WithCache {
 	@AutoInit(AutoInit.Type.CHUNKS_RELOADED)
 	public static void redrawAll() {
 		for (var renderer : RUNTIME_RENDERERS.values()) {
-			renderer.clearCache();
+			renderer.redraw();
 		}
 
 		for (var ghostStructure : GhostStructure.LIST) {
 			for (var part : ghostStructure.structures()) {
-				part.structure().clearCache();
+				part.structure().redraw();
+			}
+		}
+
+		renderingAll = null;
+	}
+
+	public static void softRedrawAll() {
+		for (var renderer : RUNTIME_RENDERERS.values()) {
+			renderer.softRedraw();
+		}
+
+		for (var ghostStructure : GhostStructure.LIST) {
+			for (var part : ghostStructure.structures()) {
+				part.structure().softRedraw();
 			}
 		}
 
@@ -251,11 +264,14 @@ public class StructureRenderer implements WithCache {
 		return new State(quads, fluids, translucentQuads, translucentFluids, level, fluidRenderer);
 	}
 
-	@Override
-	public void clearCache() {
+	public void redraw() {
+		softRedraw();
+		state = null;
+	}
+
+	public void softRedraw() {
 		generation++;
 		buildCache.clear();
-		state = null;
 		builtBiome = null;
 		rendering = false;
 	}
@@ -270,8 +286,14 @@ public class StructureRenderer implements WithCache {
 		private static CachedQuad of(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
 			return new CachedQuad(
 				x, y, z, quad,
-				instance.getColor(0), instance.getColor(1), instance.getColor(2), instance.getColor(3),
-				instance.getLightCoords(0), instance.getLightCoords(1), instance.getLightCoords(2), instance.getLightCoords(3),
+				instance.getColor(0),
+				instance.getColor(1),
+				instance.getColor(2),
+				instance.getColor(3),
+				instance.getLightCoords(0),
+				instance.getLightCoords(1),
+				instance.getLightCoords(2),
+				instance.getLightCoords(3),
 				instance.overlayCoords()
 			);
 		}
