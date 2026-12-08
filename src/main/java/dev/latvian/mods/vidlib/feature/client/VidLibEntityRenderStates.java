@@ -67,6 +67,11 @@ public interface VidLibEntityRenderStates {
 			extractPlayer(mc, camPos, e, s);
 		}
 
+		var teamColor = ClientGameEngine.INSTANCE.getTeamColor(mc, entity);
+		if (teamColor != null) {
+			state.outlineColor = teamColor.rgb();
+		}
+
 		lod(mc, state, camPos);
 	}
 
