@@ -144,6 +144,7 @@ public class ClientSessionData extends GlobalSessionData implements VLFeatures, 
 		this.screenEffects = new ArrayList<>();
 		this.clientModListSentDuringConfig = false;
 		this.markers = new ArrayList<>();
+		this.glowColors = new Object2ObjectLinkedOpenHashMap<>();
 		this.notes = new Object2ObjectLinkedOpenHashMap<>();
 		this.entityBrightnessOverrides = new Int2IntOpenHashMap();
 		this.entityBrightnessOverrides.defaultReturnValue(-1);
