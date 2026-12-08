@@ -28,7 +28,7 @@ public record UpdateStructureBlockPayload(Identifier id, BlockPos localPos, Bloc
 	@Override
 	public void handle(Context ctx) {
 		if (StructureStorage.updateRuntime(id, localPos, state)) {
-			StructureRenderer.redrawAll();
+			StructureRenderer.softRedrawAll();
 		}
 	}
 }

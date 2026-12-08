@@ -133,7 +133,7 @@ public class StructureProp extends Prop {
 		}
 
 		if (any) {
-			StructureRenderer.redrawAll();
+			StructureRenderer.softRedrawAll();
 		}
 	}
 
