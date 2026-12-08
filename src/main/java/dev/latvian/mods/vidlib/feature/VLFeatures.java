@@ -37,7 +37,7 @@ import java.util.UUID;
 public interface VLFeatures {
 	static VLFeatures of(PlayerTarget target) {
 		if (target.getCommonLevel().isClientSide()) {
-			return (VLFeatures) LevelSessionData.of(target.getCommonLevel()).globalData;
+			return (VLFeatures) LevelSessionData.of(target.getCommonLevel()).commonData;
 		} else {
 			return new ServerVLFeatures.Instance(target);
 		}

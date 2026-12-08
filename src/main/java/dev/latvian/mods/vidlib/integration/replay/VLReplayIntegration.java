@@ -331,7 +331,7 @@ public class VLReplayIntegration {
 		if (mc.level != null && event.getHitResult() instanceof PropHitResult propResult) {
 			var data = event.getSession().getData(SelectedPropReplaySessionData.TYPE);
 			data.selectedProp = propResult.prop.id;
-			data.selectedPropData = propResult.prop.encode(propResult.prop.props.levelData.globalData.nbtOps);
+			data.selectedPropData = propResult.prop.encode(propResult.prop.props.levelData.commonData.nbtOps);
 			data.openSelectedPropPopup = true;
 			event.setCanceled(true);
 		}

@@ -5,13 +5,13 @@ import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
 import dev.latvian.mods.vidlib.feature.net.Context;
 import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 
 import java.util.List;
 
-public record UpdateGlobalDataValuePayload(List<DataMapValue<GlobalSessionData>> update) implements SimplePayload {
+public record UpdateServerDataValuePayload(List<DataMapValue<CommonSessionData>> update) implements SimplePayload {
 	@AutoPacket(to = AutoPacket.To.SERVER)
-	public static final SimplePayloadType<UpdateGlobalDataValuePayload> TYPE = SimplePayloadType.vidlib("update_server_data_value", DataKey.GLOBAL.valueListStreamCodec.map(UpdateGlobalDataValuePayload::new, UpdateGlobalDataValuePayload::update));
+	public static final SimplePayloadType<UpdateServerDataValuePayload> TYPE = SimplePayloadType.vidlib("update_server_data_value", DataKey.SERVER.valueListStreamCodec.map(UpdateServerDataValuePayload::new, UpdateServerDataValuePayload::update));
 
 	@Override
 	public SimplePayloadType<?> getType() {
@@ -21,7 +21,7 @@ public record UpdateGlobalDataValuePayload(List<DataMapValue<GlobalSessionData>>
 	@Override
 	public void handle(Context ctx) {
 		if (ctx.isAdmin()) {
-			var dataMap = ctx.globalSessionData().dataMap;
+			var dataMap = ctx.commonSessionData().dataMap;
 
 			for (var u : update) {
 				if (u.key() != null) {

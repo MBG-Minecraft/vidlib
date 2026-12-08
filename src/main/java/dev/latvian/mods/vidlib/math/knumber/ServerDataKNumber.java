@@ -5,20 +5,20 @@ import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-public record GlobalDataKNumber(DataKey<GlobalSessionData, ?> dataKey) implements KNumber {
+public record ServerDataKNumber(DataKey<CommonSessionData, ?> dataKey) implements KNumber {
 	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
-		"global_data",
+		"server_data",
 		"key",
-		DataKey.GLOBAL.dataKeyCodec,
-		DataKey.GLOBAL.dataKeyStreamCodec,
-		GlobalDataKNumber::new,
-		GlobalDataKNumber::dataKey
+		DataKey.SERVER.dataKeyCodec,
+		DataKey.SERVER.dataKeyStreamCodec,
+		ServerDataKNumber::new,
+		ServerDataKNumber::dataKey
 	);
 
 	@Override
@@ -29,7 +29,7 @@ public record GlobalDataKNumber(DataKey<GlobalSessionData, ?> dataKey) implement
 	@Override
 	@Nullable
 	public Double get(KNumberContext ctx) {
-		var data = LevelSessionData.of(ctx.level).globalData.dataMap.get(dataKey);
+		var data = LevelSessionData.of(ctx.level).commonData.dataMap.get(dataKey);
 
 		if (data == null) {
 			return null;
@@ -47,6 +47,6 @@ public record GlobalDataKNumber(DataKey<GlobalSessionData, ?> dataKey) implement
 	@Override
 	@NonNull
 	public String toString() {
-		return "global_data:" + dataKey.id;
+		return "server_data:" + dataKey.id;
 	}
 }

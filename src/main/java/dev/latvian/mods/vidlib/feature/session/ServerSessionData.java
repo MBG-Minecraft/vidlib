@@ -8,7 +8,7 @@ import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.VidLibPaths;
 import dev.latvian.mods.vidlib.core.VLExtensions;
 import dev.latvian.mods.vidlib.feature.capture.PacketCapture;
-import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
@@ -35,7 +35,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
-public class ServerSessionData extends GlobalSessionData {
+public class ServerSessionData extends CommonSessionData {
 	private static final Function<MinecraftServer, ServerSessionData> FACTORY = server -> {
 		var data = new ServerSessionData(server);
 		data.load();
@@ -164,8 +164,8 @@ public class ServerSessionData extends GlobalSessionData {
 
 		packetsToEveryone.send(PlayerTarget.of(server));
 
-		int minFakeLag0 = dataMap.get(InternalGlobalData.MIN_FAKE_LAG);
-		int maxFakeLag0 = dataMap.get(InternalGlobalData.MAX_FAKE_LAG);
+		int minFakeLag0 = dataMap.get(InternalServerData.MIN_FAKE_LAG);
+		int maxFakeLag0 = dataMap.get(InternalServerData.MAX_FAKE_LAG);
 		int minFakeLag = Math.min(minFakeLag0, maxFakeLag0);
 		int maxFakeLag = Math.max(minFakeLag0, maxFakeLag0);
 

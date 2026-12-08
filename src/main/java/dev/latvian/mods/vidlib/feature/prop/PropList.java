@@ -84,7 +84,7 @@ public class PropList implements Iterable<Prop> {
 
 	public void tick(@Nullable S2CPacketConsumer updates, boolean tick) {
 		if (!tick) {
-			if (!map.isEmpty() && props.levelData.globalData.isReplay) {
+			if (!map.isEmpty() && props.levelData.commonData.isReplay) {
 				var time = props.getLevel().getGameTime();
 
 				for (var prop : map.values()) {

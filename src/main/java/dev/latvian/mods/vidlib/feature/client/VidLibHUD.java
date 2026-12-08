@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.client;
 import dev.latvian.mods.klib.entity.EntityUtils;
 import dev.latvian.mods.klib.math.KMath;
 import dev.latvian.mods.replay.api.ReplayAPI;
-import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.entity.progress.ProgressBarRenderer;
 import dev.latvian.mods.vidlib.feature.pin.Pins;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
@@ -63,11 +63,11 @@ public interface VidLibHUD {
 		}
 
 		var cam = mc.gameRenderer.mainCamera().position();
-		double minDist = session.dataMap.get(InternalGlobalData.NAME_DRAW_MIN_DIST);
-		double midDist = session.dataMap.get(InternalGlobalData.NAME_DRAW_MID_DIST);
-		double maxDist = session.dataMap.get(InternalGlobalData.NAME_DRAW_MAX_DIST);
-		float minSize = session.dataMap.get(InternalGlobalData.NAME_DRAW_MIN_SIZE);
-		boolean mustSee = session.dataMap.get(InternalGlobalData.NAME_MUST_SEE);
+		double minDist = session.dataMap.get(InternalServerData.NAME_DRAW_MIN_DIST);
+		double midDist = session.dataMap.get(InternalServerData.NAME_DRAW_MID_DIST);
+		double maxDist = session.dataMap.get(InternalServerData.NAME_DRAW_MAX_DIST);
+		float minSize = session.dataMap.get(InternalServerData.NAME_DRAW_MIN_SIZE);
+		boolean mustSee = session.dataMap.get(InternalServerData.NAME_MUST_SEE);
 
 		var lines = new ArrayList<FormattedCharSequence>(1);
 		var delta = deltaTracker.getGameTimeDeltaPartialTick(false);

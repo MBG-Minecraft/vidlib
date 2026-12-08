@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.net;
 import dev.latvian.mods.klib.util.GameUtils;
 import dev.latvian.mods.vidlib.core.api.client.VLClientPacketListener;
 import dev.latvian.mods.vidlib.feature.VLFeatures;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerSessionData;
@@ -41,9 +41,9 @@ public interface Context {
 		return player().level();
 	}
 
-	default GlobalSessionData globalSessionData() {
+	default CommonSessionData commonSessionData() {
 		return switch (listener()) {
-			case VLClientPacketListener listener -> listener.vl$getGlobalData();
+			case VLClientPacketListener listener -> listener.vl$getCommonData();
 			case ServerCommonPacketListenerImpl lc -> ServerSessionData.of(GameUtils.getServer(lc));
 			case null, default -> throw new IllegalStateException("Unknown listener type: " + listener());
 		};
@@ -66,7 +66,7 @@ public interface Context {
 	}
 
 	default VLFeatures features() {
-		return (VLFeatures) globalSessionData();
+		return (VLFeatures) commonSessionData();
 	}
 
 	default CompletableFuture<Void> enqueueWork(Runnable task) {
@@ -83,7 +83,7 @@ public interface Context {
 	}
 
 	default boolean isReplay() {
-		return globalSessionData().isReplay;
+		return commonSessionData().isReplay;
 	}
 
 	default void finishTask(ConfigurationTask.Type type) {

@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.imgui;
 
 import dev.latvian.mods.klib.util.StringUtils;
-import dev.latvian.mods.vidlib.feature.data.InternalGlobalData;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
 import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
 import imgui.ImGui;
@@ -22,8 +22,8 @@ public class GlobalStopwatchPanel extends Panel {
 		}
 
 		var session = ClientSessionData.of(graphics.mc);
-		long stopwatch = session.dataMap.get(InternalGlobalData.GLOBAL_STOPWATCH);
-		long stopwatchStart = session.dataMap.get(InternalGlobalData.GLOBAL_STOPWATCH_START);
+		long stopwatch = session.dataMap.get(InternalServerData.GLOBAL_STOPWATCH);
+		long stopwatchStart = session.dataMap.get(InternalServerData.GLOBAL_STOPWATCH_START);
 		boolean update = false;
 
 		long now = graphics.mc.level.getGameTime();
@@ -64,10 +64,10 @@ public class GlobalStopwatchPanel extends Panel {
 		ImGui.text(StringUtils.timer(sw * 50L));
 
 		if (update && graphics.isAdmin) {
-			session.dataMap.set(InternalGlobalData.GLOBAL_STOPWATCH, stopwatch);
-			graphics.mc.updateServerDataValue(InternalGlobalData.GLOBAL_STOPWATCH, stopwatch);
-			session.dataMap.set(InternalGlobalData.GLOBAL_STOPWATCH_START, stopwatchStart);
-			graphics.mc.updateServerDataValue(InternalGlobalData.GLOBAL_STOPWATCH_START, stopwatchStart);
+			session.dataMap.set(InternalServerData.GLOBAL_STOPWATCH, stopwatch);
+			graphics.mc.updateServerDataValue(InternalServerData.GLOBAL_STOPWATCH, stopwatch);
+			session.dataMap.set(InternalServerData.GLOBAL_STOPWATCH_START, stopwatchStart);
+			graphics.mc.updateServerDataValue(InternalServerData.GLOBAL_STOPWATCH_START, stopwatchStart);
 		}
 	}
 }

@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.data.DataType;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import org.jspecify.annotations.Nullable;
@@ -13,10 +13,10 @@ import java.util.function.Supplier;
 public class DataKey<K, T> {
 	@FunctionalInterface
 	public interface UpdateCallback<K, T> {
-		void onUpdate(GlobalSessionData worldData, K key, T value);
+		void onUpdate(CommonSessionData commonData, K key, T value);
 	}
 
-	public static final DataKeyStorage<GlobalSessionData> GLOBAL = new DataKeyStorage<>("global");
+	public static final DataKeyStorage<CommonSessionData> SERVER = new DataKeyStorage<>("server");
 	public static final DataKeyStorage<LevelSessionData<?>> LEVEL = new DataKeyStorage<>("level");
 	public static final DataKeyStorage<PlayerSessionData> PLAYER = new DataKeyStorage<>("player");
 

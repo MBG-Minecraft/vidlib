@@ -51,24 +51,24 @@ public abstract class LevelSessionData<P extends Props> {
 		}
 	}
 
-	public final GlobalSessionData globalData;
+	public final CommonSessionData commonData;
 	public final ResourceKey<Level> dimension;
 	public final DataMap<LevelSessionData<?>> dataMap;
 	public P props;
 	public final LevelZones zones;
 	public final List<UndoableModificationHolder> undoable;
 
-	public LevelSessionData(GlobalSessionData globalData, ResourceKey<Level> dimension) {
-		this.globalData = globalData;
+	public LevelSessionData(CommonSessionData commonData, ResourceKey<Level> dimension) {
+		this.commonData = commonData;
 		this.dimension = dimension;
-		this.dataMap = new DataMap<>(globalData, this, DataKey.LEVEL);
+		this.dataMap = new DataMap<>(commonData, this, DataKey.LEVEL);
 		this.props = null;
 		this.zones = new LevelZones(dimension);
 		this.undoable = new ArrayList<>();
 	}
 
 	public KNumberContext createGlobalContext() {
-		return new KNumberContext(globalData.globalVariables);
+		return new KNumberContext(commonData.globalVariables);
 	}
 
 	public void tick(Level level, PauseType pauseType) {

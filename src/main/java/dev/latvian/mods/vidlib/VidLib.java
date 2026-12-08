@@ -106,7 +106,7 @@ public class VidLib {
 	public static void sync(ServerPlayer player, int syncType) {
 		var session = PlayerSessionData.of(player);
 
-		if (session.globalData.isReplay) {
+		if (session.commonData.isReplay) {
 			return;
 		}
 

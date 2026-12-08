@@ -31,7 +31,7 @@ public enum ModListRequestPayload implements SimplePayload {
 
 	@Override
 	public void handle(Context ctx) {
-		ctx.globalSessionData().setClientModListSentDuringConfig();
+		ctx.commonSessionData().setClientModListSentDuringConfig();
 		ctx.send(new ClientModListPayload(PlatformHelper.INSTANCE.getModList()).toC2SPacket());
 	}
 }

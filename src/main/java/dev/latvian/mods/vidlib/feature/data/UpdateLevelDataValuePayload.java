@@ -29,7 +29,7 @@ public record UpdateLevelDataValuePayload(ResourceKey<Level> dimension, List<Dat
 	@Override
 	public void handle(Context ctx) {
 		if (ctx.isAdmin()) {
-			var dataMap = ctx.globalSessionData().getLevel(dimension).dataMap;
+			var dataMap = ctx.commonSessionData().getLevel(dimension).dataMap;
 
 			for (var u : update) {
 				if (u.key() != null) {

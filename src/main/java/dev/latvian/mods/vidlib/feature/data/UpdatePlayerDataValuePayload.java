@@ -28,7 +28,7 @@ public record UpdatePlayerDataValuePayload(UUID uuid, List<DataMapValue<PlayerSe
 
 	@Override
 	public void handle(Context ctx) {
-		var dataMap = ctx.globalSessionData().getPlayer(uuid).dataMap;
+		var dataMap = ctx.commonSessionData().getPlayer(uuid).dataMap;
 
 		for (var u : update) {
 			if (u.key() != null && (u.key().allowClientUpdates && ctx.player().getUUID().equals(uuid) || ctx.player().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))) {

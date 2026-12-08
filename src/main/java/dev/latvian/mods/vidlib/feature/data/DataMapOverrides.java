@@ -1,6 +1,6 @@
 package dev.latvian.mods.vidlib.feature.data;
 
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import it.unimi.dsi.fastutil.Function;
@@ -29,11 +29,11 @@ public class DataMapOverrides {
 	}
 
 	public static class Builder {
-		private final Map<DataKey<GlobalSessionData, ?>, Long2ObjectMap<DataEntry>> server = new Reference2ObjectOpenHashMap<>();
+		private final Map<DataKey<CommonSessionData, ?>, Long2ObjectMap<DataEntry>> server = new Reference2ObjectOpenHashMap<>();
 		private final Map<ResourceKey<Level>, Map<DataKey<LevelSessionData<?>, ?>, Long2ObjectMap<DataEntry>>> levels = new Object2ObjectOpenHashMap<>();
 		private final Map<UUID, Map<DataKey<PlayerSessionData, ?>, Long2ObjectMap<DataEntry>>> players = new Object2ObjectOpenHashMap<>();
 
-		public void setServer(long time, DataKey<GlobalSessionData, ?> key, Object value) {
+		public void setServer(long time, DataKey<CommonSessionData, ?> key, Object value) {
 			set(time, server, key, value);
 		}
 
@@ -124,12 +124,12 @@ public class DataMapOverrides {
 	private static final Function<ResourceKey<Level>, OverrideDataMap<LevelSessionData<?>>> LEVELS = _ -> new OverrideDataMap<>(DataKey.LEVEL);
 	private static final Function<UUID, OverrideDataMap<PlayerSessionData>> PLAYERS = _ -> new OverrideDataMap<>(DataKey.PLAYER);
 
-	public final OverrideDataMap<GlobalSessionData> serverData;
+	public final OverrideDataMap<CommonSessionData> serverData;
 	public final Map<ResourceKey<Level>, OverrideDataMap<LevelSessionData<?>>> levelData;
 	public final Map<UUID, OverrideDataMap<PlayerSessionData>> playerData;
 
 	public DataMapOverrides() {
-		this.serverData = new OverrideDataMap<>(DataKey.GLOBAL);
+		this.serverData = new OverrideDataMap<>(DataKey.SERVER);
 		this.levelData = new Reference2ObjectOpenHashMap<>();
 		this.playerData = new Object2ObjectOpenHashMap<>();
 	}

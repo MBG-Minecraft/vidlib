@@ -4,20 +4,20 @@ import dev.latvian.mods.klib.entity.filter.EntityFilter;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.NonNull;
 
-public record GlobalDataEntityFilter(DataKey<GlobalSessionData, ?> dataKey) implements EntityFilter {
+public record ServerDataEntityFilter(DataKey<CommonSessionData, ?> dataKey) implements EntityFilter {
 	public static final DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
-		"global_data",
+		"server_data",
 		"key",
-		DataKey.GLOBAL.dataKeyCodec,
-		DataKey.GLOBAL.dataKeyStreamCodec,
-		GlobalDataEntityFilter::new,
-		GlobalDataEntityFilter::dataKey
+		DataKey.SERVER.dataKeyCodec,
+		DataKey.SERVER.dataKeyStreamCodec,
+		ServerDataEntityFilter::new,
+		ServerDataEntityFilter::dataKey
 	);
 
 	@Override
@@ -27,7 +27,7 @@ public record GlobalDataEntityFilter(DataKey<GlobalSessionData, ?> dataKey) impl
 
 	@Override
 	public boolean test(Entity entity) {
-		var data = LevelSessionData.of(entity.level()).globalData.dataMap.getOptional(dataKey);
+		var data = LevelSessionData.of(entity.level()).commonData.dataMap.getOptional(dataKey);
 
 		if (data == null) {
 			return false;
@@ -47,6 +47,6 @@ public record GlobalDataEntityFilter(DataKey<GlobalSessionData, ?> dataKey) impl
 	@Override
 	@NonNull
 	public String toString() {
-		return "global_data:" + dataKey.id;
+		return "server_data:" + dataKey.id;
 	}
 }
