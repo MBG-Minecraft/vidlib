@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.vidlib.feature.session.ServerLevelSessionData;
 import net.minecraft.server.level.ServerLevel;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ServerProps extends Props {
 	public ServerProps(ServerLevelSessionData levelData, ServerLevel level) {

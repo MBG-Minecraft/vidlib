@@ -11,7 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,8 +49,7 @@ public class LinkMinecraftScreen extends ConfirmScreen {
 		}
 	}
 
-	@Nullable
-	private static HubMinecraftProfile.LinkData loadHubMinecraftProfile(Minecraft mc) {
+	private static HubMinecraftProfile.@Nullable LinkData loadHubMinecraftProfile(Minecraft mc) {
 		var authServerId = HubClientSession.CURRENT.authServerId;
 
 		HubMinecraftProfile.LinkData minecraftLink = null;

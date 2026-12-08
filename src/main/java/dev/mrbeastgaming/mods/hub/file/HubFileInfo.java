@@ -4,7 +4,7 @@ import dev.latvian.mods.klib.io.checksum.Checksum;
 import dev.latvian.mods.klib.io.checksum.FileChecksum;
 import dev.latvian.mods.klib.io.checksum.SHA256;
 import dev.latvian.mods.vidlib.VidLib;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;

@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.media;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import net.minecraft.client.Minecraft;
 import org.bytedeco.ffmpeg.global.avutil;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.watermedia.api.codecs.CodecsAPI;
 import org.watermedia.api.player.GFXEngine;
 import org.watermedia.api.player.MRL;

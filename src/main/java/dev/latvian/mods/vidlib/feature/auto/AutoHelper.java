@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.platform.ScannedAnnotationCallback;
 import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.vidlib.VidLib;
 import net.neoforged.fml.loading.modscan.ModAnnotation;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.annotation.Annotation;
 import java.lang.annotation.ElementType;

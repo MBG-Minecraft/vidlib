@@ -8,7 +8,7 @@ import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) implements EntityFilter {
 	public static final DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
@@ -45,7 +45,7 @@ public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) impl
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return "player_data:" + dataKey.id;
 	}

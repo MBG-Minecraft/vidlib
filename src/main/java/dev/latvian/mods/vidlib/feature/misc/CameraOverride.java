@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.misc;
 import dev.latvian.mods.klib.math.Rotation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface CameraOverride {
 	default float getFOVModifier(float delta) {
@@ -22,8 +22,7 @@ public interface CameraOverride {
 		return false;
 	}
 
-	@Nullable
-	default Biome.Precipitation getWeatherOverride() {
+	default Biome.@Nullable Precipitation getWeatherOverride() {
 		return null;
 	}
 

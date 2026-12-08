@@ -9,7 +9,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 
@@ -112,8 +112,7 @@ public class CutsceneScreen extends Screen {
 	}
 
 	@Override
-	@Nullable
-	public Biome.Precipitation getWeatherOverride() {
+	public Biome.@Nullable Precipitation getWeatherOverride() {
 		return clientCutscene.getWeatherOverride();
 	}
 

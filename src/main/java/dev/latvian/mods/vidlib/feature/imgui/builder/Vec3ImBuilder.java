@@ -7,9 +7,9 @@ import dev.latvian.mods.vidlib.feature.imgui.ImUpdate;
 import dev.latvian.mods.vidlib.feature.imgui.SelectedPosition;
 import net.minecraft.core.Position;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
+import org.jspecify.annotations.Nullable;
 
 public class Vec3ImBuilder implements ImBuilder<Vec3>, SelectedPosition.Holder {
 	public static final ImBuilderType<Vec3> TYPE = Vec3ImBuilder::new;

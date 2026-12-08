@@ -1,18 +1,35 @@
 package dev.latvian.mods.vidlib.feature.prop;
 
+import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.data.DataTypes;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-public record PropData<P extends Prop, V>(Class<P> origin, String key, DataType<V> type, boolean isRequired, Function<P, V> getter, BiConsumer<P, V> setter) implements PropTypeInfo {
+public record PropData<P extends Prop, V>(
+	Class<P> origin,
+	String key,
+	@Nullable DataType<V> type,
+	Codec<V> codec,
+	StreamCodec<? super RegistryFriendlyByteBuf, V> streamCodec,
+	boolean isRequired,
+	Function<P, V> getter,
+	BiConsumer<P, V> setter
+) implements PropTypeInfo {
 	public static final Comparator<PropData<?, ?>> COMPARATOR = (a, b) -> a.key().compareToIgnoreCase(b.key());
 
+	public static <P extends Prop, V> PropData<P, V> create(Class<P> origin, String key, Codec<V> codec, StreamCodec<? super RegistryFriendlyByteBuf, V> streamCodec, Function<P, V> getter, BiConsumer<P, V> setter) {
+		return new PropData<>(origin, key, null, codec, streamCodec, false, getter, setter);
+	}
+
 	public static <P extends Prop, V> PropData<P, V> create(Class<P> origin, String key, DataType<V> type, Function<P, V> getter, BiConsumer<P, V> setter) {
-		return new PropData<>(origin, key, type, false, getter, setter);
+		return new PropData<>(origin, key, type, type.codec(), type.streamCodec(), false, getter, setter);
 	}
 
 	public static <P extends Prop> PropData<P, Boolean> createBoolean(Class<P> origin, String key, Function<P, Boolean> getter, BiConsumer<P, Boolean> setter) {
@@ -44,11 +61,11 @@ public record PropData<P extends Prop, V>(Class<P> origin, String key, DataType<
 	}
 
 	public PropData<P, V> required() {
-		return new PropData<>(origin, key, type, true, getter, setter);
+		return new PropData<>(origin, key, type, codec, streamCodec, true, getter, setter);
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return key;
 	}
 }

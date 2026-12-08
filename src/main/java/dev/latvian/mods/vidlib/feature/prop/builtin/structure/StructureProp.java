@@ -1,6 +1,7 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.structure;
 
 import dev.latvian.mods.klib.block.PositionedBlock;
+import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
@@ -16,7 +17,7 @@ import dev.latvian.mods.vidlib.feature.structure.StructureStorage;
 import dev.latvian.mods.vidlib.feature.structure.UpdateStructureBlockPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,8 +31,9 @@ public class StructureProp extends Prop {
 	public static final PropData<StructureProp, Boolean> CENTER_Z = PropData.createBoolean(StructureProp.class, "center_z", p -> p.centerZ, (p, v) -> p.centerZ = v);
 	public static final PropData<StructureProp, Boolean> CULL = PropData.createBoolean(StructureProp.class, "cull", p -> p.cull, (p, v) -> p.cull = v);
 	public static final PropData<StructureProp, Integer> SKY_LIGHT = PropData.createInt(StructureProp.class, "sky_light", p -> p.skyLight, (p, v) -> p.skyLight = v, 0, 15);
-	public static final PropData<StructureProp, StructureChanges> CHANGES = PropData.create(StructureProp.class, "changes", StructureChanges.DATA_TYPE, p -> p.changes, StructureProp::setChanges);
 	public static final PropData<StructureProp, Integer> BLOCK_LIGHT = PropData.createInt(StructureProp.class, "block_light", p -> p.blockLight, (p, v) -> p.blockLight = v, 0, 15);
+	public static final PropData<StructureProp, StructureChanges> CHANGES = PropData.create(StructureProp.class, "changes", StructureChanges.DATA_TYPE, p -> p.changes, StructureProp::setChanges);
+	public static final PropData<StructureProp, Color> OUTLINE_COLOR = PropData.create(StructureProp.class, "outline_color", Color.DATA_TYPE, p -> p.outlineColor, (p, v) -> p.outlineColor = v);
 
 	@AutoRegister
 	public static final PropType<StructureProp> TYPE = PropType.create("structure", StructureProp::new,
@@ -53,7 +55,8 @@ public class StructureProp extends Prop {
 		CULL,
 		SKY_LIGHT,
 		BLOCK_LIGHT,
-		CHANGES
+		CHANGES,
+		OUTLINE_COLOR
 	);
 
 	public Identifier structure;
@@ -65,7 +68,8 @@ public class StructureProp extends Prop {
 	public boolean cull;
 	public int skyLight;
 	public int blockLight;
-	public StructureChanges changes = StructureChanges.EMPTY;
+	public StructureChanges changes;
+	public Color outlineColor;
 
 	public StructureProp(PropContext<?> ctx) {
 		super(ctx);
@@ -78,6 +82,8 @@ public class StructureProp extends Prop {
 		this.cull = true;
 		this.skyLight = 15;
 		this.blockLight = 15;
+		this.changes = StructureChanges.EMPTY;
+		this.outlineColor = Color.TRANSPARENT;
 	}
 
 	public void setStructure(Identifier id) {

@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.zone;
 import dev.latvian.mods.klib.registry.Ref;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ZoneHitResult extends BlockHitResult {
 	public final Ref<Zone> zone;

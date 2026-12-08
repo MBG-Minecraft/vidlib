@@ -8,7 +8,7 @@ import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record GlobalDataEntityFilter(DataKey<GlobalSessionData, ?> dataKey) implements EntityFilter {
 	public static final DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
@@ -45,7 +45,7 @@ public record GlobalDataEntityFilter(DataKey<GlobalSessionData, ?> dataKey) impl
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return "global_data:" + dataKey.id;
 	}

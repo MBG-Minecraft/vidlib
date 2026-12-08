@@ -8,8 +8,8 @@ import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public record PlayerDataKNumber(DataKey<PlayerSessionData, ?> dataKey) implements KNumber {
 	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
@@ -49,7 +49,7 @@ public record PlayerDataKNumber(DataKey<PlayerSessionData, ?> dataKey) implement
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return "player_data:" + dataKey.id;
 	}

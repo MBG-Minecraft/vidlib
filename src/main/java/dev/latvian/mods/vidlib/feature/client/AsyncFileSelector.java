@@ -2,7 +2,7 @@ package dev.latvian.mods.vidlib.feature.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Util;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.nfd.NFDFilterItem;

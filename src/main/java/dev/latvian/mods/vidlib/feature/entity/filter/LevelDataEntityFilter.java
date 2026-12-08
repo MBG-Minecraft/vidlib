@@ -7,7 +7,7 @@ import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) implements EntityFilter {
 	public static final DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
@@ -44,7 +44,7 @@ public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) imp
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return "level_data:" + dataKey.id;
 	}

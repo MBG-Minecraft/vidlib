@@ -86,7 +86,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.waypoints.TrackedWaypoint;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -181,8 +181,7 @@ public class ClientGameEngine {
 		return PlayerSessionData.of(player).getSkinOverride();
 	}
 
-	@Nullable
-	public ClientAsset.Texture overrideCape(Player player) {
+	public ClientAsset.@Nullable Texture overrideCape(Player player) {
 		return PlayerSessionData.of(player).getCapeOverride();
 	}
 
@@ -190,8 +189,7 @@ public class ClientGameEngine {
 		return false;
 	}
 
-	@Nullable
-	public ClientAsset.Texture overrideElytra(Player player) {
+	public ClientAsset.@Nullable Texture overrideElytra(Player player) {
 		return PlayerSessionData.of(player).getElytraOverride();
 	}
 
@@ -682,8 +680,7 @@ public class ClientGameEngine {
 		return PlayerSkinOverrides.get(uuid, type);
 	}
 
-	@Nullable
-	public Biome.Precipitation overrideGlobalVisualPrecipitation(ClientLevel level, float partialTick, Vec3 cameraPosition) {
+	public Biome.@Nullable Precipitation overrideGlobalVisualPrecipitation(ClientLevel level, float partialTick, Vec3 cameraPosition) {
 		var cam = overrideCamera(Minecraft.getInstance());
 		return cam == null ? null : cam.getWeatherOverride();
 	}

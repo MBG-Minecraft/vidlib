@@ -5,7 +5,7 @@ import dev.latvian.mods.replay.api.ReplaySession;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.ICancellableEvent;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ReplayGetClickTargetEvent extends ReplaySessionEvent implements ICancellableEvent {
 	private final Vec3 from;

@@ -11,7 +11,7 @@ import imgui.ImGui;
 import imgui.flag.ImGuiTableFlags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.Tag;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +58,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 
 			for (var entry : entries) {
 				ImGui.pushID(entry.key.id);
-				var defaultValue = entry.key.defaultValue;
+				var defaultValue = entry.key.getDefaultValue();
 				var currentValue = dataMap.get(entry.key);
 				boolean isDefault = graphics.isReplay ? !dataMap.hasSuperOverride(entry.key) : Objects.equals(defaultValue, currentValue);
 

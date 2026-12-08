@@ -12,7 +12,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 import java.nio.file.FileVisitResult;
@@ -41,7 +41,7 @@ public interface ZipCommand {
 		try (var zos = new ZipOutputStream(Files.newOutputStream(zipFilePath))) {
 			Files.walkFileTree(sourceDir, new SimpleFileVisitor<>() {
 				@Override
-				public @NotNull FileVisitResult visitFile(@NotNull Path file, @NotNull BasicFileAttributes attrs) throws IOException {
+				public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attrs) throws IOException {
 					var entry = new ZipEntry(sourceDir.relativize(file).toString().replace('\\', '/'));
 					zos.putNextEntry(entry);
 					Files.copy(file, zos);

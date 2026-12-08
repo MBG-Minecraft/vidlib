@@ -24,8 +24,8 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
@@ -206,21 +206,19 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 		dataMap.set(InternalPlayerData.SKIN_OVERRIDE, skin);
 	}
 
-	@Nullable
-	public ClientAsset.Texture getCapeOverride() {
+	public ClientAsset.@Nullable Texture getCapeOverride() {
 		return dataMap.getOptional(InternalPlayerData.CAPE_OVERRIDE);
 	}
 
-	public void setCapeOverride(@Nullable ClientAsset.Texture cape) {
+	public void setCapeOverride(ClientAsset.@Nullable Texture cape) {
 		dataMap.set(InternalPlayerData.CAPE_OVERRIDE, cape);
 	}
 
-	@Nullable
-	public ClientAsset.Texture getElytraOverride() {
+	public ClientAsset.@Nullable Texture getElytraOverride() {
 		return dataMap.getOptional(InternalPlayerData.ELYTRA_OVERRIDE);
 	}
 
-	public void setElytraOverride(@Nullable ClientAsset.Texture cape) {
+	public void setElytraOverride(ClientAsset.@Nullable Texture cape) {
 		dataMap.set(InternalPlayerData.ELYTRA_OVERRIDE, cape);
 	}
 
@@ -266,7 +264,7 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	}
 
 	@Override
-	public int compareTo(@NotNull PlayerSessionData o) {
+	public int compareTo(@NonNull PlayerSessionData o) {
 		return getName().compareToIgnoreCase(o.getName());
 	}
 

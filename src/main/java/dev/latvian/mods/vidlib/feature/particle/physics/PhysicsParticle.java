@@ -7,7 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Comparator;
 
@@ -136,7 +136,7 @@ public class PhysicsParticle implements Comparable<PhysicsParticle> {
 	}
 
 	@Override
-	public int compareTo(@NotNull PhysicsParticle o) {
+	public int compareTo(@NonNull PhysicsParticle o) {
 		int i = Integer.compare(shape.hashCode(), o.shape.hashCode());
 		if (i == 0) {
 			i = Integer.compare(tint, o.tint);

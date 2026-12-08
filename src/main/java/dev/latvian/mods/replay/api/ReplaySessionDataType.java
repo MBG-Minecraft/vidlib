@@ -1,7 +1,7 @@
 package dev.latvian.mods.replay.api;
 
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.function.Supplier;
 
@@ -17,7 +17,7 @@ public record ReplaySessionDataType<T extends ReplaySessionData>(Identifier id, 
 	}
 
 	@Override
-	public @NotNull String toString() {
+	public @NonNull String toString() {
 		return id.toString();
 	}
 }

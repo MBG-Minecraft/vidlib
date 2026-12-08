@@ -7,7 +7,7 @@ import dev.latvian.mods.vidlib.feature.imgui.builder.DoubleImBuilder;
 import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilder;
 import dev.latvian.mods.vidlib.feature.imgui.builder.Vec3ImBuilder;
 import imgui.ImGui;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class WorldBorderOverrideImBuilder implements ImBuilder<WorldBorderOverride> {
 	public final Vec3ImBuilder position;

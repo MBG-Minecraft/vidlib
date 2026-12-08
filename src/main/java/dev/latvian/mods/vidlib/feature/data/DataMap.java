@@ -11,7 +11,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,7 +39,7 @@ public class DataMap<K> {
 
 		for (var type : storage.all.values()) {
 			var value = new TrackedDataMapValue<>(type);
-			value.data = type.defaultValue;
+			value.data = type.getDefaultValue();
 			this.map[type.index] = value;
 		}
 	}
@@ -95,7 +95,7 @@ public class DataMap<K> {
 	}
 
 	public <T> void reset(DataKey<K, T> type) {
-		set(type, type.defaultValue);
+		set(type, type.getDefaultValue());
 	}
 
 	public void setSuperOverride(DataKey<K, ?> type, @Nullable Object value) {
@@ -128,7 +128,7 @@ public class DataMap<K> {
 
 	public void load(MinecraftServer server, Path path) {
 		for (var v : map) {
-			v.data = v.dataKey.defaultValue;
+			v.data = v.dataKey.getDefaultValue();
 		}
 
 		if (Files.exists(path)) {
@@ -182,7 +182,7 @@ public class DataMap<K> {
 			var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
 			for (var v : map) {
-				if (v.dataKey.type != null && v.dataKey.save && v.data != null && !v.data.equals(v.dataKey.defaultValue)) {
+				if (v.dataKey.type != null && v.dataKey.save && v.data != null && !v.data.equals(v.dataKey.getDefaultValue())) {
 					try {
 						data.put(v.dataKey.id, v.dataKey.type.codec().encodeStart(ops, Cast.to(v.data)).getOrThrow());
 					} catch (Exception ex) {

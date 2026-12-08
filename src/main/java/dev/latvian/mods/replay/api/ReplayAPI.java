@@ -4,7 +4,7 @@ import dev.latvian.mods.replay.api.event.ReplayCaptureSession;
 import dev.latvian.mods.vidlib.VidLib;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.List;

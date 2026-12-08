@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.progressqueue;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.io.FilterOutputStream;
 import java.io.IOException;
@@ -30,7 +30,7 @@ public class ProgressingOutputStream extends FilterOutputStream {
 	}
 
 	@Override
-	public void write(@NotNull byte[] b) throws IOException {
+	public void write(@NonNull byte[] b) throws IOException {
 		if (progressItem.queue.isCancelled()) {
 			throw new ProgressCancelledException(progressItem);
 		}
@@ -40,7 +40,7 @@ public class ProgressingOutputStream extends FilterOutputStream {
 	}
 
 	@Override
-	public void write(@NotNull byte[] b, int off, int len) throws IOException {
+	public void write(@NonNull byte[] b, int off, int len) throws IOException {
 		if (progressItem.queue.isCancelled()) {
 			throw new ProgressCancelledException(progressItem);
 		}

@@ -4,7 +4,7 @@ import dev.latvian.mods.klib.platform.PlatformModInfo;
 import dev.latvian.mods.klib.util.PackSyncMeta;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.Util;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;

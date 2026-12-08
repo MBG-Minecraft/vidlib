@@ -11,22 +11,22 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
 
 public interface InternalPlayerData {
-	DataKey<PlayerSessionData, Boolean> ONLINE = DataKey.PLAYER.builder("online", DataTypes.BOOL, false).sync().build();
+	DataKey<PlayerSessionData, Boolean> ONLINE = DataKey.PLAYER.builder("online", DataTypes.BOOL, () -> false).noSave().build();
 	DataKey<PlayerSessionData, Boolean> STAFF = DataKey.PLAYER.createBoolean("staff", false);
 	DataKey<PlayerSessionData, Boolean> TALENT = DataKey.PLAYER.createBoolean("talent", false);
 	DataKey<PlayerSessionData, Boolean> CAN_FLY = DataKey.PLAYER.createBoolean("can_fly", false);
-	DataKey<PlayerSessionData, String> NAME = DataKey.PLAYER.createDefault("name", DataTypes.STRING, "");
-	DataKey<PlayerSessionData, Boolean> SUSPENDED = DataKey.PLAYER.createDefault("suspended", DataTypes.BOOL, false);
-	DataKey<PlayerSessionData, Component> NICKNAME = DataKey.PLAYER.createDefault("nickname", DataTypes.TEXT_COMPONENT, Component.empty());
-	DataKey<PlayerSessionData, Plumbob> PLUMBOB = DataKey.PLAYER.createDefault("plumbob", Plumbob.DATA_TYPE, null);
-	DataKey<PlayerSessionData, PlayerClothing> CLOTHING = DataKey.PLAYER.createDefault("clothing", PlayerClothing.DATA_TYPE, PlayerClothing.NONE);
-	DataKey<PlayerSessionData, SkinTexture> SKIN_OVERRIDE = DataKey.PLAYER.createDefault("skin_override", SkinTexture.DATA_TYPE, null);
-	DataKey<PlayerSessionData, ClientAsset.Texture> CAPE_OVERRIDE = DataKey.PLAYER.createDefault("cape_override", DataTypes.TEXTURE, null);
-	DataKey<PlayerSessionData, ClientAsset.Texture> ELYTRA_OVERRIDE = DataKey.PLAYER.createDefault("elytra_override", DataTypes.TEXTURE, null);
-	DataKey<PlayerSessionData, Float> FLIGHT_SPEED_MOD = DataKey.PLAYER.createFloat("flight_speed_mod", 1F, 0F, 20F);
-	DataKey<PlayerSessionData, Color> GLOW_COLOR = DataKey.PLAYER.createDefault("glow_color", Color.DATA_TYPE, null);
+	DataKey<PlayerSessionData, String> NAME = DataKey.PLAYER.create("name", DataTypes.STRING, () -> "");
+	DataKey<PlayerSessionData, Boolean> SUSPENDED = DataKey.PLAYER.create("suspended", DataTypes.BOOL, () -> false);
+	DataKey<PlayerSessionData, Component> NICKNAME = DataKey.PLAYER.create("nickname", DataTypes.TEXT_COMPONENT, Component::empty);
+	DataKey<PlayerSessionData, Plumbob> PLUMBOB = DataKey.PLAYER.create("plumbob", Plumbob.DATA_TYPE, null);
+	DataKey<PlayerSessionData, PlayerClothing> CLOTHING = DataKey.PLAYER.create("clothing", PlayerClothing.DATA_TYPE, () -> PlayerClothing.NONE);
+	DataKey<PlayerSessionData, SkinTexture> SKIN_OVERRIDE = DataKey.PLAYER.create("skin_override", SkinTexture.DATA_TYPE, null);
+	DataKey<PlayerSessionData, ClientAsset.Texture> CAPE_OVERRIDE = DataKey.PLAYER.create("cape_override", DataTypes.TEXTURE, null);
+	DataKey<PlayerSessionData, ClientAsset.Texture> ELYTRA_OVERRIDE = DataKey.PLAYER.create("elytra_override", DataTypes.TEXTURE, null);
+	DataKey<PlayerSessionData, Float> FLIGHT_SPEED_MOD = DataKey.PLAYER.createFloat("flight_speed_mod", 1F); // 0F, 20F
+	DataKey<PlayerSessionData, Color> GLOW_COLOR = DataKey.PLAYER.create("glow_color", Color.DATA_TYPE, null);
 	DataKey<PlayerSessionData, Boolean> TRANSLUCENT = DataKey.PLAYER.createBoolean("translucent", false);
-	DataKey<PlayerSessionData, Float> BRIGHTNESS_OVERRIDE = DataKey.PLAYER.createFloat("brightness_override", 0F, 0F, 1F);
+	DataKey<PlayerSessionData, Float> BRIGHTNESS_OVERRIDE = DataKey.PLAYER.createFloat("brightness_override", 0F); // 0F, 1F
 	DataKey<PlayerSessionData, Boolean> HARDCORE_HEARTS = DataKey.PLAYER.createBoolean("hardcore_hearts", false);
 
 	@AutoInit

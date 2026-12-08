@@ -7,7 +7,7 @@ import dev.latvian.mods.vidlib.feature.imgui.SelectedPosition;
 import imgui.ImGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPosImBuilder implements ImBuilder<BlockPos>, SelectedPosition.Holder {
 	public static final ImBuilderType<BlockPos> TYPE = BlockPosImBuilder::new;

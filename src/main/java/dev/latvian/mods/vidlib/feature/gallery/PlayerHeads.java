@@ -29,10 +29,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.PlayerSkin;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 

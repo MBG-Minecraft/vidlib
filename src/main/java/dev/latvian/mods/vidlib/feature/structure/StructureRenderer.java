@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.serialization.Codec;
+import dev.latvian.mods.klib.render.KLibRenderTypes;
 import dev.latvian.mods.klib.render.SubmitContext;
 import dev.latvian.mods.klib.render.Submittable;
 import dev.latvian.mods.klib.util.Async;
@@ -22,14 +23,16 @@ import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,8 +44,9 @@ public class StructureRenderer {
 	public static final Codec<StructureRenderer> GHOST_CODEC = ID.CODEC.xmap(StructureRenderer::createGhost, r -> r.id);
 	private static final RenderType CUTOUT_STRUCTURE = createStructureRenderType("cutout_structure", RenderPipelines.CUTOUT_BLOCK, false);
 	private static final RenderType TRANSLUCENT_STRUCTURE = createStructureRenderType("translucent_structure", RenderPipelines.TRANSLUCENT_BLOCK, true);
+	private static final RenderType OUTLINE = KLibRenderTypes.outlineCull(TextureAtlas.LOCATION_BLOCKS);
 	private static final Map<Identifier, StructureRenderer> RUNTIME_RENDERERS = new HashMap<>();
-	private static final State EMPTY = new State(List.of(), List.of(), List.of(), List.of(), null, null);
+	private static final State EMPTY = new State(List.of(), List.of(), List.of(), List.of(), null, null, 0);
 	private static Integer renderingAll = null;
 	public final Identifier id;
 	private final Supplier<StructureHolder> structureProvider;
@@ -52,11 +56,13 @@ public class StructureRenderer {
 	private Biome builtBiome;
 	private boolean rendering;
 	private int generation;
+	public int outlineColor;
 
 	private StructureRenderer(Identifier id, Supplier<StructureHolder> structureProvider) {
 		this.id = id;
 		this.structureProvider = structureProvider;
 		this.origin = BlockPos.ZERO;
+		this.outlineColor = 0;
 	}
 
 	private static RenderType createStructureRenderType(String name, RenderPipeline pipeline, boolean translucent) {
@@ -261,7 +267,7 @@ public class StructureRenderer {
 			}
 		}
 
-		return new State(quads, fluids, translucentQuads, translucentFluids, level, fluidRenderer);
+		return new State(quads, fluids, translucentQuads, translucentFluids, level, fluidRenderer, outlineColor);
 	}
 
 	public void redraw() {
@@ -308,7 +314,8 @@ public class StructureRenderer {
 		List<CachedQuad> translucentQuads,
 		List<FluidBlock> translucentFluids,
 		StructureRendererLevel level,
-		FluidRenderer fluidRenderer
+		FluidRenderer fluidRenderer,
+		int outlineColor
 	) implements Submittable {
 		@Override
 		public void submit(SubmitContext ctx) {
@@ -317,36 +324,64 @@ public class StructureRenderer {
 		}
 
 		private void submitPass(SubmitContext ctx, List<CachedQuad> quads, List<FluidBlock> fluids, RenderType renderType) {
-			if (quads.isEmpty() && fluids.isEmpty()) {
-				return;
+			if (!quads.isEmpty()) {
+				ctx.submit(renderType, (pose, buffer) -> {
+					var poseStack = new PoseStack();
+					poseStack.mulPose(pose.pose());
+					var instance = new QuadInstance();
+
+					for (var quad : quads) {
+						instance.setColor(0, quad.color0());
+						instance.setColor(1, quad.color1());
+						instance.setColor(2, quad.color2());
+						instance.setColor(3, quad.color3());
+						instance.setLightCoords(0, quad.light0());
+						instance.setLightCoords(1, quad.light1());
+						instance.setLightCoords(2, quad.light2());
+						instance.setLightCoords(3, quad.light3());
+						instance.setOverlayCoords(quad.overlay());
+
+						poseStack.pushPose();
+						poseStack.translate(quad.x(), quad.y(), quad.z());
+						buffer.putBakedQuad(poseStack.last(), quad.quad(), instance);
+						poseStack.popPose();
+					}
+				});
+
+				if (outlineColor != 0) {
+					ctx.submit(OUTLINE, (pose, buffer) -> {
+						var poseStack = new PoseStack();
+						poseStack.mulPose(pose.pose());
+						var instance = new QuadInstance();
+						instance.setColor(0, outlineColor);
+						instance.setColor(1, outlineColor);
+						instance.setColor(2, outlineColor);
+						instance.setColor(3, outlineColor);
+						instance.setLightCoords(0, LightCoordsUtil.FULL_BRIGHT);
+						instance.setLightCoords(1, LightCoordsUtil.FULL_BRIGHT);
+						instance.setLightCoords(2, LightCoordsUtil.FULL_BRIGHT);
+						instance.setLightCoords(3, LightCoordsUtil.FULL_BRIGHT);
+						instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+
+						for (var quad : quads) {
+							poseStack.pushPose();
+							poseStack.translate(quad.x(), quad.y(), quad.z());
+							buffer.putBakedQuad(poseStack.last(), quad.quad(), instance);
+							poseStack.popPose();
+						}
+					});
+				}
 			}
 
-			ctx.submit(renderType, (pose, buffer) -> {
-				var poseStack = new PoseStack();
-				poseStack.mulPose(pose.pose());
-				var instance = new QuadInstance();
+			if (!fluids.isEmpty()) {
+				ctx.submit(renderType, (pose, buffer) -> {
+					// FIXME: pose?
 
-				for (var quad : quads) {
-					instance.setColor(0, quad.color0());
-					instance.setColor(1, quad.color1());
-					instance.setColor(2, quad.color2());
-					instance.setColor(3, quad.color3());
-					instance.setLightCoords(0, quad.light0());
-					instance.setLightCoords(1, quad.light1());
-					instance.setLightCoords(2, quad.light2());
-					instance.setLightCoords(3, quad.light3());
-					instance.setOverlayCoords(quad.overlay());
-
-					poseStack.pushPose();
-					poseStack.translate(quad.x(), quad.y(), quad.z());
-					buffer.putBakedQuad(poseStack.last(), quad.quad(), instance);
-					poseStack.popPose();
-				}
-
-				for (var fluid : fluids) {
-					fluidRenderer.tesselate(level, fluid.pos(), l -> buffer, fluid.state(), fluid.fluid());
-				}
-			});
+					for (var fluid : fluids) {
+						fluidRenderer.tesselate(level, fluid.pos(), _ -> buffer, fluid.state(), fluid.fluid());
+					}
+				});
+			}
 		}
 	}
 }

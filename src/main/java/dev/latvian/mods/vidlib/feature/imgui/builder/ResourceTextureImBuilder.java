@@ -7,7 +7,7 @@ import dev.latvian.mods.vidlib.feature.imgui.ImGuiUtils;
 import dev.latvian.mods.vidlib.feature.imgui.ImUpdate;
 import imgui.type.ImString;
 import net.minecraft.core.ClientAsset;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ResourceTextureImBuilder implements ImBuilder<ClientAsset.ResourceTexture> {
 	public static ImBuilderType<ClientAsset.ResourceTexture> of(TextureSet textureSet, ClientAsset.ResourceTexture defaultTexture) {
@@ -22,7 +22,7 @@ public class ResourceTextureImBuilder implements ImBuilder<ClientAsset.ResourceT
 	public final ClientAsset.ResourceTexture[] value;
 	public final TextureSet textureSet;
 
-	public ResourceTextureImBuilder(TextureSet textureSet, @Nullable ClientAsset.ResourceTexture defaultTexture) {
+	public ResourceTextureImBuilder(TextureSet textureSet, ClientAsset.@Nullable ResourceTexture defaultTexture) {
 		this.textureSet = textureSet;
 		this.value = new ClientAsset.ResourceTexture[]{defaultTexture};
 	}

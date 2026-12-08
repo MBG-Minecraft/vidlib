@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.render.Submittable;
 import dev.latvian.mods.klib.volume.EmptyVolume;
 import dev.latvian.mods.klib.volume.UniverseVolume;
 import dev.latvian.mods.klib.volume.Volume;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ZoneRenderState implements Submittable {
 	public Volume volume;

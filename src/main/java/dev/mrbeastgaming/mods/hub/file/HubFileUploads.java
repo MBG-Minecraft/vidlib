@@ -1,7 +1,7 @@
 package dev.mrbeastgaming.mods.hub.file;
 
 import dev.latvian.mods.vidlib.VidLib;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +15,7 @@ public interface HubFileUploads {
 
 	void add(HubFileInfo info, HubUploadBuilder builder);
 
-	default void addDirectory(Path directory, @Nullable HubFileInfo.Filter filter, HubUploadBuilderCallback callback) {
+	default void addDirectory(Path directory, HubFileInfo.@Nullable Filter filter, HubUploadBuilderCallback callback) {
 		if (Files.notExists(directory)) {
 			return;
 		}

@@ -15,7 +15,7 @@ import imgui.type.ImString;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.Util;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.function.Predicate;

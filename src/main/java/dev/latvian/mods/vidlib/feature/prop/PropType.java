@@ -18,8 +18,8 @@ import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -126,7 +126,7 @@ public record PropType<P extends Prop>(
 			var t = ops.get(initialData, p.key());
 
 			if (t.isSuccess()) {
-				var result = p.type().codec().parse(ops, t.getOrThrow());
+				var result = p.codec().parse(ops, t.getOrThrow());
 
 				if (result.isError()) {
 					return result.map(o -> prop);
@@ -191,7 +191,7 @@ public record PropType<P extends Prop>(
 				var data = entry.data();
 				var value = dataGetter.apply(data);
 				buf.writeVarInt(getDataIndex(data));
-				data.type().streamCodec().encode(buf, Cast.to(value));
+				data.streamCodec().encode(buf, Cast.to(value));
 			}
 
 			var bytes = new byte[buf.readableBytes()];
@@ -213,7 +213,7 @@ public record PropType<P extends Prop>(
 
 				if (entry != null) {
 					var data = entry.data();
-					var value = data.type().streamCodec().decode(buf);
+					var value = data.streamCodec().decode(buf);
 					setData.accept(data, value);
 				}
 			}
@@ -233,7 +233,7 @@ public record PropType<P extends Prop>(
 	}
 
 	@Override
-	@NotNull
+	@NonNull
 	public String toString() {
 		return id.toString();
 	}

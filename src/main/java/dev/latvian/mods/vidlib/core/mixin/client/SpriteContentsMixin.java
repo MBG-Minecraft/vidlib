@@ -6,7 +6,7 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import dev.latvian.mods.vidlib.core.api.client.VLSpriteContents;
 import dev.latvian.mods.vidlib.feature.visual.DynamicSpriteTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,11 +22,11 @@ public class SpriteContentsMixin implements VLSpriteContents {
 
 	@Shadow
 	@Final
-	int width;
+	private int width;
 
 	@Shadow
 	@Final
-	int height;
+	private int height;
 
 	@Unique
 	private DynamicSpriteTexture vl$dynamicSpriteTexture;

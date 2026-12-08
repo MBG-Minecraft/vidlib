@@ -9,8 +9,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -42,7 +42,7 @@ public class LevelZones implements Iterable<ResolvedZone> {
 	}
 
 	@Override
-	public @NotNull Iterator<ResolvedZone> iterator() {
+	public @NonNull Iterator<ResolvedZone> iterator() {
 		return zones.iterator();
 	}
 
