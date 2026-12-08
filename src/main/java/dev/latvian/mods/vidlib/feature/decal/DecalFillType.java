@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public enum DecalFillType implements StringRepresentable {
 	SOLID(0, "solid", "Solid"),
@@ -32,7 +32,7 @@ public enum DecalFillType implements StringRepresentable {
 	}
 
 	@Override
-	public @NotNull String getSerializedName() {
+	public @NonNull String getSerializedName() {
 		return name;
 	}
 }

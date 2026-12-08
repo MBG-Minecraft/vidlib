@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.data.DataTypes;
+import dev.latvian.mods.klib.util.UnitSupplier;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.codec.VLStreamCodecs;
 import io.netty.buffer.ByteBuf;
@@ -13,10 +14,11 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class DataKeyStorage<K> {
 	public final String name;
@@ -88,52 +90,48 @@ public class DataKeyStorage<K> {
 		}, k -> k.id);
 	}
 
-	public <T> DataKey.Builder<K, T> builder(String id, DataType<T> type, T defaultValue) {
+	public <T> DataKey.Builder<K, T> builder(String id, DataType<T> type, @Nullable Supplier<@Nullable T> defaultValue) {
 		return new DataKey.Builder<>(this, id, type, defaultValue);
 	}
 
-	public <T> DataKey.Builder<K, T> buildDefault(String id, DataType<T> type, @Nullable T defaultValue) {
-		return builder(id, type, defaultValue).save().sync();
-	}
-
-	public <T> DataKey<K, T> createDefault(String id, DataType<T> type, @Nullable T defaultValue) {
-		return buildDefault(id, type, defaultValue).build();
+	public <T> DataKey<K, T> create(String id, DataType<T> type, @Nullable Supplier<@Nullable T> defaultValue) {
+		return builder(id, type, defaultValue).build();
 	}
 
 	public DataKey<K, Boolean> createBoolean(String id, boolean defaultValue) {
-		return createDefault(id, DataTypes.BOOL, defaultValue);
+		return create(id, DataTypes.BOOL, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Integer> createInt(String id, int defaultValue, int min, int max) {
-		return createDefault(id, DataTypes.INT, defaultValue);
+	public DataKey<K, Integer> createInt(String id, int defaultValue) {
+		return create(id, DataTypes.INT, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Integer> createVarInt(String id, int defaultValue, int min, int max) {
-		return createDefault(id, DataTypes.VAR_INT, defaultValue);
+	public DataKey<K, Integer> createVarInt(String id, int defaultValue) {
+		return create(id, DataTypes.VAR_INT, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Long> createLong(String id, long defaultValue, long min, long max) {
-		return createDefault(id, DataTypes.LONG, defaultValue);
+	public DataKey<K, Long> createLong(String id, long defaultValue) {
+		return create(id, DataTypes.LONG, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Long> createVarLong(String id, long defaultValue, long min, long max) {
-		return createDefault(id, DataTypes.VAR_LONG, defaultValue);
+	public DataKey<K, Long> createVarLong(String id, long defaultValue) {
+		return create(id, DataTypes.VAR_LONG, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Integer> createTicks(String id, int defaultValue, int min, int max) {
-		return createDefault(id, DataTypes.TICKS, defaultValue);
+	public DataKey<K, Integer> createTicks(String id, int defaultValue) {
+		return create(id, DataTypes.TICKS, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Float> createFloat(String id, float defaultValue, float min, float max) {
-		return createDefault(id, DataTypes.FLOAT, defaultValue);
+	public DataKey<K, Float> createFloat(String id, float defaultValue) {
+		return create(id, DataTypes.FLOAT, UnitSupplier.of(defaultValue));
 	}
 
-	public DataKey<K, Double> createDouble(String id, double defaultValue, double min, double max) {
-		return createDefault(id, DataTypes.DOUBLE, defaultValue);
+	public DataKey<K, Double> createDouble(String id, double defaultValue) {
+		return create(id, DataTypes.DOUBLE, UnitSupplier.of(defaultValue));
 	}
 
 	public <E> DataKey<K, E> createEnum(String id, DataType<E> type, E defaultValue) {
-		return createDefault(id, type, defaultValue);
+		return create(id, type, UnitSupplier.of(defaultValue));
 	}
 
 	@Override

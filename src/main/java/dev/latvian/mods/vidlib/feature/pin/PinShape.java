@@ -9,7 +9,7 @@ import dev.latvian.mods.vidlib.feature.client.VidLibTextures;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
 
@@ -35,7 +35,7 @@ public enum PinShape implements StringRepresentable {
 	public final com.mojang.renderpearl.api.pipeline.RenderPipeline maskedRenderType;
 	public final int x, y, size;
 
-	PinShape(String id, String displayName, boolean transparentBackground, @Nullable ClientAsset.ResourceTexture overlayTexture, ClientAsset.ResourceTexture maskTexture, ClientAsset.ResourceTexture iconTexture, int x, int y, int size) {
+	PinShape(String id, String displayName, boolean transparentBackground, ClientAsset.@Nullable ResourceTexture overlayTexture, ClientAsset.ResourceTexture maskTexture, ClientAsset.ResourceTexture iconTexture, int x, int y, int size) {
 		this.id = id;
 		this.displayName = displayName;
 		this.transparentBackground = transparentBackground;

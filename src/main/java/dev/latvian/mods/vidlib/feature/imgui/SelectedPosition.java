@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.imgui;
 
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public enum SelectedPosition {
 	CAMERA(ImIcons.CAMERA.icon),

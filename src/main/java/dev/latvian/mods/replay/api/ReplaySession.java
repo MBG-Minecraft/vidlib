@@ -2,7 +2,7 @@ package dev.latvian.mods.replay.api;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Objects;

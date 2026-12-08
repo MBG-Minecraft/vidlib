@@ -2,7 +2,7 @@ package dev.mrbeastgaming.mods.hub.file;
 
 import dev.mrbeastgaming.mods.hub.api.data.HubProjectFileLinkInfo;
 import dev.mrbeastgaming.mods.hub.api.data.HubUploadRequestFile;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record HubUploadRequestItem(
 	HubFileInfo info,

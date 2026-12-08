@@ -7,7 +7,7 @@ import dev.latvian.mods.klib.data.DataType;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public enum DecalType implements StringRepresentable {
 	// Static types
@@ -38,7 +38,7 @@ public enum DecalType implements StringRepresentable {
 	}
 
 	@Override
-	public @NotNull String getSerializedName() {
+	public @NonNull String getSerializedName() {
 		return name;
 	}
 }

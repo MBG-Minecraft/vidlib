@@ -26,8 +26,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -173,7 +173,7 @@ public class ResolvedZone implements Comparable<ResolvedZone> {
 	}
 
 	@Override
-	public int compareTo(@NotNull ResolvedZone other) {
+	public int compareTo(@NonNull ResolvedZone other) {
 		int i = Integer.compare(other.priority, priority);
 		return i == 0 ? ref.key().compareTo(other.ref.key()) : i;
 	}

@@ -10,8 +10,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,9 +21,9 @@ import java.util.UUID;
 public class DataMapOverrides {
 	public static DataMapOverrides INSTANCE;
 
-	public record DataEntry(long time, Object value) implements Comparable<DataEntry> {
+	public record DataEntry(long time, @Nullable Object value) implements Comparable<DataEntry> {
 		@Override
-		public int compareTo(@NotNull DataMapOverrides.DataEntry o) {
+		public int compareTo(DataMapOverrides.DataEntry o) {
 			return Long.compareUnsigned(time, o.time);
 		}
 	}
@@ -47,10 +46,10 @@ public class DataMapOverrides {
 		}
 
 		public <K> void set(long time, Map<DataKey<K, ?>, Long2ObjectMap<DataEntry>> dataMap, DataKey<K, ?> key, Object value) {
-			var entries = dataMap.computeIfAbsent(key, k -> new Long2ObjectOpenHashMap<>());
+			var entries = dataMap.computeIfAbsent(key, _ -> new Long2ObjectOpenHashMap<>());
 
 			if (entries.isEmpty()) {
-				entries.put(0L, new DataEntry(0L, key.defaultValue));
+				entries.put(0L, new DataEntry(0L, key.getDefaultValue()));
 			}
 
 			entries.put(time, new DataEntry(time, value));

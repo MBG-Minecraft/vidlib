@@ -4,9 +4,11 @@ import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.vidlib.feature.session.GlobalSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class DataKey<K, T> {
 	@FunctionalInterface
@@ -22,30 +24,30 @@ public class DataKey<K, T> {
 		private final DataKeyStorage<K> storage;
 		private final String id;
 		private final DataType<T> type;
-		private final T defaultValue;
+		private final @Nullable Supplier<@Nullable T> defaultValueSupplier;
 		private boolean save;
 		private boolean sync;
 		private boolean allowClientUpdates;
 		private boolean skipLogging;
 
-		Builder(DataKeyStorage<K> storage, String id, DataType<T> type, T defaultValue) {
+		Builder(DataKeyStorage<K> storage, String id, DataType<T> type, @Nullable Supplier<@Nullable T> defaultValueSupplier) {
 			this.storage = storage;
 			this.id = id;
 			this.type = type;
-			this.defaultValue = defaultValue;
-			this.save = false;
-			this.sync = false;
+			this.defaultValueSupplier = defaultValueSupplier;
+			this.save = true;
+			this.sync = true;
 			this.allowClientUpdates = false;
 			this.skipLogging = false;
 		}
 
-		public Builder<K, T> save() {
-			this.save = true;
+		public Builder<K, T> noSave() {
+			this.save = false;
 			return this;
 		}
 
-		public Builder<K, T> sync() {
-			this.sync = true;
+		public Builder<K, T> noSync() {
+			this.sync = false;
 			return this;
 		}
 
@@ -64,7 +66,7 @@ public class DataKey<K, T> {
 				storage,
 				storage.all.size(),
 				id,
-				defaultValue,
+				defaultValueSupplier,
 				type,
 				save,
 				sync,
@@ -90,7 +92,7 @@ public class DataKey<K, T> {
 	public final DataKeyStorage<K> storage;
 	public final int index;
 	public final String id;
-	public final T defaultValue;
+	public final @Nullable Supplier<@Nullable T> defaultValueSupplier;
 	public final DataType<T> type;
 	public final boolean save;
 	public final boolean sync;
@@ -102,7 +104,7 @@ public class DataKey<K, T> {
 		DataKeyStorage<K> storage,
 		int index,
 		String id,
-		T defaultValue,
+		@Nullable Supplier<@Nullable T> defaultValueSupplier,
 		DataType<T> type,
 		boolean save,
 		boolean sync,
@@ -113,7 +115,7 @@ public class DataKey<K, T> {
 		this.storage = storage;
 		this.index = index;
 		this.id = id;
-		this.defaultValue = defaultValue;
+		this.defaultValueSupplier = defaultValueSupplier;
 		this.type = type;
 		this.save = save;
 		this.sync = sync;
@@ -129,5 +131,10 @@ public class DataKey<K, T> {
 
 	public void addUpdateListener(UpdateCallback<K, T> onReceived) {
 		this.onReceived.add(onReceived);
+	}
+
+	@Nullable
+	public T getDefaultValue() {
+		return defaultValueSupplier == null ? null : defaultValueSupplier.get();
 	}
 }

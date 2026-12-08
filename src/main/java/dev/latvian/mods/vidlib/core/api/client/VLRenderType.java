@@ -2,7 +2,7 @@ package dev.latvian.mods.vidlib.core.api.client;
 
 import dev.latvian.mods.klib.texture.KLibTextures;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.Map;

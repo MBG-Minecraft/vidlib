@@ -27,7 +27,7 @@ import dev.mrbeastgaming.mods.hub.api.data.HubWorld;
 import dev.mrbeastgaming.mods.hub.file.HubUploadBuilder;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.PrintWriter;

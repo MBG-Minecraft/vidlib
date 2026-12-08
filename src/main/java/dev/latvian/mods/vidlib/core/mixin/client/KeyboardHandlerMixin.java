@@ -33,7 +33,7 @@ public abstract class KeyboardHandlerMixin {
 	protected abstract boolean handleDebugKeys(KeyEvent event);
 
 	@Shadow
-	protected boolean handleChunkDebugKeys(KeyEvent event) {
+	private boolean handleChunkDebugKeys(KeyEvent event) {
 		return false;
 	}
 

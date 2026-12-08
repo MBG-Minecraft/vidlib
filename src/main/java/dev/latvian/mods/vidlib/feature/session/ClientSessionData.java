@@ -85,10 +85,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.common.NeoForge;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
 import org.joml.Vector2dc;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 import java.io.BufferedOutputStream;
 import java.nio.file.Files;

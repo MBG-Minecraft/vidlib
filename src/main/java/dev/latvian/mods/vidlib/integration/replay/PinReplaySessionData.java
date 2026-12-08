@@ -12,7 +12,7 @@ import dev.latvian.mods.replay.api.ReplaySessionData;
 import dev.latvian.mods.replay.api.ReplaySessionDataType;
 import dev.latvian.mods.vidlib.feature.pin.Pin;
 import dev.latvian.mods.vidlib.feature.pin.Pins;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;

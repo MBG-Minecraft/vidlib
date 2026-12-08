@@ -2,7 +2,7 @@ package dev.latvian.mods.replay.api;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface ReplaySessionData {
 	ReplaySessionDataType<?> getType();

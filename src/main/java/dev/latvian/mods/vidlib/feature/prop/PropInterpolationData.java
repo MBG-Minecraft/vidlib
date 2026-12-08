@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.prop;
 
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3dc;
+import org.jspecify.annotations.Nullable;
 
 public interface PropInterpolationData {
 	@Nullable

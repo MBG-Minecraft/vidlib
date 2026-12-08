@@ -1,7 +1,7 @@
 package dev.latvian.mods.replay.api;
 
 import dev.latvian.mods.klib.io.FileInfo;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface LocalReplayFileInfo {
 	FileInfo getFile();

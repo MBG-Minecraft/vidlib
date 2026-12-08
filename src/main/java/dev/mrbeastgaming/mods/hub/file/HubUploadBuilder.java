@@ -9,7 +9,7 @@ import dev.mrbeastgaming.mods.hub.api.data.HubFileType;
 import dev.mrbeastgaming.mods.hub.api.data.HubPossibleUser;
 import dev.mrbeastgaming.mods.hub.api.data.HubProjectFileLinkInfo;
 import dev.mrbeastgaming.mods.hub.api.data.HubUploadRequestFile;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

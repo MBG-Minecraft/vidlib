@@ -16,7 +16,7 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -153,8 +153,7 @@ public class ClothedPlayerSkinTexture extends PersistentPixelTexture {
 		return tex.asset;
 	}
 
-	@Nullable
-	public static ClientAsset.Texture replace(Minecraft mc, ClientAsset skin, PlayerModelType model, PlayerClothing playerClothing) {
+	public static ClientAsset.@Nullable Texture replace(Minecraft mc, ClientAsset skin, PlayerModelType model, PlayerClothing playerClothing) {
 		if (ClothingPresets.ready && playerClothing != PlayerClothing.NONE) {
 			var skinImage = MiscClientUtils.SKIN_IMAGE_MAP.get(skin.id());
 
@@ -174,8 +173,7 @@ public class ClothedPlayerSkinTexture extends PersistentPixelTexture {
 		return null;
 	}
 
-	@Nullable
-	public static ClientAsset.Texture replace(Minecraft mc, PlayerSkin playerSkin, PlayerClothing playerClothing) {
+	public static ClientAsset.@Nullable Texture replace(Minecraft mc, PlayerSkin playerSkin, PlayerClothing playerClothing) {
 		return replace(mc, playerSkin.body(), playerSkin.model(), playerClothing);
 	}
 

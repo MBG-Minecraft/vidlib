@@ -11,7 +11,7 @@ import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record FollowingPropKVector(int prop, PositionType positionType) implements KVector {
 	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(

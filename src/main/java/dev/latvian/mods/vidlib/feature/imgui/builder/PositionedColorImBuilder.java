@@ -7,7 +7,7 @@ import dev.latvian.mods.vidlib.feature.imgui.builder.interpolation.EasingTypeImB
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
 import imgui.ImGui;
 import imgui.type.ImFloat;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public class PositionedColorImBuilder implements Comparable<PositionedColorImBuilder>, ImBuilder<PositionedColor> {
 	public String label;
@@ -66,7 +66,7 @@ public class PositionedColorImBuilder implements Comparable<PositionedColorImBui
 	}
 
 	@Override
-	public int compareTo(@NotNull PositionedColorImBuilder other) {
+	public int compareTo(@NonNull PositionedColorImBuilder other) {
 		return Float.compare(position.get(), other.position.get());
 	}
 }

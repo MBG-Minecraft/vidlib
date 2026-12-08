@@ -10,7 +10,7 @@ import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilderType;
 import imgui.ImGui;
 import imgui.type.ImInt;
 import net.minecraft.util.EasingType;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 

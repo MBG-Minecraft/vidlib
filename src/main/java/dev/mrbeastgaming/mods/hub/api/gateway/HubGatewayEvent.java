@@ -3,7 +3,7 @@ package dev.mrbeastgaming.mods.hub.api.gateway;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.net.http.WebSocket;
 import java.util.concurrent.CompletableFuture;

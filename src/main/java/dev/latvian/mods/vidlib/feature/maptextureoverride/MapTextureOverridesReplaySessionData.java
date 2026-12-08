@@ -6,7 +6,7 @@ import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.replay.api.ReplaySession;
 import dev.latvian.mods.replay.api.ReplaySessionData;
 import dev.latvian.mods.replay.api.ReplaySessionDataType;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class MapTextureOverridesReplaySessionData implements ReplaySessionData {
 	public static final ReplaySessionDataType<MapTextureOverridesReplaySessionData> TYPE = new ReplaySessionDataType<>(ID.vidlib("map_texture_overrides"), MapTextureOverridesReplaySessionData::new);

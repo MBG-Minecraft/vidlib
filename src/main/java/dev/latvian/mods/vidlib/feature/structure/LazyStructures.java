@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.structure;
 import dev.latvian.mods.vidlib.VidLib;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

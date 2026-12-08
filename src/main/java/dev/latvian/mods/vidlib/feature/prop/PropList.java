@@ -10,8 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -259,7 +259,7 @@ public class PropList implements Iterable<Prop> {
 	}
 
 	@Override
-	public @NotNull Iterator<Prop> iterator() {
+	public @NonNull Iterator<Prop> iterator() {
 		return map.values().iterator();
 	}
 

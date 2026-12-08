@@ -40,11 +40,11 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -365,7 +365,7 @@ public class Prop {
 		for (var entry : type.data()) {
 			var p = entry.data();
 			var data = getData(p);
-			nbt.put(p.key(), p.type().codec().encodeStart(ops, Cast.to(data)).getOrThrow());
+			nbt.put(p.key(), p.codec().encodeStart(ops, Cast.to(data)).getOrThrow());
 		}
 	}
 
@@ -600,7 +600,7 @@ public class Prop {
 		for (var entry : type.data()) {
 			try {
 				var data = getData(entry.data());
-				var result = entry.data().type().codec().encodeStart(ops, Cast.to(data));
+				var result = entry.data().codec().encodeStart(ops, Cast.to(data));
 				prefix = ops.set(prefix, entry.data().key(), result.getOrThrow());
 			} catch (Exception ignore) {
 			}
@@ -625,7 +625,7 @@ public class Prop {
 			var t = mapLike.get(p.key());
 
 			if (t != null) {
-				var result = p.type().codec().parse(ops, t);
+				var result = p.codec().parse(ops, t);
 
 				if (result.isSuccess()) {
 					setData(p, Cast.to(result.getOrThrow()));

@@ -5,7 +5,7 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilder;
 import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilderType;
 import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilderWrapper;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface InterpolationImBuilder extends ImBuilder<Ref<Interpolation>> {
 	ImBuilderWrapper.Factory<Ref<Interpolation>> IMGUI_BUILDER_FACTORY = new ImBuilderWrapper.Factory<>(InterpolationImBuilderEvent::new);

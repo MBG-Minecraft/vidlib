@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.vidlib.feature.gallery.GalleryImage;
 import dev.latvian.mods.vidlib.feature.gallery.GalleryImageKey;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
