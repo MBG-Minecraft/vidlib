@@ -3,14 +3,17 @@ package dev.latvian.mods.vidlib.feature.imgui;
 import com.mojang.serialization.DataResult;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import dev.latvian.mods.vidlib.feature.data.DataKeyStorage;
+import dev.latvian.mods.vidlib.feature.data.DataKeyConfigUIEvent;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilder;
+import dev.latvian.mods.vidlib.feature.imgui.builder.ImBuilderType;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
 import imgui.ImGui;
 import imgui.flag.ImGuiTableFlags;
+import imgui.flag.ImGuiTableRowFlags;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.Tag;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -18,7 +21,13 @@ import java.util.List;
 import java.util.Objects;
 
 public abstract class DataMapConfigPanel<K> extends Panel {
-	private record DataMapBuilderEntry<K, T>(DataKey<K, T> key, @Nullable ImBuilder<T> builder) {
+	private record DataMapBuilderEntry<K, T>(
+		@Nullable DataKey<K, @Nullable T> key,
+		String name,
+		@Nullable T defaultValue,
+		@Nullable ImBuilder<T> builder,
+		boolean immutable
+	) {
 	}
 
 	private final List<DataMapBuilderEntry<K, ?>> entries;
@@ -28,7 +37,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 		this.entries = new ArrayList<>();
 	}
 
-	public abstract DataKeyStorage<K> getDataKeyStorage();
+	public abstract DataKeyConfigUIEvent<K> createEvent(DataKeyConfigUIEvent.Callback<K> callback);
 
 	public abstract DataMap<K> getDataMap(Minecraft mc);
 
@@ -39,11 +48,18 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 		super.onOpened();
 		entries.clear();
 
-		for (var key : getDataKeyStorage().all.values()) {
-			// entries.add(new DataMapBuilderEntry<>(key, key.imBuilder == null ? null : Cast.to(key.imBuilder.get())));
-		}
-
-		entries.sort((a, b) -> a.key.id.compareToIgnoreCase(b.key.id));
+		NeoForge.EVENT_BUS.post(createEvent(new DataKeyConfigUIEvent.Callback<>() {
+			@Override
+			public <T> void add(@Nullable DataKey<K, @Nullable T> key, String name, @Nullable ImBuilderType<T> builder, boolean immutable) {
+				entries.add(new DataMapBuilderEntry<>(
+					key,
+					name,
+					key == null ? null : key.getDefaultValue(),
+					builder == null ? null : builder.get(),
+					immutable
+				));
+			}
+		}));
 	}
 
 	@Override
@@ -56,11 +72,29 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 		if (ImGui.beginTable("###data", 3, ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.Borders)) {
 			var dataMap = getDataMap(graphics.mc);
 
+			int count = 0;
+
 			for (var entry : entries) {
-				ImGui.pushID(entry.key.id);
-				var defaultValue = entry.key.getDefaultValue();
+				ImGui.pushID(++count);
+
+				if (entry.key == null) {
+					ImGui.tableNextRow(ImGuiTableRowFlags.Headers);
+					ImGui.tableNextColumn();
+					ImGui.tableNextColumn();
+
+					if (!entry.name.isEmpty()) {
+						ImGui.alignTextToFramePadding();
+						ImGui.text(entry.name);
+					}
+
+					ImGui.tableNextColumn();
+					ImGui.popID();
+					continue;
+				}
+
+				var defaultValue = entry.defaultValue;
 				var currentValue = dataMap.get(entry.key);
-				boolean isDefault = graphics.isReplay ? !dataMap.hasSuperOverride(entry.key) : Objects.equals(defaultValue, currentValue);
+				boolean isDefault = entry.immutable || (graphics.isReplay ? !dataMap.hasSuperOverride(entry.key) : Objects.equals(defaultValue, currentValue));
 
 				if (entry.builder != null) {
 					try {
@@ -76,10 +110,10 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 				ImGui.alignTextToFramePadding();
 
 				if (isDefault) {
-					ImGui.beginDisabled();
+					graphics.beginDisabled();
 				}
 
-				if (ImGui.smallButton(ImIcons.UNDO + "###reset")) {
+				if (ImGui.smallButton((entry.immutable ? ImIcons.ASTERIX : ImIcons.UNDO) + "###reset")) {
 					if (graphics.isReplay) {
 						dataMap.removeSuperOverride(entry.key);
 
@@ -104,7 +138,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 						graphics.tooltip("Reset to " + entry.builder.toString(graphics.nbtOps, Cast.to(defaultValue)));
 					} else {
 						try {
-							graphics.tooltip("Reset to " + entry.key.type.codec().encodeStart(graphics.nbtOps, Cast.to(defaultValue)).getOrThrow());
+							graphics.tooltip("Reset to " + entry.key.codec.encodeStart(graphics.nbtOps, Cast.to(defaultValue)).getOrThrow());
 						} catch (Exception ex) {
 							graphics.tooltip("Reset to the default value");
 						}
@@ -112,7 +146,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 				}
 
 				if (isDefault) {
-					ImGui.endDisabled();
+					graphics.endDisabled();
 				}
 
 				ImGui.tableNextColumn();
@@ -123,7 +157,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 					graphics.setWarningText();
 				}
 
-				ImGui.text(entry.key.id);
+				ImGui.text(entry.name);
 
 				if (!isDefault) {
 					graphics.popStack();
@@ -144,7 +178,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 						if (value == null) {
 							ImGui.text("null");
 						} else {
-							result = entry.key.type.codec().encodeStart(graphics.nbtOps, Cast.to(value));
+							result = entry.key.codec.encodeStart(graphics.nbtOps, Cast.to(value));
 							var string = result.getOrThrow().toString();
 
 							if (string.length() <= 50) {
@@ -172,10 +206,22 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 					}
 				}
 
+				if (entry.immutable) {
+					graphics.beginDisabled();
+				}
+
+				ImGui.beginGroup();
 				var update = entry.builder == null ? ImUpdate.NONE : entry.builder.imgui(graphics);
+				ImGui.endGroup();
+
+				if (entry.immutable) {
+					graphics.endDisabled();
+					graphics.hoveredTooltip("Server managed value");
+				}
+
 				ImGui.popID();
 
-				if (entry.builder != null && update.isAny() && entry.builder.isValid()) {
+				if (entry.builder != null && !entry.immutable && update.isAny() && entry.builder.isValid()) {
 					var value = entry.builder.build();
 
 					if (graphics.isReplay) {

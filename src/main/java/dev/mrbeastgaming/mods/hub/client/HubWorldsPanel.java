@@ -168,7 +168,7 @@ public class HubWorldsPanel extends Panel {
 			var progressItem = progressUuid == null ? null : HubClientGateway.PROGRESS_BARS.get(progressUuid);
 
 			if (progressItem != null) {
-				ImGui.beginDisabled();
+				graphics.beginDisabled();
 			}
 
 			if (ImGui.button(ImIcons.DOWNLOAD + (hasTemplate ? " Update Template###update-template" : " Download Template###update-template"))) {
@@ -178,11 +178,11 @@ public class HubWorldsPanel extends Panel {
 			}
 
 			if (progressItem != null) {
-				ImGui.endDisabled();
+				graphics.endDisabled();
 			}
 
 			if (!hasTemplate || progressItem != null) {
-				ImGui.beginDisabled();
+				graphics.beginDisabled();
 			}
 
 			if (graphics.button(hasSave ? (ImIcons.RELOAD + " Re-create from Template###create-from-template") : (ImIcons.ADD + " Create from Template###create-from-template"), ImColorVariant.GREEN)) {
@@ -219,15 +219,15 @@ public class HubWorldsPanel extends Panel {
 			}
 
 			if (!hasTemplate || progressItem != null) {
-				ImGui.endDisabled();
+				graphics.endDisabled();
 			}
 
-			ImGui.beginDisabled();
+			graphics.beginDisabled();
 
 			if (graphics.button(ImIcons.STAR + " Favorite###favorite", ImColorVariant.YELLOW)) {
 			}
 
-			ImGui.endDisabled();
+			graphics.endDisabled();
 
 			ImGui.endGroup();
 

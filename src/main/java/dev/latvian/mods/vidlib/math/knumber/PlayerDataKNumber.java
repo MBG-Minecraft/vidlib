@@ -33,13 +33,13 @@ public record PlayerDataKNumber(DataKey<PlayerSessionData, ?> dataKey) implement
 			return null;
 		}
 
-		var data = PlayerSessionData.of(player).dataMap.getOptional(dataKey);
+		var data = PlayerSessionData.of(player).dataMap.get(dataKey);
 
 		if (data == null) {
 			return null;
 		}
 
-		var num = dataKey.type.toNumber(Cast.to(data));
+		var num = dataKey.toNumber(Cast.to(data));
 		return num == null ? null : num instanceof Double d ? d : num.doubleValue();
 	}
 

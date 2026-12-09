@@ -11,6 +11,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
+import org.jetbrains.annotations.UnknownNullability;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
@@ -39,7 +40,8 @@ public class DataMap<K> {
 
 		for (var type : storage.all.values()) {
 			var value = new TrackedDataMapValue<>(type);
-			value.data = type.getDefaultValue();
+			value.defaultData = type.getDefaultValue();
+			value.data = value.defaultData;
 			this.map[type.index] = value;
 		}
 	}
@@ -59,6 +61,7 @@ public class DataMap<K> {
 		}
 	}
 
+	@UnknownNullability
 	public <T> T get(DataKey<K, T> type) {
 		checkKey(type);
 
@@ -81,11 +84,6 @@ public class DataMap<K> {
 		return getActual(type);
 	}
 
-	@Nullable
-	public <T> T getOptional(DataKey<K, T> type) {
-		return get(type);
-	}
-
 	public <T> void set(DataKey<K, T> type, @Nullable T value) {
 		checkKey(type);
 
@@ -95,7 +93,11 @@ public class DataMap<K> {
 	}
 
 	public <T> void reset(DataKey<K, T> type) {
-		set(type, type.getDefaultValue());
+		checkKey(type);
+
+		var v = init(type);
+		v.data = v.defaultData;
+		v.setChanged();
 	}
 
 	public void setSuperOverride(DataKey<K, ?> type, @Nullable Object value) {
@@ -128,7 +130,7 @@ public class DataMap<K> {
 
 	public void load(MinecraftServer server, Path path) {
 		for (var v : map) {
-			v.data = v.dataKey.getDefaultValue();
+			v.data = v.defaultData;
 		}
 
 		if (Files.exists(path)) {
@@ -141,7 +143,7 @@ public class DataMap<K> {
 
 					if (tag != null) {
 						try {
-							var dataValue = type.type.codec().parse(ops, tag).getOrThrow();
+							var dataValue = type.codec.parse(ops, tag).getOrThrow();
 
 							if (dataValue != null) {
 								init(type).data = dataValue;
@@ -161,7 +163,7 @@ public class DataMap<K> {
 		boolean needsSave = false;
 
 		for (var v : map) {
-			if (v.save != v.changeCount && v.dataKey.type != null && v.dataKey.save) {
+			if (v.save != v.changeCount && v.dataKey.save) {
 				needsSave = true;
 				break;
 			}
@@ -182,9 +184,9 @@ public class DataMap<K> {
 			var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
 			for (var v : map) {
-				if (v.dataKey.type != null && v.dataKey.save && v.data != null && !v.data.equals(v.dataKey.getDefaultValue())) {
+				if (v.dataKey.save && v.data != null && !v.data.equals(v.defaultData)) {
 					try {
-						data.put(v.dataKey.id, v.dataKey.type.codec().encodeStart(ops, Cast.to(v.data)).getOrThrow());
+						data.put(v.dataKey.id, v.dataKey.codec.encodeStart(ops, Cast.to(v.data)).getOrThrow());
 					} catch (Exception ex) {
 						VidLib.LOGGER.error("Failed to save " + v.dataKey + ": " + ex);
 					}
@@ -215,7 +217,7 @@ public class DataMap<K> {
 		var list = new ArrayList<DataMapValue<K>>();
 
 		for (var v : map) {
-			if (v.dataKey.type != null && v.dataKey.sync) {
+			if (v.dataKey.sync) {
 				list.add(new DataMapValue<>(v.dataKey, v.data));
 			}
 		}
@@ -229,7 +231,7 @@ public class DataMap<K> {
 		List<DataMapValue<K>> syncAll = null;
 
 		for (var v : map) {
-			if (v.sync != v.changeCount && v.dataKey.type != null && v.dataKey.sync) {
+			if (v.sync != v.changeCount && v.dataKey.sync) {
 				v.sync = v.changeCount;
 
 				if (syncAll == null) {

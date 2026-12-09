@@ -1,9 +1,17 @@
 package dev.latvian.mods.vidlib.feature.data;
 
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Codec;
 import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -23,17 +31,21 @@ public class DataKey<K, T> {
 	public static class Builder<K, T> {
 		private final DataKeyStorage<K> storage;
 		private final String id;
-		private final DataType<T> type;
+		private final @Nullable DataType<T> type;
+		private final Codec<T> codec;
+		private final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
 		private final @Nullable Supplier<@Nullable T> defaultValueSupplier;
 		private boolean save;
 		private boolean sync;
 		private boolean allowClientUpdates;
 		private boolean skipLogging;
 
-		Builder(DataKeyStorage<K> storage, String id, DataType<T> type, @Nullable Supplier<@Nullable T> defaultValueSupplier) {
+		Builder(DataKeyStorage<K> storage, String id, @Nullable DataType<T> type, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, @Nullable Supplier<@Nullable T> defaultValueSupplier) {
 			this.storage = storage;
 			this.id = id;
 			this.type = type;
+			this.codec = codec;
+			this.streamCodec = streamCodec;
 			this.defaultValueSupplier = defaultValueSupplier;
 			this.save = true;
 			this.sync = true;
@@ -68,9 +80,10 @@ public class DataKey<K, T> {
 				id,
 				defaultValueSupplier,
 				type,
+				codec,
+				streamCodec,
 				save,
 				sync,
-				new ArrayList<>(0),
 				allowClientUpdates,
 				skipLogging
 			);
@@ -93,7 +106,9 @@ public class DataKey<K, T> {
 	public final int index;
 	public final String id;
 	public final @Nullable Supplier<@Nullable T> defaultValueSupplier;
-	public final DataType<T> type;
+	public final @Nullable DataType<T> type;
+	public final Codec<T> codec;
+	public final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
 	public final boolean save;
 	public final boolean sync;
 	public final List<UpdateCallback<K, T>> onReceived;
@@ -105,10 +120,11 @@ public class DataKey<K, T> {
 		int index,
 		String id,
 		@Nullable Supplier<@Nullable T> defaultValueSupplier,
-		DataType<T> type,
+		@Nullable DataType<T> type,
+		Codec<T> codec,
+		StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec,
 		boolean save,
 		boolean sync,
-		List<UpdateCallback<K, T>> onReceived,
 		boolean allowClientUpdates,
 		boolean skipLogging
 	) {
@@ -117,9 +133,11 @@ public class DataKey<K, T> {
 		this.id = id;
 		this.defaultValueSupplier = defaultValueSupplier;
 		this.type = type;
+		this.codec = codec;
+		this.streamCodec = streamCodec;
 		this.save = save;
 		this.sync = sync;
-		this.onReceived = onReceived;
+		this.onReceived = new ArrayList<>(0);
 		this.allowClientUpdates = allowClientUpdates;
 		this.skipLogging = skipLogging;
 	}
@@ -136,5 +154,22 @@ public class DataKey<K, T> {
 	@Nullable
 	public T getDefaultValue() {
 		return defaultValueSupplier == null ? null : defaultValueSupplier.get();
+	}
+
+	@Nullable
+	public Number toNumber(T value) {
+		return value instanceof Number n ? n : type == null ? null : type.toNumber(value);
+	}
+
+	public boolean hasCommand() {
+		return type != null;
+	}
+
+	public ArgumentType<?> argument(CommandBuildContext ctx) {
+		return type.argument(ctx);
+	}
+
+	public T get(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
+		return type.get(ctx, name);
 	}
 }

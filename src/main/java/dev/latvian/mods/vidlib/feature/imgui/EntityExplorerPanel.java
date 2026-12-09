@@ -111,7 +111,7 @@ public class EntityExplorerPanel extends Panel {
 			}
 
 			if (entity instanceof Player) {
-				ImGui.beginDisabled();
+				graphics.beginDisabled();
 			}
 
 			ImGui.sameLine();
@@ -121,7 +121,7 @@ public class EntityExplorerPanel extends Panel {
 			}
 
 			if (entity instanceof Player) {
-				ImGui.endDisabled();
+				graphics.endDisabled();
 			}
 
 			ImGui.sameLine();
@@ -129,7 +129,7 @@ public class EntityExplorerPanel extends Panel {
 
 		if (!graphics.isReplay) {
 			if (entity == graphics.player) {
-				ImGui.beginDisabled();
+				graphics.beginDisabled();
 			}
 
 			if (graphics.smallButton("TP To", ImColorVariant.DARK_PURPLE)) {
@@ -143,7 +143,7 @@ public class EntityExplorerPanel extends Panel {
 			}
 
 			if (entity == graphics.player) {
-				ImGui.endDisabled();
+				graphics.endDisabled();
 			}
 		}
 

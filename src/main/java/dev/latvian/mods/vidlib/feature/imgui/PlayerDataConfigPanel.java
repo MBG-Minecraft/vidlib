@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.imgui;
 
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import dev.latvian.mods.vidlib.feature.data.DataKeyStorage;
+import dev.latvian.mods.vidlib.feature.data.DataKeyConfigUIEvent;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import net.minecraft.client.Minecraft;
@@ -18,8 +18,8 @@ public class PlayerDataConfigPanel extends DataMapConfigPanel<PlayerSessionData>
 	}
 
 	@Override
-	public DataKeyStorage<PlayerSessionData> getDataKeyStorage() {
-		return DataKey.PLAYER;
+	public DataKeyConfigUIEvent<PlayerSessionData> createEvent(DataKeyConfigUIEvent.Callback<PlayerSessionData> callback) {
+		return new DataKeyConfigUIEvent.Player(callback);
 	}
 
 	@Override

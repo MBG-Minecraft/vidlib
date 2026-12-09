@@ -188,7 +188,7 @@ public class StructurePropUI<P extends StructureProp> extends PropUI<P> {
 			ImGui.tableNextColumn();
 
 			if (parsed == null) {
-				ImGui.beginDisabled();
+				graphics.beginDisabled();
 			}
 
 			if (graphics.button("set block", ImColorVariant.LIME)) {
@@ -196,7 +196,7 @@ public class StructurePropUI<P extends StructureProp> extends PropUI<P> {
 			}
 
 			if (parsed == null) {
-				ImGui.endDisabled();
+				graphics.endDisabled();
 			}
 
 			ImGui.sameLine();

@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.imgui;
 
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import dev.latvian.mods.vidlib.feature.data.DataKeyStorage;
+import dev.latvian.mods.vidlib.feature.data.DataKeyConfigUIEvent;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.client.Minecraft;
@@ -19,8 +19,8 @@ public class LevelDataConfigPanel extends DataMapConfigPanel<LevelSessionData<?>
 	}
 
 	@Override
-	public DataKeyStorage<LevelSessionData<?>> getDataKeyStorage() {
-		return DataKey.LEVEL;
+	public DataKeyConfigUIEvent<LevelSessionData<?>> createEvent(DataKeyConfigUIEvent.Callback<LevelSessionData<?>> callback) {
+		return new DataKeyConfigUIEvent.Level(callback);
 	}
 
 	@Override

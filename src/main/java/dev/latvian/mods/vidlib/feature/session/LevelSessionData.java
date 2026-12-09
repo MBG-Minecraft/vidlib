@@ -263,7 +263,7 @@ public abstract class LevelSessionData<P extends Props> {
 
 	@Nullable
 	public FluidPlane getFluidPlane() {
-		return dataMap.getOptional(InternalLevelData.FLUID_PLANE);
+		return dataMap.get(InternalLevelData.FLUID_PLANE);
 	}
 
 	public void setFluidPlane(@Nullable FluidPlane value) {

@@ -1,7 +1,7 @@
 package dev.latvian.mods.vidlib.feature.imgui;
 
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import dev.latvian.mods.vidlib.feature.data.DataKeyStorage;
+import dev.latvian.mods.vidlib.feature.data.DataKeyConfigUIEvent;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
@@ -15,8 +15,8 @@ public class ServerDataConfigPanel extends DataMapConfigPanel<CommonSessionData>
 	}
 
 	@Override
-	public DataKeyStorage<CommonSessionData> getDataKeyStorage() {
-		return DataKey.SERVER;
+	public DataKeyConfigUIEvent<CommonSessionData> createEvent(DataKeyConfigUIEvent.Callback<CommonSessionData> callback) {
+		return new DataKeyConfigUIEvent.Server(callback);
 	}
 
 	@Override

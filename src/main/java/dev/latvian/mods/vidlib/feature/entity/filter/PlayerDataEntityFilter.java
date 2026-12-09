@@ -27,7 +27,7 @@ public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) impl
 
 	@Override
 	public boolean test(Entity entity) {
-		var data = entity instanceof Player player ? PlayerSessionData.of(player).dataMap.getOptional(dataKey) : null;
+		var data = entity instanceof Player player ? PlayerSessionData.of(player).dataMap.get(dataKey) : null;
 
 		if (data == null) {
 			return false;
@@ -35,7 +35,7 @@ public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) impl
 			return b;
 		}
 
-		var num = dataKey.type.toNumber(Cast.to(data));
+		var num = dataKey.toNumber(Cast.to(data));
 		return (num == null ? 0D : num instanceof Double d ? d : num.doubleValue()) != 0D;
 	}
 

@@ -360,7 +360,7 @@ public class ClientSessionData extends CommonSessionData implements VLFeatures, 
 			}
 		}
 
-		var overrides = dataMap.getOptional(InternalServerData.MAP_TEXTURE_OVERRIDES);
+		var overrides = dataMap.get(InternalServerData.MAP_TEXTURE_OVERRIDES);
 		return overrides == null ? null : overrides.get(id);
 	}
 

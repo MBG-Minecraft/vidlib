@@ -21,7 +21,7 @@ public class ScreenEffectPanel extends Panel {
 
 	private void add(ImGraphics graphics, DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type, ScreenEffectClientInfo<?> clientInfo) {
 		if (clientInfo.stateFactory == null) {
-			ImGui.beginDisabled();
+			graphics.beginDisabled();
 		}
 
 		if (ImGui.button(clientInfo.icon + "###add-" + type.key())) {
@@ -39,7 +39,7 @@ public class ScreenEffectPanel extends Panel {
 		}
 
 		if (clientInfo.stateFactory == null) {
-			ImGui.endDisabled();
+			graphics.endDisabled();
 		}
 
 		graphics.hoveredTooltip(clientInfo.displayName);

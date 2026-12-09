@@ -52,4 +52,14 @@ public class MapTextureOverrides {
 	public void join(MapTextureOverrides other) {
 		list.addAll(other.list);
 	}
+
+	@Override
+	public int hashCode() {
+		return list.hashCode();
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		return obj == this || obj instanceof MapTextureOverrides o && list.equals(o.list);
+	}
 }

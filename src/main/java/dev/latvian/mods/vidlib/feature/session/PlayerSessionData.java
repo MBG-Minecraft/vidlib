@@ -137,8 +137,16 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 		dataMap.set(InternalPlayerData.TALENT, value);
 	}
 
-	public boolean isStaffOrTalent() {
+	public final boolean isStaffOrTalent() {
 		return isStaff() || isTalent();
+	}
+
+	public boolean isAFK() {
+		return dataMap.get(InternalPlayerData.AFK);
+	}
+
+	public void setAFK(boolean value) {
+		dataMap.set(InternalPlayerData.AFK, value);
 	}
 
 	public boolean getCanFly() {
@@ -199,7 +207,7 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 
 	@Nullable
 	public SkinTexture getSkinOverride() {
-		return dataMap.getOptional(InternalPlayerData.SKIN_OVERRIDE);
+		return dataMap.get(InternalPlayerData.SKIN_OVERRIDE);
 	}
 
 	public void setSkinOverride(@Nullable SkinTexture skin) {
@@ -207,7 +215,7 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	}
 
 	public ClientAsset.@Nullable Texture getCapeOverride() {
-		return dataMap.getOptional(InternalPlayerData.CAPE_OVERRIDE);
+		return dataMap.get(InternalPlayerData.CAPE_OVERRIDE);
 	}
 
 	public void setCapeOverride(ClientAsset.@Nullable Texture cape) {
@@ -215,7 +223,7 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	}
 
 	public ClientAsset.@Nullable Texture getElytraOverride() {
-		return dataMap.getOptional(InternalPlayerData.ELYTRA_OVERRIDE);
+		return dataMap.get(InternalPlayerData.ELYTRA_OVERRIDE);
 	}
 
 	public void setElytraOverride(ClientAsset.@Nullable Texture cape) {
@@ -232,7 +240,7 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 
 	@Nullable
 	public Color getGlowColor() {
-		return dataMap.getOptional(InternalPlayerData.GLOW_COLOR);
+		return dataMap.get(InternalPlayerData.GLOW_COLOR);
 	}
 
 	public void setGlowColor(@Nullable Color value) {

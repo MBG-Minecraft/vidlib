@@ -39,7 +39,7 @@ public interface LevelDataCommand {
 						if (value == null) {
 							return Component.literal(vl.dimension.identifier() + ": ").append(Component.literal("null").withColor(TextColor.RED));
 						} else {
-							var nbt = key.type.codec().encodeStart(vl.commonData.nbtOps, Cast.to(value)).getOrThrow();
+							var nbt = key.codec.encodeStart(vl.commonData.nbtOps, Cast.to(value)).getOrThrow();
 							return Component.literal(vl.dimension.identifier() + ": ").append(NbtUtils.toPrettyComponent(nbt));
 						}
 					}, false);
@@ -48,24 +48,26 @@ public interface LevelDataCommand {
 				})
 			);
 
-			cmd.then(Commands.literal("set")
-				.then(Commands.argument("value", key.type.argument(buildContext))
+			if (key.hasCommand()) {
+				cmd.then(Commands.literal("set")
+					.then(Commands.argument("value", key.argument(buildContext))
+						.executes(ctx -> {
+							var vl = LevelSessionData.of(DimensionArgument.getDimension(ctx, "dimension"));
+							var value = key.get(ctx, "value");
+							vl.dataMap.set(key, Cast.to(value));
+							return 1;
+						})
+					)
+				);
+
+				cmd.then(Commands.literal("reset")
 					.executes(ctx -> {
 						var vl = LevelSessionData.of(DimensionArgument.getDimension(ctx, "dimension"));
-						var value = key.type.get(ctx, "value");
-						vl.dataMap.set(key, Cast.to(value));
+						vl.dataMap.reset(key);
 						return 1;
 					})
-				)
-			);
-
-			cmd.then(Commands.literal("reset")
-				.executes(ctx -> {
-					var vl = LevelSessionData.of(DimensionArgument.getDimension(ctx, "dimension"));
-					vl.dataMap.reset(key);
-					return 1;
-				})
-			);
+				);
+			}
 
 			levelCmd.then(cmd);
 		}

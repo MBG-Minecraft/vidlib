@@ -85,7 +85,7 @@ public class PropUI<P extends Prop> {
 		graphics.pushStack();
 
 		if (graphics.isReplay && !prop.clientSideOnly) {
-			ImGui.beginDisabled();
+			graphics.beginDisabled();
 		}
 
 		graphics.setRedButton();
@@ -97,7 +97,7 @@ public class PropUI<P extends Prop> {
 		graphics.hoveredTooltip("Remove");
 
 		if (graphics.isReplay && !prop.clientSideOnly) {
-			ImGui.endDisabled();
+			graphics.endDisabled();
 		}
 
 		graphics.popStack();
@@ -133,7 +133,7 @@ public class PropUI<P extends Prop> {
 		ImGui.sameLine();
 
 		if (ReplayProp.LIST != null && !prop.clientSideOnly) {
-			ImGui.beginDisabled();
+			graphics.beginDisabled();
 		}
 
 		if (ImGui.button(ImIcons.PASTE + "###clone")) {
@@ -143,7 +143,7 @@ public class PropUI<P extends Prop> {
 		graphics.hoveredTooltip("Clone");
 
 		if (ReplayProp.LIST != null && !prop.clientSideOnly) {
-			ImGui.endDisabled();
+			graphics.endDisabled();
 		}
 
 		if (DepthOfFieldCanvas.ENABLED.get()) {
@@ -237,10 +237,10 @@ public class PropUI<P extends Prop> {
 					ImGui.tableNextRow();
 					ImGui.pushID("progress");
 					ImGui.tableNextColumn();
-					ImGui.beginDisabled();
+					graphics.beginDisabled();
 					ImGui.alignTextToFramePadding();
 					ImGui.smallButton(ImIcons.UNDO + "###reset");
-					ImGui.endDisabled();
+					graphics.endDisabled();
 					ImGui.tableNextColumn();
 					ImGui.alignTextToFramePadding();
 					ImGui.text("progress");
@@ -274,7 +274,7 @@ public class PropUI<P extends Prop> {
 				var isDefault = Objects.equals(defaultValue, value);
 
 				if (isDefault) {
-					ImGui.beginDisabled();
+					graphics.beginDisabled();
 				}
 
 				if (ImGui.smallButton(ImIcons.UNDO + "###reset")) {
@@ -286,7 +286,7 @@ public class PropUI<P extends Prop> {
 				}
 
 				if (isDefault) {
-					ImGui.endDisabled();
+					graphics.endDisabled();
 				}
 
 				ImGui.tableNextColumn();

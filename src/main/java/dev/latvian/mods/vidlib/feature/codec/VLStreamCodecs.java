@@ -1,7 +1,5 @@
 package dev.latvian.mods.vidlib.feature.codec;
 
-import dev.latvian.mods.klib.data.DataType;
-import dev.latvian.mods.klib.data.DataTypes;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.ID;
@@ -10,6 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -48,25 +48,25 @@ public interface VLStreamCodecs {
 		};
 	}
 
-	static Object decodeValue(RegistryFriendlyByteBuf buf, DataType<?> type, byte[] bytes) {
+	static Object decodeValue(RegistryFriendlyByteBuf buf, StreamCodec<? super RegistryFriendlyByteBuf, ?> streamCodec, byte[] bytes) {
 		var buf1 = PlatformHelper.INSTANCE.createBuffer(Unpooled.wrappedBuffer(bytes), buf);
 
 		try {
-			return type.streamCodec().decode(buf1);
+			return streamCodec.decode(buf1);
 		} finally {
 			buf1.release();
 		}
 	}
 
-	static void encode(RegistryFriendlyByteBuf buf, DataType<?> type, Object value) {
+	static void encode(RegistryFriendlyByteBuf buf, StreamCodec<? super RegistryFriendlyByteBuf, ?> streamCodec, Object value) {
 		if (value == null) {
 			buf.writeVarInt(0);
 		} else if (value instanceof Boolean v) {
 			buf.writeVarInt(v ? 3 : 2);
-		} else if (type == DataTypes.VAR_INT) {
+		} else if (streamCodec == ByteBufCodecs.VAR_INT) {
 			buf.writeVarInt(4);
 			buf.writeVarInt((Integer) value);
-		} else if (type == DataTypes.VAR_LONG) {
+		} else if (streamCodec == ByteBufCodecs.VAR_LONG) {
 			buf.writeVarInt(5);
 			buf.writeVarLong((Long) value);
 		} else if (value instanceof Byte v) {
@@ -104,7 +104,7 @@ public interface VLStreamCodecs {
 			var buf1 = PlatformHelper.INSTANCE.createBuffer(Unpooled.buffer(), buf);
 
 			try {
-				type.streamCodec().encode(buf1, Cast.to(value));
+				streamCodec.encode(buf1, Cast.to(value));
 				var bytes = new byte[buf1.readableBytes()];
 				buf1.getBytes(buf1.readerIndex(), bytes);
 				buf.writeByteArray(bytes);

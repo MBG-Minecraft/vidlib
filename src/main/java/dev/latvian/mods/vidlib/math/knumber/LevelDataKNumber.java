@@ -34,7 +34,7 @@ public record LevelDataKNumber(DataKey<LevelSessionData<?>, ?> dataKey) implemen
 			return null;
 		}
 
-		var num = dataKey.type.toNumber(Cast.to(data));
+		var num = dataKey.toNumber(Cast.to(data));
 		return num == null ? null : num instanceof Double d ? d : num.doubleValue();
 	}
 

@@ -35,7 +35,7 @@ public record ServerDataKNumber(DataKey<CommonSessionData, ?> dataKey) implement
 			return null;
 		}
 
-		var num = dataKey.type.toNumber(Cast.to(data));
+		var num = dataKey.toNumber(Cast.to(data));
 		return num == null ? null : num instanceof Double d ? d : num.doubleValue();
 	}
 

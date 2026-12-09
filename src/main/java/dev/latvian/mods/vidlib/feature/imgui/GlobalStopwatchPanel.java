@@ -34,7 +34,7 @@ public class GlobalStopwatchPanel extends Panel {
 		}
 
 		if (!graphics.isAdmin) {
-			ImGui.beginDisabled();
+			graphics.beginDisabled();
 		}
 
 		if (ImGui.smallButton(ImIcons.RELOAD.toString())) {
@@ -57,7 +57,7 @@ public class GlobalStopwatchPanel extends Panel {
 		}
 
 		if (!graphics.isAdmin) {
-			ImGui.endDisabled();
+			graphics.endDisabled();
 		}
 
 		ImGui.sameLine();

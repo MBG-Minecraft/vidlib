@@ -61,7 +61,7 @@ public interface PlayerDataCommand {
 							if (value == null) {
 								return Component.literal(player.name() + ": ").append(Component.literal("null").withColor(TextColor.RED));
 							} else {
-								var nbt = key.type.codec().encodeStart(vl.nbtOps, Cast.to(value)).getOrThrow();
+								var nbt = key.codec.encodeStart(vl.nbtOps, Cast.to(value)).getOrThrow();
 								return Component.literal(player.name() + ": ").append(NbtUtils.toPrettyComponent(nbt));
 							}
 						}, false);
@@ -71,34 +71,36 @@ public interface PlayerDataCommand {
 				})
 			);
 
-			cmd.then(Commands.literal("set")
-				.then(Commands.argument("value", key.type.argument(buildContext))
+			if (key.hasCommand()) {
+				cmd.then(Commands.literal("set")
+					.then(Commands.argument("value", key.argument(buildContext))
+						.executes(ctx -> {
+							var vl = ServerSessionData.of(ctx.getSource().getServer());
+							var value = key.get(ctx, "value");
+
+							for (var player : GameProfileArgument.getGameProfiles(ctx, "player")) {
+								var playerData = vl.getPlayer(player.id());
+								playerData.dataMap.set(key, Cast.to(value));
+							}
+
+							return 1;
+						})
+					)
+				);
+
+				cmd.then(Commands.literal("reset")
 					.executes(ctx -> {
 						var vl = ServerSessionData.of(ctx.getSource().getServer());
-						var value = key.type.get(ctx, "value");
 
 						for (var player : GameProfileArgument.getGameProfiles(ctx, "player")) {
 							var playerData = vl.getPlayer(player.id());
-							playerData.dataMap.set(key, Cast.to(value));
+							playerData.dataMap.reset(key);
 						}
 
 						return 1;
 					})
-				)
-			);
-
-			cmd.then(Commands.literal("reset")
-				.executes(ctx -> {
-					var vl = ServerSessionData.of(ctx.getSource().getServer());
-
-					for (var player : GameProfileArgument.getGameProfiles(ctx, "player")) {
-						var playerData = vl.getPlayer(player.id());
-						playerData.dataMap.reset(key);
-					}
-
-					return 1;
-				})
-			);
+				);
+			}
 
 			playerCmd.then(cmd);
 		}

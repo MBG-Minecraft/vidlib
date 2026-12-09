@@ -26,7 +26,7 @@ public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) imp
 
 	@Override
 	public boolean test(Entity entity) {
-		var data = LevelSessionData.of(entity.level()).dataMap.getOptional(dataKey);
+		var data = LevelSessionData.of(entity.level()).dataMap.get(dataKey);
 
 		if (data == null) {
 			return false;
@@ -34,7 +34,7 @@ public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) imp
 			return b;
 		}
 
-		var num = dataKey.type.toNumber(Cast.to(data));
+		var num = dataKey.toNumber(Cast.to(data));
 		return (num == null ? 0D : num instanceof Double d ? d : num.doubleValue()) != 0D;
 	}
 

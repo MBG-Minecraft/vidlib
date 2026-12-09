@@ -22,9 +22,9 @@ import imgui.ImGuiStyle;
 import imgui.extension.imnodes.ImNodes;
 import imgui.flag.ImGuiCol;
 import imgui.flag.ImGuiColorEditFlags;
+import imgui.flag.ImGuiComboFlags;
 import imgui.flag.ImGuiDir;
 import imgui.flag.ImGuiHoveredFlags;
-import imgui.flag.ImGuiInputTextFlags;
 import imgui.flag.ImGuiKey;
 import imgui.type.ImBoolean;
 import imgui.type.ImString;
@@ -75,6 +75,7 @@ public class ImGraphics implements ImStyleVarConsumer, ImStyleColorConsumer, ImN
 	public final float scroll;
 	private boolean escapePressed;
 	private VarStackStack stack;
+	public int disabledStack;
 
 	public ImGraphics(Minecraft mc) {
 		this.mc = mc;
@@ -91,6 +92,8 @@ public class ImGraphics implements ImStyleVarConsumer, ImStyleColorConsumer, ImN
 		this.nbtOps = inGame ? session.nbtOps : NbtOps.INSTANCE;
 		this.scroll = VidLibClientOptions.LOCK_IMGUI_SCROLL.get() ? Math.clamp(ImGui.getIO().getMouseWheel(), -1F, 1F) : ImGui.getIO().getMouseWheel();
 		this.escapePressed = ImGui.isKeyReleased(ImGuiKey.Escape);
+		this.stack = null;
+		this.disabledStack = 0;
 	}
 
 	public void pushStack() {
@@ -411,10 +414,15 @@ public class ImGraphics implements ImStyleVarConsumer, ImStyleColorConsumer, ImN
 
 	public <E> ImUpdate combo(String label, Object[] selected, String noneLabel, Iterable<? extends E> options, @Nullable NameProvider<E> nameFunction, @Nullable ImString search) {
 		var result = ImUpdate.NONE;
-		var searchText = search != null ? search.get().toLowerCase(Locale.ROOT) : "";
 		nameFunction = NameProvider.resolve(nameFunction);
 
-		if (ImGui.beginCombo(label, selected[0] == null ? noneLabel.isEmpty() ? "None" : noneLabel : nameFunction.provideName((E) selected[0]), ImGuiInputTextFlags.None)) {
+		if (ImGui.beginCombo(label, selected[0] == null ? noneLabel.isEmpty() ? "None" : noneLabel : nameFunction.provideName((E) selected[0]), isDisabled() ? ImGuiComboFlags.NoArrowButton : ImGuiComboFlags.None)) {
+			if (isDisabled()) {
+				ImGui.endCombo();
+				return ImUpdate.NONE;
+			}
+
+			var searchText = search != null ? search.get().toLowerCase(Locale.ROOT) : "";
 			float y = ImGui.getCursorPos().y;
 
 			if (search != null) {
@@ -686,5 +694,19 @@ public class ImGraphics implements ImStyleVarConsumer, ImStyleColorConsumer, ImN
 		}
 
 		return update;
+	}
+
+	public void beginDisabled() {
+		disabledStack++;
+		ImGui.beginDisabled();
+	}
+
+	public void endDisabled() {
+		disabledStack--;
+		ImGui.endDisabled();
+	}
+
+	public boolean isDisabled() {
+		return disabledStack > 0;
 	}
 }

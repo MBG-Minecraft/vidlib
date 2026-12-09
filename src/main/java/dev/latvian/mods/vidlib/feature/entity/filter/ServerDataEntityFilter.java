@@ -27,7 +27,7 @@ public record ServerDataEntityFilter(DataKey<CommonSessionData, ?> dataKey) impl
 
 	@Override
 	public boolean test(Entity entity) {
-		var data = LevelSessionData.of(entity.level()).commonData.dataMap.getOptional(dataKey);
+		var data = LevelSessionData.of(entity.level()).commonData.dataMap.get(dataKey);
 
 		if (data == null) {
 			return false;
@@ -35,7 +35,7 @@ public record ServerDataEntityFilter(DataKey<CommonSessionData, ?> dataKey) impl
 			return b;
 		}
 
-		var num = dataKey.type.toNumber(Cast.to(data));
+		var num = dataKey.toNumber(Cast.to(data));
 		return (num == null ? 0D : num instanceof Double d ? d : num.doubleValue()) != 0D;
 	}
 

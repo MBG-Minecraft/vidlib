@@ -7,9 +7,13 @@ import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 public interface SuperOverrideCommand {
 	@ClientAutoRegister
@@ -23,11 +27,15 @@ public interface SuperOverrideCommand {
 			var reset = Commands.literal("reset");
 
 			for (var key : DataKey.SERVER.all.values()) {
+				if (!key.hasCommand()) {
+					continue;
+				}
+
 				set.then(Commands.literal(key.id)
-					.then(Commands.argument("value", key.type.argument(buildContext))
+					.then(Commands.argument("value", key.argument(buildContext))
 						.executes(ctx -> {
 							var session = ClientSessionData.of(Minecraft.getInstance());
-							var value = key.type.get(ctx, "value");
+							var value = key.get(ctx, "value");
 							session.dataMap.setSuperOverride(key, value);
 							return 1;
 						})
@@ -49,16 +57,58 @@ public interface SuperOverrideCommand {
 		}
 
 		{
+			var levelDataCommand = Commands.literal("level-data");
+
+			var set = Commands.argument("dimension", DimensionArgument.dimension());
+			var reset = Commands.argument("dimension", DimensionArgument.dimension());
+
+			for (var key : DataKey.LEVEL.all.values()) {
+				if (!key.hasCommand()) {
+					continue;
+				}
+
+				set.suggests(LevelDataCommand.SESSION_NAMES).then(Commands.literal(key.id)
+					.then(Commands.argument("value", key.argument(buildContext))
+						.executes(ctx -> {
+							var session = ClientSessionData.of(Minecraft.getInstance());
+							var value = key.get(ctx, "value");
+							var dimension = ResourceKey.create(Registries.DIMENSION, ctx.getArgument("dimension", Identifier.class));
+							session.getLevel(dimension).dataMap.setSuperOverride(key, value);
+							return 1;
+						})
+					)
+				);
+
+				reset.suggests(LevelDataCommand.SESSION_NAMES).then(Commands.literal(key.id)
+					.executes(ctx -> {
+						var session = ClientSessionData.of(Minecraft.getInstance());
+						var dimension = ResourceKey.create(Registries.DIMENSION, ctx.getArgument("dimension", Identifier.class));
+						session.getLevel(dimension).dataMap.removeSuperOverride(key);
+						return 1;
+					})
+				);
+			}
+
+			levelDataCommand.then(Commands.literal("set").then(set));
+			levelDataCommand.then(Commands.literal("reset").then(reset));
+			command.then(levelDataCommand);
+		}
+
+		{
 			var playerDataCommand = Commands.literal("player-data");
 
 			var set = Commands.argument("player", EntityArgument.players());
 			var reset = Commands.argument("player", EntityArgument.players());
 
 			for (var key : DataKey.PLAYER.all.values()) {
+				if (!key.hasCommand()) {
+					continue;
+				}
+
 				set.then(Commands.literal(key.id)
-					.then(Commands.argument("value", key.type.argument(buildContext))
+					.then(Commands.argument("value", key.argument(buildContext))
 						.executes(ctx -> {
-							var value = key.type.get(ctx, "value");
+							var value = key.get(ctx, "value");
 							var selector = EntityArgument.getPlayers(ctx, "player");
 
 							for (var player : selector) {

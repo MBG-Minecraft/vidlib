@@ -42,7 +42,7 @@ public class EnumImBuilder<E> implements ImBuilder<E> {
 		this.nameProvider = NameProvider.resolve(null);
 	}
 
-	public EnumImBuilder(E[] options, E defaultValue) {
+	public EnumImBuilder(E[] options, @Nullable E defaultValue) {
 		this(Arrays.asList(options), defaultValue);
 	}
 

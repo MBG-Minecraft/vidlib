@@ -5,6 +5,7 @@ import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 
 public class TrackedDataMapValue<K> {
 	public final DataKey<K, ?> dataKey;
+	public Object defaultData = null;
 	public Object data = null;
 	public int save = -1;
 	public int sync = -1;

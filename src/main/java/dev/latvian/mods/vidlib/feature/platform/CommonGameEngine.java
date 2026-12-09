@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -564,5 +565,10 @@ public class CommonGameEngine {
 	public void tickPlayer(ServerPlayer player, ServerPlayerSessionData session) {
 		session.setStaff(player.entityTags().contains("staff") || player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
 		session.setTalent(player.entityTags().contains("talent"));
+		session.setAFK(isAFK(player));
+	}
+
+	public boolean isAFK(ServerPlayer player) {
+		return player.getLastActionTime() > 0L && Util.getMillis() - player.getLastActionTime() > 60_000L;
 	}
 }

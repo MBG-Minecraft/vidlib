@@ -54,7 +54,7 @@ public class DataKeyStorage<K> {
 				var value = decoded.value();
 
 				if (decoded.bytes() != null) {
-					value = VLStreamCodecs.decodeValue(buf, key.type, decoded.bytes());
+					value = VLStreamCodecs.decodeValue(buf, key.streamCodec, decoded.bytes());
 				}
 
 				return new DataMapValue<>(key, value);
@@ -63,7 +63,7 @@ public class DataKeyStorage<K> {
 			@Override
 			public void encode(RegistryFriendlyByteBuf buf, DataMapValue<K> dataMapValue) {
 				buf.writeUtf(dataMapValue.key().id);
-				VLStreamCodecs.encode(buf, dataMapValue.key().type, dataMapValue.value());
+				VLStreamCodecs.encode(buf, dataMapValue.key().streamCodec, dataMapValue.value());
 			}
 		};
 
@@ -90,8 +90,16 @@ public class DataKeyStorage<K> {
 		}, k -> k.id);
 	}
 
+	public <T> DataKey.Builder<K, T> builder(String id, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, @Nullable Supplier<@Nullable T> defaultValue) {
+		return new DataKey.Builder<>(this, id, null, codec, streamCodec, defaultValue);
+	}
+
 	public <T> DataKey.Builder<K, T> builder(String id, DataType<T> type, @Nullable Supplier<@Nullable T> defaultValue) {
-		return new DataKey.Builder<>(this, id, type, defaultValue);
+		return new DataKey.Builder<>(this, id, type, type.codec(), type.streamCodec(), defaultValue);
+	}
+
+	public <T> DataKey<K, T> create(String id, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, @Nullable Supplier<@Nullable T> defaultValue) {
+		return builder(id, codec, streamCodec, defaultValue).build();
 	}
 
 	public <T> DataKey<K, T> create(String id, DataType<T> type, @Nullable Supplier<@Nullable T> defaultValue) {
@@ -100,6 +108,10 @@ public class DataKeyStorage<K> {
 
 	public DataKey<K, Boolean> createBoolean(String id, boolean defaultValue) {
 		return create(id, DataTypes.BOOL, UnitSupplier.of(defaultValue));
+	}
+
+	public DataKey<K, Boolean> createEphemeralBoolean(String id, boolean defaultValue) {
+		return builder(id, DataTypes.BOOL, UnitSupplier.of(defaultValue)).noSave().build();
 	}
 
 	public DataKey<K, Integer> createInt(String id, int defaultValue) {
