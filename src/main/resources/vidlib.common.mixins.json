@@ -51,6 +51,7 @@
 		"SweetBerryBushBlockMixin",
 		"TallGrassBlockMixin",
 		"TeamMsgCommandMixin",
+		"WaypointTransmitterMixin",
 		"WitherSkullBlockMixin"
 	],
 	"client": [

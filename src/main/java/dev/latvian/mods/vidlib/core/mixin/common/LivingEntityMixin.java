@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.latvian.mods.vidlib.core.api.VLBridge;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -50,7 +51,8 @@ public abstract class LivingEntityMixin {
 
 	@ModifyReturnValue(method = "isTransmittingWaypoint", at = @At("RETURN"))
 	private boolean vl$isTransmittingWaypoint(boolean original) {
-		return original || VLBridge.isTrackedByLocatorBar.test((LivingEntity) (Object) this);
+		var entity = (LivingEntity) (Object) this;
+		return original || !(entity instanceof ServerPlayer) && VLBridge.isTrackedByLocatorBar.test(entity, original);
 	}
 
 	@Inject(method = "isPushable", at = @At("HEAD"), cancellable = true)

@@ -175,7 +175,7 @@ public class VLExtensions {
 			});
 			lookup.findStaticVarHandle(b, "livingTick", Consumer.class).set((Consumer<LivingEntity>) entity -> CommonGameEngine.INSTANCE.livingTick(entity));
 			lookup.findStaticVarHandle(b, "getSpeedModifier", ToFloatFunction.class).set((ToFloatFunction<LivingEntity>) entity -> CommonGameEngine.INSTANCE.getSpeedModifier(entity));
-			lookup.findStaticVarHandle(b, "isTrackedByLocatorBar", Predicate.class).set((Predicate<LivingEntity>) entity -> CommonGameEngine.INSTANCE.isTrackedByLocatorBar(entity));
+			lookup.findStaticVarHandle(b, "isTrackedByLocatorBar", BiPredicate.class).set((BiPredicate<LivingEntity, Boolean>) (entity, original) -> CommonGameEngine.INSTANCE.isTrackedByLocatorBar(entity, original));
 			lookup.findStaticVarHandle(b, "isUnpushable", Predicate.class).set((Predicate<LivingEntity>) entity -> CommonGameEngine.INSTANCE.isUnpushable(entity));
 			lookup.findStaticVarHandle(b, "calculateFallDamage", Function5.class).set((Function5<LivingEntity, Double, Float, DamageSource, Integer, Integer>) (entity, fallDistance, damageMultiplier, damageSource, original) -> CommonGameEngine.INSTANCE.calculateFallDamage(entity, fallDistance, damageMultiplier, damageSource, original));
 			lookup.findStaticVarHandle(b, "getPlayerName", Function.class).set((Function<Player, Component>) player -> {

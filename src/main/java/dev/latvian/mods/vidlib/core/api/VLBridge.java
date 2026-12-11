@@ -96,7 +96,7 @@ public class VLBridge {
 	public static BiConsumer<Entity, List<Entity>> sortPassengers;
 	public static Consumer<LivingEntity> livingTick;
 	public static ToFloatFunction<LivingEntity> getSpeedModifier;
-	public static Predicate<LivingEntity> isTrackedByLocatorBar;
+	public static BiPredicate<LivingEntity, Boolean> isTrackedByLocatorBar;
 	public static Predicate<LivingEntity> isUnpushable;
 	public static Function5<LivingEntity, Double, Float, DamageSource, Integer, Integer> calculateFallDamage;
 	public static Function<Player, Component> getPlayerName;
