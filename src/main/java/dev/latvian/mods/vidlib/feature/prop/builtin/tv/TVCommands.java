@@ -30,11 +30,11 @@ public interface TVCommands {
 					})
 				)
 			)
-			.then(Commands.literal("looping")
+			.then(Commands.literal("flags")
 				.then(Commands.literal("uri")
 					.then(Commands.argument("uri", StringArgumentType.greedyString())
 						.executes(ctx -> {
-							broadcast(ctx, TVPlayPayload.uri(StringArgumentType.getString(ctx, "uri"), TVPlayPayload.LOOPING));
+							broadcast(ctx, TVPlayPayload.uri(StringArgumentType.getString(ctx, "uri"), TVPlayPayload.flags(StringArgumentType.getString(ctx, "flags"))));
 							return 1;
 						})
 					)
@@ -42,45 +42,9 @@ public interface TVCommands {
 				.then(Commands.literal("file")
 					.then(Commands.argument("file", StringArgumentType.greedyString())
 						.executes(ctx -> {
-							broadcast(ctx, TVPlayPayload.file(StringArgumentType.getString(ctx, "file"), TVPlayPayload.LOOPING));
+							broadcast(ctx, TVPlayPayload.file(StringArgumentType.getString(ctx, "file"), TVPlayPayload.flags(StringArgumentType.getString(ctx, "flags"))));
 							return 1;
 						})
-					)
-				)
-			)
-			.then(Commands.literal("muted")
-				.then(Commands.literal("uri")
-					.then(Commands.argument("uri", StringArgumentType.greedyString())
-						.executes(ctx -> {
-							broadcast(ctx, TVPlayPayload.uri(StringArgumentType.getString(ctx, "uri"), TVPlayPayload.MUTED));
-							return 1;
-						})
-					)
-				)
-				.then(Commands.literal("file")
-					.then(Commands.argument("file", StringArgumentType.greedyString())
-						.executes(ctx -> {
-							broadcast(ctx, TVPlayPayload.file(StringArgumentType.getString(ctx, "file"), TVPlayPayload.MUTED));
-							return 1;
-						})
-					)
-				)
-				.then(Commands.literal("looping")
-					.then(Commands.literal("uri")
-						.then(Commands.argument("uri", StringArgumentType.greedyString())
-							.executes(ctx -> {
-								broadcast(ctx, TVPlayPayload.uri(StringArgumentType.getString(ctx, "uri"), TVPlayPayload.LOOPING | TVPlayPayload.MUTED));
-								return 1;
-							})
-						)
-					)
-					.then(Commands.literal("file")
-						.then(Commands.argument("file", StringArgumentType.greedyString())
-							.executes(ctx -> {
-								broadcast(ctx, TVPlayPayload.file(StringArgumentType.getString(ctx, "file"), TVPlayPayload.LOOPING | TVPlayPayload.MUTED));
-								return 1;
-							})
-						)
 					)
 				)
 			)

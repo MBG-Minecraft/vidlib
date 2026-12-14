@@ -26,6 +26,22 @@ public record TVPlayPayload(Either<String, String> path, int flags) implements S
 	public static final int START_PAUSED = 1;
 	public static final int LOOPING = 2;
 	public static final int MUTED = 4;
+	public static final int NEAREST = 8;
+
+	public static @MagicConstant(flagsFromClass = TVPlayPayload.class) int flags(String flagString) {
+		int flags = 0;
+
+		for (var flag : flagString.split("\\+")) {
+			switch (flag) {
+				case "start_paused" -> flags |= START_PAUSED;
+				case "looping" -> flags |= LOOPING;
+				case "muted" -> flags |= MUTED;
+				case "nearest" -> flags |= NEAREST;
+			}
+		}
+
+		return flags;
+	}
 
 	public static TVPlayPayload uri(String uri, @Usage int flags) {
 		return new TVPlayPayload(Either.left(uri), flags);
@@ -57,7 +73,8 @@ public record TVPlayPayload(Either<String, String> path, int flags) implements S
 			path.map(URI::create, file -> FMLPaths.GAMEDIR.get().resolve(file).toUri()),
 			(flags & START_PAUSED) != 0,
 			(flags & LOOPING) != 0,
-			(flags & MUTED) != 0
+			(flags & MUTED) != 0,
+			(flags & NEAREST) != 0
 		);
 	}
 }

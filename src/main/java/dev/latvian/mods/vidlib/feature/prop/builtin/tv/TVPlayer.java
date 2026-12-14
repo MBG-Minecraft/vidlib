@@ -20,10 +20,10 @@ public class TVPlayer {
 	private static boolean muted;
 
 	public static void start(URI uri) {
-		start(uri, false, false, false);
+		start(uri, false, false, false, false);
 	}
 
-	public static void start(URI uri, boolean paused, boolean looping, boolean muted) {
+	public static void start(URI uri, boolean paused, boolean looping, boolean muted, boolean nearest) {
 		TVPlayer.paused = paused;
 		TVPlayer.muted = muted;
 
@@ -58,7 +58,7 @@ public class TVPlayer {
 			player = WatermediaUtils.createPlayer(resolved, true, true);
 
 			if (player != null) {
-				var texture = new WaterMediaPlayerTexture(player, FilterMode.NEAREST);
+				var texture = new WaterMediaPlayerTexture(player, nearest ? FilterMode.NEAREST : FilterMode.LINEAR);
 				mc.getTextureManager().register(TEXTURE.texturePath(), texture);
 				player.mute(TVPlayer.muted);
 				player.repeat(looping);
