@@ -46,6 +46,6 @@ public record ServerDataKNumber(DataKey<CommonSessionData, ?> dataKey) implement
 	@Override
 	@NonNull
 	public String toString() {
-		return "server_data:" + dataKey.id;
+		return "server_data:" + dataKey.id();
 	}
 }

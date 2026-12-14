@@ -6,21 +6,18 @@ import com.mojang.datafixers.util.Function5;
 import dev.latvian.mods.klib.core.KLibExtensions;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.platform.PlatformHelper;
-import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.core.api.VLObject;
 import dev.latvian.mods.vidlib.feature.entity.VLVehicle;
 import dev.latvian.mods.vidlib.feature.misc.CreateFireworksPayload;
 import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
-import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerSessionData;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -151,14 +148,7 @@ public class VLExtensions {
 				CommonGameEngine.INSTANCE.spawnArrowTrail(arrow, prevPos, pos);
 				return null;
 			});
-			lookup.findStaticVarHandle(b, "initialPlayerSync", BiConsumer.class).set((BiConsumer<ServerPlayer, Consumer<Packet<? super ClientGamePacketListener>>>) (player, packets) -> CommonGameEngine.INSTANCE.initialPlayerSync(player, packets));
-			lookup.findStaticVarHandle(b, "playerRemoved", BiConsumer.class).set((BiConsumer<MinecraftServer, ServerPlayer>) (server, player) -> {
-				var packetCapture = ServerSessionData.of(server).packetCapture;
-
-				if (packetCapture != null) {
-					packetCapture.disconnect(player.getUUID());
-				}
-			});
+			lookup.findStaticVarHandle(b, "playerRemoved", BiConsumer.class).set((BiConsumer<MinecraftServer, ServerPlayer>) (server, player) -> CommonGameEngine.INSTANCE.playerRemoved(server, player));
 			lookup.findStaticVarHandle(b, "bypassPlantHitbox", Function4.class).set((Function4<BlockState, BlockGetter, BlockPos, CollisionContext, Boolean>) (state, level, pos, ctx) -> CommonGameEngine.INSTANCE.bypassPlantHitbox(state, level, pos, ctx));
 			lookup.findStaticVarHandle(b, "isSmallPlantHitbox", Predicate.class).set((Predicate<BlockGetter>) level -> CommonGameEngine.INSTANCE.isSmallPlantHitbox(level));
 			lookup.findStaticVarHandle(b, "disablePricklyBerryBushes", Function4.class).set((Function4<Level, BlockPos, BlockState, Entity, Boolean>) (level, pos, state, entity) -> CommonGameEngine.INSTANCE.disablePricklyBerryBushes(level, pos, state, entity));
@@ -178,18 +168,17 @@ public class VLExtensions {
 			lookup.findStaticVarHandle(b, "isTrackedByLocatorBar", BiPredicate.class).set((BiPredicate<LivingEntity, Boolean>) (entity, original) -> CommonGameEngine.INSTANCE.isTrackedByLocatorBar(entity, original));
 			lookup.findStaticVarHandle(b, "isUnpushable", Predicate.class).set((Predicate<LivingEntity>) entity -> CommonGameEngine.INSTANCE.isUnpushable(entity));
 			lookup.findStaticVarHandle(b, "calculateFallDamage", Function5.class).set((Function5<LivingEntity, Double, Float, DamageSource, Integer, Integer>) (entity, fallDistance, damageMultiplier, damageSource, original) -> CommonGameEngine.INSTANCE.calculateFallDamage(entity, fallDistance, damageMultiplier, damageSource, original));
-			lookup.findStaticVarHandle(b, "getPlayerName", Function.class).set((Function<Player, Component>) player -> {
-				var nickname = PlayerSessionData.of(player).getNickname();
-				return Empty.isEmpty(nickname) ? null : nickname;
-			});
+			lookup.findStaticVarHandle(b, "getNickname", Function.class).set((Function<Player, Component>) player -> CommonGameEngine.INSTANCE.getNickname(player));
 			lookup.findStaticVarHandle(b, "allowPVP", BiPredicate.class).set((BiPredicate<Player, Player>) (from, to) -> CommonGameEngine.INSTANCE.allowPVP(from, to));
 			lookup.findStaticVarHandle(b, "getPlayerSpeedModifier", ToFloatFunction.class).set((ToFloatFunction<Player>) player -> CommonGameEngine.INSTANCE.getSpeedModifier(player));
 			lookup.findStaticVarHandle(b, "getPlayerFlightSpeedModifier", ToFloatFunction.class).set((ToFloatFunction<Player>) player -> CommonGameEngine.INSTANCE.getFlightSpeedModifier(player));
 			lookup.findStaticVarHandle(b, "preventDismount", BiPredicate.class).set((BiPredicate<Player, Entity>) (player, vehicle) -> vehicle instanceof VLVehicle v && v.preventDismount(player));
 			lookup.findStaticVarHandle(b, "tickPlayerSync", Consumer.class).set((Consumer<ServerPlayer>) player -> CommonGameEngine.INSTANCE.tickPlayerSync(player));
 			lookup.findStaticVarHandle(b, "getBelowNameText", BiFunction.class).set((BiFunction<Entity, Component, Component>) (entity, original) -> CommonGameEngine.INSTANCE.getBelowNameText(entity, original));
-			lookup.findStaticVarHandle(b, "sendLevelInfo", BiConsumer.class).set((BiConsumer<ServerPlayer, ServerLevel>) (player, level) -> CommonGameEngine.INSTANCE.sendLevelInfo(player, level, true));
-			lookup.findStaticVarHandle(b, "syncServerPlayer", BiConsumer.class).set((BiConsumer<ServerPlayer, Boolean>) (player, login) -> CommonGameEngine.INSTANCE.syncServerPlayer(player, login));
+			lookup.findStaticVarHandle(b, "syncServerPlayer", Function3.class).set((Function3<ServerPlayer, ServerLevel, Integer, Void>) (player, level, type) -> {
+				CommonGameEngine.INSTANCE.syncServerPlayer(player, level, type);
+				return null;
+			});
 
 			VidLib.LOGGER.info("VLExtensions initialized");
 		} catch (Throwable ex) {

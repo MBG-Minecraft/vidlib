@@ -6,7 +6,6 @@ import dev.latvian.mods.klib.entity.filter.EntityFilterTypeRegistryEvent;
 import dev.latvian.mods.klib.knumber.KNumberTypeRegistryEvent;
 import dev.latvian.mods.klib.kvector.KVectorTypeRegistryEvent;
 import dev.latvian.mods.klib.math.KMath;
-import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.registry.RefType;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.visual.VisualTypeRegistryEvent;
@@ -19,9 +18,6 @@ import dev.latvian.mods.vidlib.feature.entity.filter.VLEntityFilters;
 import dev.latvian.mods.vidlib.feature.item.VidLibTool;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticleData;
 import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
-import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
-import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
-import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerLevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerPlayerSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerSessionData;
@@ -30,7 +26,6 @@ import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.math.knumber.VLKNumbers;
 import dev.latvian.mods.vidlib.math.kvector.VLKVectors;
 import dev.mrbeastgaming.mods.hub.api.HubServerSession;
-import dev.mrbeastgaming.mods.hub.api.gateway.HubServerGateway;
 import io.netty.util.NettyRuntime;
 import io.netty.util.internal.SystemPropertyUtil;
 import net.minecraft.commands.Commands;
@@ -154,40 +149,6 @@ public class VidLibEventHandler {
 	public static void syncReload(OnDatapackSyncEvent event) {
 		if (event.getPlayer() == null) {
 			AutoInit.Type.DATA_LOADED.invoke();
-			ServerSessionData.of(event.getPlayerList().getServer()).updateZones(Zone.REGISTRY.values());
-		}
-	}
-
-	@SubscribeEvent
-	public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
-			HubServerGateway.playerLoggedIn(player);
-		}
-	}
-
-	@SubscribeEvent
-	public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
-			ServerSessionData.of(player.level().getServer()).playerLeft(player);
-			HubServerGateway.playerLoggedOut(player, true);
-		}
-	}
-
-	@SubscribeEvent
-	public static void playerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
-			var level = event.getEntity().level();
-			var packets = new S2CPacketBundleBuilder();
-			var props = LevelSessionData.of(level).props;
-
-			packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REFRESH));
-
-			for (var prop : props.levelProps) {
-				packets.s2c(prop.createAddPacket());
-			}
-
-			packets.send(player);
-			HubServerGateway.playerChangedDimension(player, event.getFrom(), event.getTo());
 		}
 	}
 

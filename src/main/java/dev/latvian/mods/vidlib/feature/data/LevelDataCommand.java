@@ -27,7 +27,7 @@ public interface LevelDataCommand {
 		levelCmd.suggests(SESSION_NAMES);
 
 		for (var key : DataKey.LEVEL.all.values()) {
-			var cmd = Commands.literal(key.id);
+			var cmd = Commands.literal(key.id());
 
 			cmd.then(Commands.literal("get")
 				.executes(ctx -> {
@@ -39,7 +39,7 @@ public interface LevelDataCommand {
 						if (value == null) {
 							return Component.literal(vl.dimension.identifier() + ": ").append(Component.literal("null").withColor(TextColor.RED));
 						} else {
-							var nbt = key.codec.encodeStart(vl.commonData.nbtOps, Cast.to(value)).getOrThrow();
+							var nbt = key.codec().encodeStart(vl.commonData.nbtOps, Cast.to(value)).getOrThrow();
 							return Component.literal(vl.dimension.identifier() + ": ").append(NbtUtils.toPrettyComponent(nbt));
 						}
 					}, false);

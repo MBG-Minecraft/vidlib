@@ -42,12 +42,12 @@ public class DataMap<K> {
 			var value = new TrackedDataMapValue<>(type);
 			value.defaultData = type.getDefaultValue();
 			value.data = value.defaultData;
-			this.map[type.index] = value;
+			this.map[type.index()] = value;
 		}
 	}
 
 	TrackedDataMapValue<K> init(DataKey<K, ?> type) {
-		return map[type.index];
+		return map[type.index()];
 	}
 
 	@SuppressWarnings("unchecked")
@@ -55,18 +55,10 @@ public class DataMap<K> {
 		return (T) init(type).data;
 	}
 
-	private void checkKey(DataKey<K, ?> type) {
-		if (storage != type.storage) {
-			throw new IllegalArgumentException("Tried to use " + type.storage + " key in " + storage + " DataMap");
-		}
-	}
-
 	@UnknownNullability
 	public <T> T get(DataKey<K, T> type) {
-		checkKey(type);
-
 		if (superOverrides != null) {
-			var v = superOverrides[type.index];
+			var v = superOverrides[type.index()];
 
 			if (v != null) {
 				return Cast.to(v.orElse(null));
@@ -85,34 +77,28 @@ public class DataMap<K> {
 	}
 
 	public <T> void set(DataKey<K, T> type, @Nullable T value) {
-		checkKey(type);
-
 		var v = init(type);
-		v.data = value;
+		v.data = v.dataKey.process(Cast.to(value));
 		v.setChanged();
 	}
 
 	public <T> void reset(DataKey<K, T> type) {
-		checkKey(type);
-
 		var v = init(type);
 		v.data = v.defaultData;
 		v.setChanged();
 	}
 
 	public void setSuperOverride(DataKey<K, ?> type, @Nullable Object value) {
-		checkKey(type);
-
 		if (superOverrides == null) {
 			superOverrides = new Optional[map.length];
 		}
 
-		superOverrides[type.index] = Optional.ofNullable(value);
+		superOverrides[type.index()] = Optional.ofNullable(value);
 	}
 
 	public void removeSuperOverride(DataKey<K, ?> type) {
-		if (superOverrides != null && storage == type.storage) {
-			superOverrides[type.index] = null;
+		if (superOverrides != null && storage == type.storage()) {
+			superOverrides[type.index()] = null;
 
 			for (var value : superOverrides) {
 				if (value != null) {
@@ -125,7 +111,7 @@ public class DataMap<K> {
 	}
 
 	public boolean hasSuperOverride(DataKey<K, ?> type) {
-		return superOverrides != null && storage == type.storage && superOverrides[type.index] != null;
+		return superOverrides != null && storage == type.storage() && superOverrides[type.index()] != null;
 	}
 
 	public void load(MinecraftServer server, Path path) {
@@ -139,11 +125,11 @@ public class DataMap<K> {
 				var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
 				for (var type : storage.saved.values()) {
-					var tag = data.get(type.id);
+					var tag = data.get(type.id());
 
 					if (tag != null) {
 						try {
-							var dataValue = type.codec.parse(ops, tag).getOrThrow();
+							var dataValue = type.codec().parse(ops, tag).getOrThrow();
 
 							if (dataValue != null) {
 								init(type).data = dataValue;
@@ -163,7 +149,7 @@ public class DataMap<K> {
 		boolean needsSave = false;
 
 		for (var v : map) {
-			if (v.save != v.changeCount && v.dataKey.save) {
+			if (v.save != v.changeCount && v.dataKey.save()) {
 				needsSave = true;
 				break;
 			}
@@ -184,9 +170,9 @@ public class DataMap<K> {
 			var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
 			for (var v : map) {
-				if (v.dataKey.save && v.data != null && !v.data.equals(v.defaultData)) {
+				if (v.dataKey.save() && v.data != null && !v.data.equals(v.defaultData)) {
 					try {
-						data.put(v.dataKey.id, v.dataKey.codec.encodeStart(ops, Cast.to(v.data)).getOrThrow());
+						data.put(v.dataKey.id(), v.dataKey.codec().encodeStart(ops, Cast.to(v.data)).getOrThrow());
 					} catch (Exception ex) {
 						VidLib.LOGGER.error("Failed to save " + v.dataKey + ": " + ex);
 					}
@@ -217,7 +203,7 @@ public class DataMap<K> {
 		var list = new ArrayList<DataMapValue<K>>();
 
 		for (var v : map) {
-			if (v.dataKey.sync) {
+			if (v.dataKey.sync()) {
 				list.add(new DataMapValue<>(v.dataKey, v.data));
 			}
 		}
@@ -231,7 +217,7 @@ public class DataMap<K> {
 		List<DataMapValue<K>> syncAll = null;
 
 		for (var v : map) {
-			if (v.sync != v.changeCount && v.dataKey.sync) {
+			if (v.sync != v.changeCount && v.dataKey.sync()) {
 				v.sync = v.changeCount;
 
 				if (syncAll == null) {

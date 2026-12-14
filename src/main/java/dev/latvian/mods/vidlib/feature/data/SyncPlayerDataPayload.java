@@ -31,7 +31,7 @@ public record SyncPlayerDataPayload(UUID player, List<DataMapValue<PlayerSession
 	@Override
 	public boolean allowDebugLogging() {
 		for (var u : update) {
-			if (u.key() != null && !u.key().skipLogging) {
+			if (u.key() != null && !u.key().skipLogging()) {
 				return true;
 			}
 		}

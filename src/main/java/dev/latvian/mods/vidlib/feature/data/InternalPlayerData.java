@@ -2,6 +2,7 @@ package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.data.DataTypes;
+import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.clothing.PlayerClothing;
@@ -19,7 +20,7 @@ public interface InternalPlayerData {
 	DataKey<PlayerSessionData, String> NAME = DataKey.PLAYER.createString("name", "");
 	DataKey<PlayerSessionData, Boolean> CAN_FLY = DataKey.PLAYER.createBoolean("can_fly", false);
 	DataKey<PlayerSessionData, Boolean> SUSPENDED = DataKey.PLAYER.createBoolean("suspended", false);
-	DataKey<PlayerSessionData, Component> NICKNAME = DataKey.PLAYER.create("nickname", DataTypes.TEXT_COMPONENT, Component::empty);
+	DataKey<PlayerSessionData, Component> NICKNAME = DataKey.PLAYER.builder("nickname", DataTypes.TEXT_COMPONENT, null).preProcess(component -> Empty.isEmpty(component) ? null : component).build();
 	DataKey<PlayerSessionData, @Nullable Plumbob> PLUMBOB = DataKey.PLAYER.create("plumbob", Plumbob.DATA_TYPE, null);
 	DataKey<PlayerSessionData, PlayerClothing> CLOTHING = DataKey.PLAYER.create("clothing", PlayerClothing.DATA_TYPE, () -> PlayerClothing.NONE);
 	DataKey<PlayerSessionData, @Nullable SkinTexture> SKIN_OVERRIDE = DataKey.PLAYER.create("skin_override", SkinTexture.DATA_TYPE, null);

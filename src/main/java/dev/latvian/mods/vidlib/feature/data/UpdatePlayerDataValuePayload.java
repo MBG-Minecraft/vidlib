@@ -31,7 +31,7 @@ public record UpdatePlayerDataValuePayload(UUID uuid, List<DataMapValue<PlayerSe
 		var dataMap = ctx.commonSessionData().getPlayer(uuid).dataMap;
 
 		for (var u : update) {
-			if (u.key() != null && (u.key().allowClientUpdates && ctx.player().getUUID().equals(uuid) || ctx.player().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))) {
+			if (u.key() != null && (u.key().allowClientUpdates() && ctx.player().getUUID().equals(uuid) || ctx.player().permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))) {
 				dataMap.set(u.key(), Cast.to(u.value()));
 			}
 		}

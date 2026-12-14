@@ -46,7 +46,7 @@ public interface PlayerDataCommand {
 		);
 
 		for (var key : DataKey.PLAYER.all.values()) {
-			var cmd = Commands.literal(key.id);
+			var cmd = Commands.literal(key.id());
 
 			cmd.then(Commands.literal("get")
 				.executes(ctx -> {
@@ -61,7 +61,7 @@ public interface PlayerDataCommand {
 							if (value == null) {
 								return Component.literal(player.name() + ": ").append(Component.literal("null").withColor(TextColor.RED));
 							} else {
-								var nbt = key.codec.encodeStart(vl.nbtOps, Cast.to(value)).getOrThrow();
+								var nbt = key.codec().encodeStart(vl.nbtOps, Cast.to(value)).getOrThrow();
 								return Component.literal(player.name() + ": ").append(NbtUtils.toPrettyComponent(nbt));
 							}
 						}, false);

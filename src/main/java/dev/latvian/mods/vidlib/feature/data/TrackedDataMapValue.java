@@ -25,11 +25,6 @@ public class TrackedDataMapValue<K> {
 
 	public void update(CommonSessionData commonData, K key, Object update) {
 		data = update;
-
-		if (!dataKey.onReceived.isEmpty()) {
-			for (var listener : dataKey.onReceived) {
-				listener.onUpdate(commonData, key, Cast.to(data));
-			}
-		}
+		dataKey.onUpdate(commonData, key, Cast.to(data));
 	}
 }

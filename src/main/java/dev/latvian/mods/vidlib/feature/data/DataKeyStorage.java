@@ -54,7 +54,7 @@ public class DataKeyStorage<K> {
 				var value = decoded.value();
 
 				if (decoded.bytes() != null) {
-					value = VLStreamCodecs.decodeValue(buf, key.streamCodec, decoded.bytes());
+					value = VLStreamCodecs.decodeValue(buf, key.streamCodec(), decoded.bytes());
 				}
 
 				return new DataMapValue<>(key, value);
@@ -62,8 +62,8 @@ public class DataKeyStorage<K> {
 
 			@Override
 			public void encode(RegistryFriendlyByteBuf buf, DataMapValue<K> dataMapValue) {
-				buf.writeUtf(dataMapValue.key().id);
-				VLStreamCodecs.encode(buf, dataMapValue.key().streamCodec, dataMapValue.value());
+				buf.writeUtf(dataMapValue.key().id());
+				VLStreamCodecs.encode(buf, dataMapValue.key().streamCodec(), dataMapValue.value());
 			}
 		};
 
@@ -77,7 +77,7 @@ public class DataKeyStorage<K> {
 			} else {
 				return DataResult.error(() -> name + " data key '" + key + "' not found");
 			}
-		}, k -> k.id);
+		}, DataKey::id);
 
 		this.dataKeyStreamCodec = ByteBufCodecs.STRING_UTF8.map(s -> {
 			var dataKey = all.get(s);
@@ -87,7 +87,7 @@ public class DataKeyStorage<K> {
 			} else {
 				throw new NullPointerException("Data key '" + s + "' not found");
 			}
-		}, k -> k.id);
+		}, DataKey::id);
 	}
 
 	public <T> DataKey.Builder<K, T> builder(String id, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, @Nullable Supplier<@Nullable T> defaultValue) {

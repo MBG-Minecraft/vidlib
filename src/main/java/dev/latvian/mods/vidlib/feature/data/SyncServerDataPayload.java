@@ -24,7 +24,7 @@ public record SyncServerDataPayload(List<DataMapValue<CommonSessionData>> update
 	@Override
 	public boolean allowDebugLogging() {
 		for (var u : update) {
-			if (u.key() != null && !u.key().skipLogging) {
+			if (u.key() != null && !u.key().skipLogging()) {
 				return true;
 			}
 		}

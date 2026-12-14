@@ -1,7 +1,6 @@
 package dev.latvian.mods.vidlib.feature.platform;
 
 import dev.latvian.mods.klib.entity.EntityUtils;
-import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.klib.particle.LineParticleOptions;
@@ -22,17 +21,18 @@ import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerLevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerPlayerSessionData;
+import dev.latvian.mods.vidlib.feature.session.ServerSessionData;
+import dev.latvian.mods.vidlib.math.knumber.SyncGlobalNumberVariablesPayload;
 import dev.mrbeastgaming.mods.hub.api.data.HubFileType;
 import dev.mrbeastgaming.mods.hub.api.data.HubUsedPort;
+import dev.mrbeastgaming.mods.hub.api.gateway.HubServerGateway;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubWorldDirectory;
 import dev.mrbeastgaming.mods.hub.file.HubFileUploads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerLevel;
@@ -497,10 +497,6 @@ public class CommonGameEngine {
 		return name;
 	}
 
-	public void initialPlayerSync(ServerPlayer player, java.util.function.Consumer<Packet<? super ClientGamePacketListener>> callback) {
-		// callback.accept(new SyncPlayerTagsPayload(player.getUUID(), List.copyOf(player.entityTags())).toS2C(player.level().getGameTime()));
-	}
-
 	public void tickPlayerSync(ServerPlayer player) {
 		/*
 		var tags = player.entityTags();
@@ -579,15 +575,13 @@ public class CommonGameEngine {
 		return player.getLastActionTime() > 0L && Util.getMillis() - player.getLastActionTime() > 60_000L;
 	}
 
-	public void sendLevelInfo(ServerPlayer player, ServerLevel level, boolean fullData) {
-		collectLevelInfo(level, PlayerTarget.of(player), fullData);
-	}
-
-	public void collectLevelInfo(Level level, S2CPacketConsumer packets, boolean fullData) {
+	public void collectLevelInfo(Level level, S2CPacketConsumer packets, boolean newLevel, boolean replay) {
 		var session = ServerLevelSessionData.of(level);
 
-		if (fullData) {
+		if (newLevel) {
 			packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REFRESH));
+		} else if (replay) {
+			packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REPLAY));
 		} else {
 			packets.s2c(new RefreshPropsPayload(session.props.levelProps.ids()));
 		}
@@ -597,18 +591,46 @@ public class CommonGameEngine {
 		}
 	}
 
-	public void syncServerPlayer(ServerPlayer player, boolean login) {
+	public void syncServerPlayer(ServerPlayer player, ServerLevel level, int type) {
 		var session = PlayerSessionData.of(player);
 
-		if (login) {
+		if (type == 0) {
 			PlayerProfiles.cache(player.getGameProfile());
 			session.setOnline(true);
 			session.setName(player.getScoreboardName());
+			HubServerGateway.playerLoggedIn(player);
+		}
+
+		if (type == 1 || type == 2) {
+			HubServerGateway.playerChangedDimension(player, level.dimension());
 		}
 
 		var packets = new S2CPacketBundleBuilder();
-		session.sync(packets, player, login ? 2 : 0);
+		collectLevelInfo(level, packets, type != 3, false);
+
+		if (type == 0 || type == 3) {
+			packets.s2c(new SyncGlobalNumberVariablesPayload(session.commonData.globalVariables));
+			session.commonData.syncData(packets, session);
+		}
 
 		packets.send(player);
+	}
+
+	public void playerRemoved(MinecraftServer server, ServerPlayer player) {
+		var session = PlayerSessionData.of(player);
+		session.setOnline(false);
+
+		var packetCapture = ServerSessionData.of(server).packetCapture;
+
+		if (packetCapture != null) {
+			packetCapture.disconnect(player.getUUID());
+		}
+
+		HubServerGateway.playerLoggedOut(player);
+	}
+
+	@Nullable
+	public Component getNickname(Player player) {
+		return PlayerSessionData.of(player).getNickname();
 	}
 }

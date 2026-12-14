@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 public class DataKey<K, T> {
 	@FunctionalInterface
@@ -29,117 +30,91 @@ public class DataKey<K, T> {
 	public static final DataKeyStorage<PlayerSessionData> PLAYER = new DataKeyStorage<>("player");
 
 	public static class Builder<K, T> {
-		private final DataKeyStorage<K> storage;
-		private final String id;
-		private final @Nullable DataType<T> type;
-		private final Codec<T> codec;
-		private final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
-		private final @Nullable Supplier<@Nullable T> defaultValueSupplier;
-		private boolean save;
-		private boolean sync;
-		private boolean allowClientUpdates;
-		private boolean skipLogging;
+		private final DataKey<K, T> key;
 
 		Builder(DataKeyStorage<K> storage, String id, @Nullable DataType<T> type, Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, @Nullable Supplier<@Nullable T> defaultValueSupplier) {
-			this.storage = storage;
-			this.id = id;
-			this.type = type;
-			this.codec = codec;
-			this.streamCodec = streamCodec;
-			this.defaultValueSupplier = defaultValueSupplier;
-			this.save = true;
-			this.sync = true;
-			this.allowClientUpdates = false;
-			this.skipLogging = false;
+			this.key = new DataKey<>(storage, id);
+			key.type = type;
+			key.codec = codec;
+			key.streamCodec = streamCodec;
+			key.defaultValueSupplier = defaultValueSupplier;
+			key.save = true;
+			key.sync = true;
+			key.allowClientUpdates = false;
+			key.skipLogging = false;
+			key.preProcess = null;
 		}
 
 		public Builder<K, T> noSave() {
-			this.save = false;
+			key.save = false;
 			return this;
 		}
 
 		public Builder<K, T> noSync() {
-			this.sync = false;
+			key.sync = false;
 			return this;
 		}
 
 		public Builder<K, T> allowClientUpdates() {
-			this.allowClientUpdates = true;
+			key.allowClientUpdates = true;
 			return this;
 		}
 
 		public Builder<K, T> skipLogging() {
-			this.skipLogging = true;
+			key.skipLogging = true;
+			return this;
+		}
+
+		public Builder<K, T> preProcess(UnaryOperator<T> preProcess) {
+			key.preProcess = preProcess;
 			return this;
 		}
 
 		public DataKey<K, T> build() {
-			var dataType = new DataKey<>(
-				storage,
-				storage.all.size(),
-				id,
-				defaultValueSupplier,
-				type,
-				codec,
-				streamCodec,
-				save,
-				sync,
-				allowClientUpdates,
-				skipLogging
-			);
+			key.storage.all.put(key.id, key);
 
-			storage.all.put(id, dataType);
-
-			if (save) {
-				storage.saved.put(id, dataType);
+			if (key.save) {
+				key.storage.saved.put(key.id, key);
 			}
 
-			if (sync) {
-				storage.synced.put(id, dataType);
+			if (key.sync) {
+				key.storage.synced.put(key.id, key);
 			}
 
-			return dataType;
+			return key;
 		}
 	}
 
-	public final DataKeyStorage<K> storage;
-	public final int index;
-	public final String id;
-	public final @Nullable Supplier<@Nullable T> defaultValueSupplier;
-	public final @Nullable DataType<T> type;
-	public final Codec<T> codec;
-	public final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
-	public final boolean save;
-	public final boolean sync;
-	public final List<UpdateCallback<K, T>> onReceived;
-	public final boolean allowClientUpdates;
-	public final boolean skipLogging;
+	private final DataKeyStorage<K> storage;
+	private final int index;
+	private final String id;
+	private @Nullable Supplier<@Nullable T> defaultValueSupplier;
+	private @Nullable DataType<T> type;
+	private Codec<T> codec;
+	private StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
+	private boolean save;
+	private boolean sync;
+	private List<UpdateCallback<K, T>> onReceived;
+	private boolean allowClientUpdates;
+	private boolean skipLogging;
+	private @Nullable UnaryOperator<T> preProcess;
 
-	private DataKey(
-		DataKeyStorage<K> storage,
-		int index,
-		String id,
-		@Nullable Supplier<@Nullable T> defaultValueSupplier,
-		@Nullable DataType<T> type,
-		Codec<T> codec,
-		StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec,
-		boolean save,
-		boolean sync,
-		boolean allowClientUpdates,
-		boolean skipLogging
-	) {
+	private DataKey(DataKeyStorage<K> storage, String id) {
 		this.storage = storage;
-		this.index = index;
+		this.index = storage.all.size();
 		this.id = id;
-		this.defaultValueSupplier = defaultValueSupplier;
-		this.type = type;
-		this.codec = codec;
-		this.streamCodec = streamCodec;
-		this.save = save;
-		this.sync = sync;
-		this.onReceived = new ArrayList<>(0);
-		this.allowClientUpdates = allowClientUpdates;
-		this.skipLogging = skipLogging;
+	}
+
+	public DataKeyStorage<K> storage() {
+		return storage;
+	}
+
+	public int index() {
+		return index;
+	}
+
+	public String id() {
+		return id;
 	}
 
 	@Override
@@ -147,13 +122,46 @@ public class DataKey<K, T> {
 		return storage + "/" + id;
 	}
 
-	public void addUpdateListener(UpdateCallback<K, T> onReceived) {
-		this.onReceived.add(onReceived);
-	}
-
 	@Nullable
 	public T getDefaultValue() {
 		return defaultValueSupplier == null ? null : defaultValueSupplier.get();
+	}
+
+	public Codec<T> codec() {
+		return codec;
+	}
+
+	public StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec() {
+		return streamCodec;
+	}
+
+	public boolean save() {
+		return save;
+	}
+
+	public boolean sync() {
+		return sync;
+	}
+
+	public void addUpdateListener(UpdateCallback<K, T> onReceived) {
+		if (this.onReceived == null) {
+			this.onReceived = new ArrayList<>(1);
+		}
+
+		this.onReceived.add(onReceived);
+	}
+
+	public boolean allowClientUpdates() {
+		return allowClientUpdates;
+	}
+
+	public boolean skipLogging() {
+		return skipLogging;
+	}
+
+	@Nullable
+	public T process(T value) {
+		return value == null || preProcess == null ? value : preProcess.apply(value);
 	}
 
 	@Nullable
@@ -171,5 +179,13 @@ public class DataKey<K, T> {
 
 	public T get(CommandContext<CommandSourceStack> ctx, String name) throws CommandSyntaxException {
 		return type.get(ctx, name);
+	}
+
+	public void onUpdate(CommonSessionData commonData, K key, T value) {
+		if (onReceived != null) {
+			for (var listener : onReceived) {
+				listener.onUpdate(commonData, key, value);
+			}
+		}
 	}
 }

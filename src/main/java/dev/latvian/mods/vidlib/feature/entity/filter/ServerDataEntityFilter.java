@@ -46,6 +46,6 @@ public record ServerDataEntityFilter(DataKey<CommonSessionData, ?> dataKey) impl
 	@Override
 	@NonNull
 	public String toString() {
-		return "server_data:" + dataKey.id;
+		return "server_data:" + dataKey.id();
 	}
 }

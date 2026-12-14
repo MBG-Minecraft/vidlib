@@ -18,6 +18,8 @@ import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
 import dev.latvian.mods.vidlib.feature.input.SyncPlayerInputToClient;
+import dev.latvian.mods.vidlib.feature.zone.LevelZones;
+import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
 import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.util.NameDrawType;
 import dev.latvian.mods.vidlib.util.RepeatingTask;
@@ -37,7 +39,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -140,7 +144,18 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 
 	public void updateZones(Collection<Ref<Zone>> values) {
 		for (var level : levelMap.values()) {
-			level.updateZones(values);
+			level.zones.update(List.of());
+		}
+
+		var map = new Reference2ObjectOpenHashMap<LevelZones, List<ResolvedZone>>();
+
+		for (var zone : values) {
+			var zones = getLevel(zone.value().dimension()).zones;
+			map.computeIfAbsent(zones, _ -> new ArrayList<>()).add(new ResolvedZone(zones, zone));
+		}
+
+		for (var entry : map.entrySet()) {
+			entry.getKey().update(entry.getValue());
 		}
 	}
 
@@ -166,7 +181,6 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		}
 
 		if (self != null) {
-			packets.s2c(new SyncPlayerInputToClient(self.uuid, self.input));
 			self.dataMap.syncAll(packets, SyncPlayerDataPayload::new);
 		}
 

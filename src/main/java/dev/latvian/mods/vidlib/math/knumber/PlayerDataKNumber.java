@@ -50,6 +50,6 @@ public record PlayerDataKNumber(DataKey<PlayerSessionData, ?> dataKey) implement
 	@Override
 	@NonNull
 	public String toString() {
-		return "player_data:" + dataKey.id;
+		return "player_data:" + dataKey.id();
 	}
 }

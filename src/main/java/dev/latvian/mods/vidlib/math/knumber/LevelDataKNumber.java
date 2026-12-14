@@ -45,6 +45,6 @@ public record LevelDataKNumber(DataKey<LevelSessionData<?>, ?> dataKey) implemen
 	@Override
 	@NonNull
 	public String toString() {
-		return "level_data:" + dataKey.id;
+		return "level_data:" + dataKey.id();
 	}
 }

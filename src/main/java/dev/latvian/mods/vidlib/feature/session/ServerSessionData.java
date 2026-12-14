@@ -18,7 +18,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -246,10 +245,5 @@ public class ServerSessionData extends CommonSessionData {
 		}
 
 		HubServerGateway.stopGateway();
-	}
-
-	public void playerLeft(ServerPlayer player) {
-		var session = PlayerSessionData.of(player);
-		session.setOnline(false);
 	}
 }

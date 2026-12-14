@@ -21,8 +21,6 @@ import dev.latvian.mods.vidlib.feature.prop.Props;
 import dev.latvian.mods.vidlib.feature.waypoint.Waypoint;
 import dev.latvian.mods.vidlib.feature.zone.Anchor;
 import dev.latvian.mods.vidlib.feature.zone.LevelZones;
-import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
-import dev.latvian.mods.vidlib.feature.zone.Zone;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -205,18 +203,6 @@ public abstract class LevelSessionData<P extends Props> {
 		}
 
 		return new BulkLevelModificationHolder().apply(level, result.value(), false, true);
-	}
-
-	public void updateZones(Collection<Ref<Zone>> values) {
-		var list = new ArrayList<ResolvedZone>();
-
-		for (var ref : values) {
-			if (ref.value().dimension() == dimension) {
-				list.add(new ResolvedZone(zones, ref));
-			}
-		}
-
-		zones.update(list);
 	}
 
 	public EnvironmentAttributeMap getAtmosphere() {

@@ -46,6 +46,6 @@ public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) impl
 	@Override
 	@NonNull
 	public String toString() {
-		return "player_data:" + dataKey.id;
+		return "player_data:" + dataKey.id();
 	}
 }

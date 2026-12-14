@@ -91,24 +91,23 @@ public class HubServerGateway extends HubCommonGateway<MinecraftServer> {
 		}
 	}
 
-	public static void playerLoggedOut(ServerPlayer player, boolean offset) {
+	public static void playerLoggedOut(ServerPlayer player) {
 		var gateway = HubServerGateway.instance;
 
 		if (gateway != null) {
 			var json = new JsonObject();
 			json.add("player", entityToJson(player));
 			gateway.send("player_logged_out", json);
-			gateway.sendSize(player.level().getServer().getPlayerCount() - (offset ? 1 : 0));
+			gateway.sendSize(player.level().getServer().getPlayerCount());
 		}
 	}
 
-	public static void playerChangedDimension(ServerPlayer player, ResourceKey<Level> fromDim, ResourceKey<Level> toDim) {
+	public static void playerChangedDimension(ServerPlayer player, ResourceKey<Level> toDim) {
 		var gateway = HubServerGateway.instance;
 
 		if (gateway != null) {
 			var json = new JsonObject();
 			json.add("player", entityToJson(player));
-			json.addProperty("from_dimension", fromDim.identifier().toString());
 			json.addProperty("to_dimension", toDim.identifier().toString());
 			gateway.send("player_changed_dimension", json);
 		}

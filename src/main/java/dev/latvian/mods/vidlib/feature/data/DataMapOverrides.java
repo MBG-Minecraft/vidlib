@@ -97,7 +97,7 @@ public class DataMapOverrides {
 				}
 
 				if (!entries.isEmpty()) {
-					sortedEntries[key.index] = entries.reversed().toArray(new DataEntry[0]);
+					sortedEntries[key.index()] = entries.reversed().toArray(new DataEntry[0]);
 					hasAny = true;
 				}
 			}
@@ -106,7 +106,7 @@ public class DataMapOverrides {
 		@Nullable
 		public <T> T getOverride(DataKey<K, T> type, long time) {
 			if (hasAny) {
-				var array = sortedEntries[type.index];
+				var array = sortedEntries[type.index()];
 
 				if (array != null) {
 					for (var entry : array) {

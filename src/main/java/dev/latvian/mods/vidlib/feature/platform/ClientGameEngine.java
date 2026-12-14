@@ -127,7 +127,7 @@ public class ClientGameEngine {
 
 	public Component getPlayerListName(Minecraft mc, PlayerInfo playerInfo, Component fallback) {
 		var nickname = ClientSessionData.of(mc).getPlayer(playerInfo.getProfile().id()).getNickname();
-		return Empty.isEmpty(nickname) ? fallback : nickname;
+		return nickname == null ? fallback : nickname;
 	}
 
 	@Nullable
@@ -145,8 +145,8 @@ public class ClientGameEngine {
 	}
 
 	public Component getPlayerWorldName(Player player, Component fallback) {
-		var nickname = PlayerSessionData.of(player).getNickname();
-		return Empty.isEmpty(nickname) ? fallback : nickname;
+		var nickname = CommonGameEngine.INSTANCE.getNickname(player);
+		return nickname == null ? fallback : nickname;
 	}
 
 	@Nullable

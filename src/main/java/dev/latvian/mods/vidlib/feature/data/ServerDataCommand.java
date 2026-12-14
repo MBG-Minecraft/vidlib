@@ -15,7 +15,7 @@ public interface ServerDataCommand {
 		command.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
 		for (var key : DataKey.SERVER.all.values()) {
-			var cmd = Commands.literal(key.id);
+			var cmd = Commands.literal(key.id());
 
 			cmd.then(Commands.literal("get")
 				.executes(ctx -> {
@@ -26,7 +26,7 @@ public interface ServerDataCommand {
 						if (value == null) {
 							return Component.literal("Server: ").append(Component.literal("null").withColor(TextColor.RED));
 						} else {
-							var nbt = key.codec.encodeStart(vl.nbtOps, Cast.to(value)).getOrThrow();
+							var nbt = key.codec().encodeStart(vl.nbtOps, Cast.to(value)).getOrThrow();
 							return Component.literal("Server: ").append(NbtUtils.toPrettyComponent(nbt));
 						}
 					}, false);

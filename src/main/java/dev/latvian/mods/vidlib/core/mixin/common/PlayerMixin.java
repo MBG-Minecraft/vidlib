@@ -31,7 +31,7 @@ public abstract class PlayerMixin implements VLObject {
 
 	@Inject(method = "getName", at = @At("HEAD"), cancellable = true)
 	public void vl$getName(CallbackInfoReturnable<Component> cir) {
-		var name = VLBridge.getPlayerName.apply((Player) (Object) this);
+		var name = VLBridge.getNickname.apply((Player) (Object) this);
 
 		if (name != null) {
 			cir.setReturnValue(name.copy());

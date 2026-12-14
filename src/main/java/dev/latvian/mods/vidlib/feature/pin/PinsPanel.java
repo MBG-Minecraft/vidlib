@@ -3,7 +3,7 @@ package dev.latvian.mods.vidlib.feature.pin;
 import dev.latvian.mods.vidlib.feature.imgui.ImGraphics;
 import dev.latvian.mods.vidlib.feature.imgui.Panel;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
-import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
+import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
 import imgui.ImGui;
 import imgui.flag.ImGuiCol;
 import net.minecraft.world.entity.player.Player;
@@ -124,7 +124,8 @@ public class PinsPanel extends Panel {
 				}
 
 				if (entity instanceof Player player) {
-					var nickname = PlayerSessionData.of(player).getNickname();
+					var nickname = CommonGameEngine.INSTANCE.getNickname(player);
+
 					if (nickname != null && nickname.getStyle().getColor() != null) {
 						return nickname.getStyle().getColor().getValue();
 					}

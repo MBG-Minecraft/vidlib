@@ -8,7 +8,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -85,7 +84,6 @@ public class VLBridge {
 	public static ToIntFunction<AbstractArrow> getArrowDespawnTime;
 	public static Predicate<AbstractArrow> getArrowTrail;
 	public static Function3<AbstractArrow, Vec3, Vec3, Void> spawnArrowTrail;
-	public static BiConsumer<ServerPlayer, Consumer<Packet<? super ClientGamePacketListener>>> initialPlayerSync;
 	public static BiConsumer<MinecraftServer, ServerPlayer> playerRemoved;
 	public static Function4<BlockState, BlockGetter, BlockPos, CollisionContext, Boolean> bypassPlantHitbox;
 	public static Predicate<BlockGetter> isSmallPlantHitbox;
@@ -99,13 +97,12 @@ public class VLBridge {
 	public static BiPredicate<LivingEntity, Boolean> isTrackedByLocatorBar;
 	public static Predicate<LivingEntity> isUnpushable;
 	public static Function5<LivingEntity, Double, Float, DamageSource, Integer, Integer> calculateFallDamage;
-	public static Function<Player, Component> getPlayerName;
+	public static Function<Player, Component> getNickname;
 	public static BiPredicate<Player, Player> allowPVP;
 	public static ToFloatFunction<Player> getPlayerSpeedModifier;
 	public static ToFloatFunction<Player> getPlayerFlightSpeedModifier;
 	public static BiPredicate<Player, Entity> preventDismount;
 	public static Consumer<ServerPlayer> tickPlayerSync;
 	public static BiFunction<Entity, Component, Component> getBelowNameText;
-	public static BiConsumer<ServerPlayer, ServerLevel> sendLevelInfo;
-	public static BiConsumer<ServerPlayer, Boolean> syncServerPlayer;
+	public static Function3<ServerPlayer, ServerLevel, Integer, Void> syncServerPlayer;
 }

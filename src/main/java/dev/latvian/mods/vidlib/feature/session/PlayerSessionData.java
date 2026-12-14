@@ -2,8 +2,6 @@ package dev.latvian.mods.vidlib.feature.session;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.entity.PlayerInput;
-import dev.latvian.mods.klib.net.S2CPacketConsumer;
-import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.vidlib.core.VLExtensions;
 import dev.latvian.mods.vidlib.feature.clothing.PlayerClothing;
@@ -12,11 +10,8 @@ import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.data.InternalPlayerData;
 import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
 import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
-import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
-import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
 import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
 import dev.latvian.mods.vidlib.feature.zone.ZoneTag;
-import dev.latvian.mods.vidlib.math.knumber.SyncGlobalNumberVariablesPayload;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -58,26 +53,6 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	@Override
 	public String toString() {
 		return getClass().getSimpleName() + "[" + uuid + "]";
-	}
-
-	/**
-	 * syncType 0 = reload
-	 * syncType 1 = replay snapshot
-	 * syncType 2 = login
-	 */
-	public void sync(S2CPacketConsumer packets, Player player, int syncType) {
-		var level = player.level();
-
-		packets.s2c(new SyncGlobalNumberVariablesPayload(commonData.globalVariables));
-
-		commonData.syncData(packets, this);
-
-		var props = LevelSessionData.of(level).props;
-		packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REPLAY));
-
-		for (var prop : props.levelProps) {
-			packets.s2c(prop.createAddPacket());
-		}
 	}
 
 	public boolean isOnline() {
@@ -147,12 +122,13 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 		dataMap.set(InternalPlayerData.SUSPENDED, value);
 	}
 
+	@Nullable
 	public Component getNickname() {
 		return dataMap.get(InternalPlayerData.NICKNAME);
 	}
 
-	public void setNickname(Component nickname) {
-		dataMap.set(InternalPlayerData.NICKNAME, Empty.isEmpty(nickname) ? Empty.COMPONENT : nickname);
+	public void setNickname(@Nullable Component nickname) {
+		dataMap.set(InternalPlayerData.NICKNAME, nickname);
 	}
 
 	@Nullable

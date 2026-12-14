@@ -138,7 +138,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 						graphics.tooltip("Reset to " + entry.builder.toString(graphics.nbtOps, Cast.to(defaultValue)));
 					} else {
 						try {
-							graphics.tooltip("Reset to " + entry.key.codec.encodeStart(graphics.nbtOps, Cast.to(defaultValue)).getOrThrow());
+							graphics.tooltip("Reset to " + entry.key.codec().encodeStart(graphics.nbtOps, Cast.to(defaultValue)).getOrThrow());
 						} catch (Exception ex) {
 							graphics.tooltip("Reset to the default value");
 						}
@@ -178,7 +178,7 @@ public abstract class DataMapConfigPanel<K> extends Panel {
 						if (value == null) {
 							ImGui.text("null");
 						} else {
-							result = entry.key.codec.encodeStart(graphics.nbtOps, Cast.to(value));
+							result = entry.key.codec().encodeStart(graphics.nbtOps, Cast.to(value));
 							var string = result.getOrThrow().toString();
 
 							if (string.length() <= 50) {

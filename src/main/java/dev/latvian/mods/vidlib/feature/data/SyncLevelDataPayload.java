@@ -32,7 +32,7 @@ public record SyncLevelDataPayload(ResourceKey<Level> dimension, List<DataMapVal
 	@Override
 	public boolean allowDebugLogging() {
 		for (var u : update) {
-			if (u.key() != null && !u.key().skipLogging) {
+			if (u.key() != null && !u.key().skipLogging()) {
 				return true;
 			}
 		}

@@ -31,7 +31,7 @@ public interface SuperOverrideCommand {
 					continue;
 				}
 
-				set.then(Commands.literal(key.id)
+				set.then(Commands.literal(key.id())
 					.then(Commands.argument("value", key.argument(buildContext))
 						.executes(ctx -> {
 							var session = ClientSessionData.of(Minecraft.getInstance());
@@ -42,7 +42,7 @@ public interface SuperOverrideCommand {
 					)
 				);
 
-				reset.then(Commands.literal(key.id)
+				reset.then(Commands.literal(key.id())
 					.executes(ctx -> {
 						var session = ClientSessionData.of(Minecraft.getInstance());
 						session.dataMap.removeSuperOverride(key);
@@ -67,7 +67,7 @@ public interface SuperOverrideCommand {
 					continue;
 				}
 
-				set.suggests(LevelDataCommand.SESSION_NAMES).then(Commands.literal(key.id)
+				set.suggests(LevelDataCommand.SESSION_NAMES).then(Commands.literal(key.id())
 					.then(Commands.argument("value", key.argument(buildContext))
 						.executes(ctx -> {
 							var session = ClientSessionData.of(Minecraft.getInstance());
@@ -79,7 +79,7 @@ public interface SuperOverrideCommand {
 					)
 				);
 
-				reset.suggests(LevelDataCommand.SESSION_NAMES).then(Commands.literal(key.id)
+				reset.suggests(LevelDataCommand.SESSION_NAMES).then(Commands.literal(key.id())
 					.executes(ctx -> {
 						var session = ClientSessionData.of(Minecraft.getInstance());
 						var dimension = ResourceKey.create(Registries.DIMENSION, ctx.getArgument("dimension", Identifier.class));
@@ -105,7 +105,7 @@ public interface SuperOverrideCommand {
 					continue;
 				}
 
-				set.then(Commands.literal(key.id)
+				set.then(Commands.literal(key.id())
 					.then(Commands.argument("value", key.argument(buildContext))
 						.executes(ctx -> {
 							var value = key.get(ctx, "value");
@@ -121,7 +121,7 @@ public interface SuperOverrideCommand {
 					)
 				);
 
-				reset.then(Commands.literal(key.id)
+				reset.then(Commands.literal(key.id())
 					.executes(ctx -> {
 						var selector = EntityArgument.getPlayers(ctx, "player");
 

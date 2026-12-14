@@ -38,6 +38,7 @@ import dev.latvian.mods.vidlib.feature.note.Note;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticleManager;
 import dev.latvian.mods.vidlib.feature.pin.Pins;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
+import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
 import dev.latvian.mods.vidlib.feature.prop.AddPropPayload;
 import dev.latvian.mods.vidlib.feature.prop.ClientProps;
 import dev.latvian.mods.vidlib.feature.prop.PropData;
@@ -50,6 +51,7 @@ import dev.latvian.mods.vidlib.feature.session.ClientSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.structure.GhostStructure;
 import dev.latvian.mods.vidlib.feature.waypoint.ClientWaypoints;
+import dev.latvian.mods.vidlib.math.knumber.SyncGlobalNumberVariablesPayload;
 import imgui.ImGui;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -239,11 +241,14 @@ public class VLReplayIntegration {
 		VidLib.LOGGER.info("Replay Game snapshot");
 		var packets = event.getPackets();
 		var player = event.getSession().getPlayer();
+		var level = player.level();
 		var session = ClientSessionData.of(Minecraft.getInstance());
 
-		KLib.syncAll(player, packets, true);
-
-		session.localPlayer.sync(packets, player, 1);
+		packets.s2c(new ReplayMarkerPayload(ReplayMarkerData.builder().group(ReplayMarkerGroup.DATA_SYNC).build()));
+		KLib.sync(player, packets, true);
+		CommonGameEngine.INSTANCE.collectLevelInfo(level, packets, false, true);
+		packets.s2c(new SyncGlobalNumberVariablesPayload(session.globalVariables));
+		session.syncData(packets, session.localPlayer);
 
 		if (!session.markers.isEmpty()) {
 			for (var data : session.markers) {

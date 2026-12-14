@@ -1,10 +1,8 @@
 package dev.latvian.mods.vidlib.core.mixin.common;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.latvian.mods.vidlib.core.api.VLBridge;
 import net.minecraft.network.Connection;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -15,6 +13,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -24,25 +23,20 @@ public abstract class PlayerListMixin {
 	@Final
 	private List<ServerPlayer> players;
 
-	@WrapOperation(method = "placeNewPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getDisplayName()Lnet/minecraft/network/chat/Component;"))
-	private Component vl$getName(ServerPlayer instance, Operation<Component> original) {
-		return Component.literal(instance.getScoreboardName());
+	@Inject(method = "placeNewPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;invalidateStatus()V"))
+	private void vl$placeNewPlayer(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
+		VLBridge.syncServerPlayer.apply(player, player.level(), 0);
 	}
 
-	@Inject(method = "sendLevelInfo", at = @At("RETURN"))
-	private void vl$sendLevelInfo(ServerPlayer player, ServerLevel level, CallbackInfo ci) {
-		VLBridge.sendLevelInfo.accept(player, level);
-	}
-
-	@Inject(method = "placeNewPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V", ordinal = 3))
-	private void klib$placeNewPlayer(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
-		VLBridge.syncServerPlayer.accept(player, true);
+	@Inject(method = "respawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V"))
+	private void vl$respawn(CallbackInfoReturnable<ServerPlayer> cir, @Local(name = "level") ServerLevel level, @Local(name = "player") ServerPlayer player) {
+		VLBridge.syncServerPlayer.apply(player, level, 2);
 	}
 
 	@Inject(method = "reloadResources", at = @At("RETURN"))
-	private void klib$reloadResources(CallbackInfo ci) {
+	private void vl$reloadResources(CallbackInfo ci) {
 		for (var player : players) {
-			VLBridge.syncServerPlayer.accept(player, false);
+			VLBridge.syncServerPlayer.apply(player, player.level(), 3);
 		}
 	}
 }

@@ -45,6 +45,6 @@ public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) imp
 	@Override
 	@NonNull
 	public String toString() {
-		return "level_data:" + dataKey.id;
+		return "level_data:" + dataKey.id();
 	}
 }
