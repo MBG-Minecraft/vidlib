@@ -9,7 +9,7 @@ public enum DepthOfFieldBlurMode implements StringRepresentable {
 	FAST("fast");
 
 	public static final DepthOfFieldBlurMode[] VALUES = values();
-	public static final DataType<DepthOfFieldBlurMode> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<DepthOfFieldBlurMode> DATA_TYPE = DataType.of("depth_of_field_blur_mode", VALUES);
 
 	public final String name;
 

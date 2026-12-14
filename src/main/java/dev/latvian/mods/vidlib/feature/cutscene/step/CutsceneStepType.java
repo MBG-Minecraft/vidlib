@@ -11,8 +11,8 @@ import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcon;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-public interface CutsceneStepType extends CustomRegistryValue<RegistryFriendlyByteBuf, CutsceneStepType> {
-	CustomRegistry<RegistryFriendlyByteBuf, CutsceneStepType> REGISTRY = CustomRegistry.create("cutscene_step");
+public interface CutsceneStepType extends CustomRegistryValue<CutsceneStepType> {
+	CustomRegistry<CutsceneStepType> REGISTRY = CustomRegistry.create("cutscene_step");
 
 	Codec<Ref<CutsceneStepType>> CODEC = REGISTRY.codec();
 	StreamCodec<RegistryFriendlyByteBuf, Ref<CutsceneStepType>> STREAM_CODEC = REGISTRY.streamCodec();
@@ -20,7 +20,7 @@ public interface CutsceneStepType extends CustomRegistryValue<RegistryFriendlyBy
 
 	int STATE_FACTORY = DynamicType.newPropertyId();
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, CutsceneStepType> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<CutsceneStepType> registry) {
 		// registry.register(LemniscateScreenShakeType.TYPE);
 
 		registry.register(OriginCutsceneStep.TYPE);
@@ -36,7 +36,7 @@ public interface CutsceneStepType extends CustomRegistryValue<RegistryFriendlyBy
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, CutsceneStepType> getRegistry() {
+	default CustomRegistry<CutsceneStepType> getRegistry() {
 		return REGISTRY;
 	}
 

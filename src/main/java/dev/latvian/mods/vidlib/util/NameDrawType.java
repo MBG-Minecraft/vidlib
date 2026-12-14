@@ -12,7 +12,7 @@ public enum NameDrawType implements StringRepresentable {
 	VANILLA("vanilla", Tristate.DEFAULT, Tristate.DEFAULT);
 
 	public static final NameDrawType[] VALUES = values();
-	public static final DataType<NameDrawType> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<NameDrawType> DATA_TYPE = DataType.of("name_draw_type", VALUES);
 
 	private final String name;
 	public final Tristate renderName;

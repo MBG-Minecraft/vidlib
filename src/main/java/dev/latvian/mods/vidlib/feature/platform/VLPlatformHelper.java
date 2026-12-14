@@ -19,8 +19,6 @@ import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.feature.zone.ZoneHit;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubGatewayEventRegistry;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubServerGateway;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
@@ -49,19 +47,19 @@ public class VLPlatformHelper {
 	public void collectDynamicResources(PackType type, Consumer<Identifier> callback) {
 	}
 
-	public void collectScreenShakeTypes(CustomRegistryTypeCollector<ByteBuf, ScreenShakeType> registry) {
+	public void collectScreenShakeTypes(CustomRegistryTypeCollector<ScreenShakeType> registry) {
 		ScreenShakeType.builtInTypes(registry);
 	}
 
-	public void collectScreenEffectTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, ScreenEffect> registry) {
+	public void collectScreenEffectTypes(CustomRegistryTypeCollector<ScreenEffect> registry) {
 		ScreenEffect.builtInTypes(registry);
 	}
 
-	public void collectCutsceneStepTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, CutsceneStepType> registry) {
+	public void collectCutsceneStepTypes(CustomRegistryTypeCollector<CutsceneStepType> registry) {
 		CutsceneStepType.builtInTypes(registry);
 	}
 
-	public void collectTTFFiles(CustomRegistryTypeCollector<ByteBuf, TTFFile> registry) {
+	public void collectTTFFiles(CustomRegistryTypeCollector<TTFFile> registry) {
 		TTFFile.builtInTypes(registry);
 	}
 
@@ -121,5 +119,8 @@ public class VLPlatformHelper {
 
 	public LevelSessionData<?> getClientSessionData(Level level) {
 		throw new IllegalStateException("Wrong side");
+	}
+
+	public void refreshNames(Player player) {
 	}
 }

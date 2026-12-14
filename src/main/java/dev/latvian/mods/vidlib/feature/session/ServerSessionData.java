@@ -4,7 +4,6 @@ import com.mojang.util.UndashedUuid;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.util.PauseType;
-import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.VidLibPaths;
 import dev.latvian.mods.vidlib.core.VLExtensions;
 import dev.latvian.mods.vidlib.feature.capture.PacketCapture;
@@ -12,7 +11,6 @@ import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
-import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
 import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
 import dev.latvian.mods.vidlib.feature.platform.VLPlatformHelper;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubServerGateway;
@@ -248,14 +246,6 @@ public class ServerSessionData extends CommonSessionData {
 		}
 
 		HubServerGateway.stopGateway();
-	}
-
-	public void playerJoined(ServerPlayer player) {
-		PlayerProfiles.cache(player.getGameProfile());
-		var session = PlayerSessionData.of(player);
-		session.setOnline(true);
-		session.setName(player.getScoreboardName());
-		VidLib.sync(player, 2);
 	}
 
 	public void playerLeft(ServerPlayer player) {

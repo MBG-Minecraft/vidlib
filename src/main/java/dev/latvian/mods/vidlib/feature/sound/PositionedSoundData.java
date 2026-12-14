@@ -32,7 +32,7 @@ public record PositionedSoundData(SoundData data, Optional<Ref<KVector>> positio
 		PositionedSoundData::new
 	);
 
-	public static final DataType<PositionedSoundData> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<PositionedSoundData> DATA_TYPE = DataType.of("positioned_sound_data", CODEC, STREAM_CODEC);
 
 	public PositionedSoundData(SoundData data) {
 		this(data, Optional.empty(), false, false);

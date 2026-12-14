@@ -8,10 +8,9 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.ColorBlendMode;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public record ScreenTintEffect(Ref<Gradient> color, ColorBlendMode blendMode) implements ScreenEffect {
-	public static final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> TYPE = DynamicType.create(
+	public static final DynamicType<ScreenEffect> TYPE = DynamicType.create(
 		"screen_tint",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Gradient.CODEC.optionalFieldOf("color", Color.BLACK.toGradient().ref()).forGetter(ScreenTintEffect::color),
@@ -25,7 +24,7 @@ public record ScreenTintEffect(Ref<Gradient> color, ColorBlendMode blendMode) im
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type() {
+	public DynamicType<ScreenEffect> type() {
 		return TYPE;
 	}
 }

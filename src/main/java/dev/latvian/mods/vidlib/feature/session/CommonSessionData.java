@@ -14,7 +14,10 @@ import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.data.InternalServerData;
+import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
+import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
+import dev.latvian.mods.vidlib.feature.input.SyncPlayerInputToClient;
 import dev.latvian.mods.vidlib.feature.zone.Zone;
 import dev.latvian.mods.vidlib.util.NameDrawType;
 import dev.latvian.mods.vidlib.util.RepeatingTask;
@@ -141,10 +144,6 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		}
 	}
 
-	public void sync(S2CPacketConsumer packets) {
-		dataMap.syncAll(packets, SyncServerDataPayload::new);
-	}
-
 	public NameDrawType getNameDrawType() {
 		return dataMap.get(InternalServerData.NAME_DRAW_TYPE);
 	}
@@ -157,5 +156,25 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		dataMap.set(InternalServerData.NAME_DRAW_MIN_DIST, min);
 		dataMap.set(InternalServerData.NAME_DRAW_MID_DIST, mid);
 		dataMap.set(InternalServerData.NAME_DRAW_MAX_DIST, max);
+	}
+
+	public void syncData(S2CPacketConsumer packets, @Nullable PlayerSessionData self) {
+		dataMap.syncAll(packets, SyncServerDataPayload::new);
+
+		for (var levelData : levelMap.values()) {
+			levelData.dataMap.syncAll(packets, SyncLevelDataPayload::new);
+		}
+
+		if (self != null) {
+			packets.s2c(new SyncPlayerInputToClient(self.uuid, self.input));
+			self.dataMap.syncAll(packets, SyncPlayerDataPayload::new);
+		}
+
+		for (var s : playerMap.values()) {
+			if (s != self) {
+				packets.s2c(new SyncPlayerInputToClient(s.uuid, s.input));
+				s.dataMap.syncAll(packets, SyncPlayerDataPayload::new);
+			}
+		}
 	}
 }

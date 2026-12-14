@@ -5,10 +5,9 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcon;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public record ScreenEffectCutsceneStep(Ref<ScreenEffect> effect) implements CutsceneStepType {
-	public static final DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> TYPE = DynamicType.create(
+	public static final DynamicType<CutsceneStepType> TYPE = DynamicType.create(
 		"screen_effect",
 		"effect",
 		ScreenEffect.CODEC,
@@ -18,7 +17,7 @@ public record ScreenEffectCutsceneStep(Ref<ScreenEffect> effect) implements Cuts
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> type() {
+	public DynamicType<CutsceneStepType> type() {
 		return TYPE;
 	}
 

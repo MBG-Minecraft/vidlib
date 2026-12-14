@@ -5,13 +5,12 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.NonNull;
 
 public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) implements EntityFilter {
-	public static final DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static final DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"player_data",
 		"key",
 		DataKey.PLAYER.dataKeyCodec,
@@ -21,7 +20,7 @@ public record PlayerDataEntityFilter(DataKey<PlayerSessionData, ?> dataKey) impl
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

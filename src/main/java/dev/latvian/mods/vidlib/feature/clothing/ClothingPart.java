@@ -9,7 +9,7 @@ import dev.latvian.mods.klib.gradient.Gradient;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
@@ -30,7 +30,7 @@ public record ClothingPart(Identifier texture, Ref<Gradient> colors) {
 
 	public static final Codec<ClothingPart> CODEC = KLibCodecs.or(ID_CODEC, ENTRY_CODEC);
 
-	public static final StreamCodec<ByteBuf, ClothingPart> STREAM_CODEC = CompositeStreamCodec.of(
+	public static final StreamCodec<RegistryFriendlyByteBuf, ClothingPart> STREAM_CODEC = CompositeStreamCodec.of(
 		ID.STREAM_CODEC, ClothingPart::texture,
 		KLibStreamCodecs.optional(Gradient.STREAM_CODEC, Gradient.EMPTY), ClothingPart::colors,
 		ClothingPart::new

@@ -4,10 +4,9 @@ import dev.latvian.mods.klib.gradient.Gradient;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public record OverlayColorEffect(Ref<Gradient> color) implements ScreenEffect {
-	public static final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> TYPE = DynamicType.create(
+	public static final DynamicType<ScreenEffect> TYPE = DynamicType.create(
 		"overlay_color",
 		"color",
 		Gradient.CODEC,
@@ -17,7 +16,7 @@ public record OverlayColorEffect(Ref<Gradient> color) implements ScreenEffect {
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type() {
+	public DynamicType<ScreenEffect> type() {
 		return TYPE;
 	}
 }

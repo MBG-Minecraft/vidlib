@@ -14,7 +14,6 @@ import dev.latvian.mods.klib.visual.Visual;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.Position;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.phys.Vec3;
@@ -78,9 +77,9 @@ public class Decal implements Visual {
 		Decal::new
 	);
 
-	public static final DataType<Decal> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<Decal> DATA_TYPE = DataType.of("decal", CODEC, STREAM_CODEC);
 
-	public static final DynamicType<RegistryFriendlyByteBuf, Visual> TYPE = DynamicType.create("decal", MAP_CODEC, STREAM_CODEC);
+	public static final DynamicType<Visual> TYPE = DynamicType.create("decal", MAP_CODEC, STREAM_CODEC);
 
 	public Decal parent;
 	public DecalType type;
@@ -173,7 +172,7 @@ public class Decal implements Visual {
 	}
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Visual> type() {
+	public DynamicType<Visual> type() {
 		return TYPE;
 	}
 

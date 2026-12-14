@@ -23,8 +23,8 @@ public record Cutscene(
 	boolean openPreviousScreen,
 	boolean hidePlayer,
 	List<CutsceneStep> steps
-) implements CustomRegistryValue<RegistryFriendlyByteBuf, Cutscene> {
-	public static final DynamicType<RegistryFriendlyByteBuf, Cutscene> TYPE = DynamicType.create(
+) implements CustomRegistryValue<Cutscene> {
+	public static final DynamicType<Cutscene> TYPE = DynamicType.create(
 		"default",
 		RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.BOOL.optionalFieldOf("allow_movement", false).forGetter(Cutscene::allowMovement),
@@ -39,7 +39,7 @@ public record Cutscene(
 		)
 	);
 
-	public static final CustomRegistry<RegistryFriendlyByteBuf, Cutscene> REGISTRY = CustomRegistry.create("cutscene", TYPE);
+	public static final CustomRegistry<Cutscene> REGISTRY = CustomRegistry.create("cutscene", TYPE);
 
 	public static final Codec<Ref<Cutscene>> CODEC = REGISTRY.codec();
 	public static final StreamCodec<RegistryFriendlyByteBuf, Ref<Cutscene>> STREAM_CODEC = REGISTRY.streamCodec();
@@ -61,12 +61,12 @@ public record Cutscene(
 	}
 
 	@Override
-	public CustomRegistry<RegistryFriendlyByteBuf, Cutscene> getRegistry() {
+	public CustomRegistry<Cutscene> getRegistry() {
 		return REGISTRY;
 	}
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Cutscene> type() {
+	public DynamicType<Cutscene> type() {
 		return TYPE;
 	}
 

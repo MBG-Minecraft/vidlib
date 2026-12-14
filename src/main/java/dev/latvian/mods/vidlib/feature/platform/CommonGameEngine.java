@@ -1,6 +1,9 @@
 package dev.latvian.mods.vidlib.feature.platform;
 
 import dev.latvian.mods.klib.entity.EntityUtils;
+import dev.latvian.mods.klib.entity.PlayerTarget;
+import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
+import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.klib.particle.LineParticleOptions;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformModInfo;
@@ -12,8 +15,12 @@ import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
 import dev.latvian.mods.vidlib.feature.entity.VLEntityUtils;
 import dev.latvian.mods.vidlib.feature.gradient.VLGradients;
 import dev.latvian.mods.vidlib.feature.net.Context;
+import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
+import dev.latvian.mods.vidlib.feature.prop.RefreshPropsPayload;
+import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
+import dev.latvian.mods.vidlib.feature.session.ServerLevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.ServerPlayerSessionData;
 import dev.mrbeastgaming.mods.hub.api.data.HubFileType;
 import dev.mrbeastgaming.mods.hub.api.data.HubUsedPort;
@@ -570,5 +577,38 @@ public class CommonGameEngine {
 
 	public boolean isAFK(ServerPlayer player) {
 		return player.getLastActionTime() > 0L && Util.getMillis() - player.getLastActionTime() > 60_000L;
+	}
+
+	public void sendLevelInfo(ServerPlayer player, ServerLevel level, boolean fullData) {
+		collectLevelInfo(level, PlayerTarget.of(player), fullData);
+	}
+
+	public void collectLevelInfo(Level level, S2CPacketConsumer packets, boolean fullData) {
+		var session = ServerLevelSessionData.of(level);
+
+		if (fullData) {
+			packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REFRESH));
+		} else {
+			packets.s2c(new RefreshPropsPayload(session.props.levelProps.ids()));
+		}
+
+		for (var prop : session.props.levelProps) {
+			packets.s2c(prop.createAddPacket());
+		}
+	}
+
+	public void syncServerPlayer(ServerPlayer player, boolean login) {
+		var session = PlayerSessionData.of(player);
+
+		if (login) {
+			PlayerProfiles.cache(player.getGameProfile());
+			session.setOnline(true);
+			session.setName(player.getScoreboardName());
+		}
+
+		var packets = new S2CPacketBundleBuilder();
+		session.sync(packets, player, login ? 2 : 0);
+
+		packets.send(player);
 	}
 }

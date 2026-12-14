@@ -3,12 +3,11 @@ package dev.latvian.mods.vidlib.feature.cutscene.step;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcon;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 
 public record BottomBarTextCutsceneStep(Component text) implements CutsceneStepType {
-	public static final DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> TYPE = DynamicType.create(
+	public static final DynamicType<CutsceneStepType> TYPE = DynamicType.create(
 		"bottom_bar_text",
 		"text",
 		ComponentSerialization.CODEC,
@@ -19,7 +18,7 @@ public record BottomBarTextCutsceneStep(Component text) implements CutsceneStepT
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> type() {
+	public DynamicType<CutsceneStepType> type() {
 		return TYPE;
 	}
 

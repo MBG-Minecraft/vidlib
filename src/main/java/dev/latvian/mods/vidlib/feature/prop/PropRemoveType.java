@@ -15,7 +15,7 @@ public enum PropRemoveType implements StringRepresentable {
 	EXPIRED("expired"),
 	REPLACED("replaced"),
 	RESOURCE_RELOAD("resource_reload"),
-	DIMENSION_CHANGE("dimension_change"),
+	REFRESH("refresh"),
 	REPLAY("replay");
 
 	private final String name;

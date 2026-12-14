@@ -5,6 +5,8 @@
 #include <vidlib:decal_config.glsl>
 //@formatter:on
 
+#define SQRT_3D2 0.86602540378
+
 uniform sampler2D InSampler;
 uniform sampler2D InDepthSampler;
 uniform sampler2D TerrainInDepthSampler;
@@ -25,8 +27,6 @@ layout(std140) uniform VidLibDecals {
 };
 
 layout(location = 0) out vec4 fragColor;
-
-const float sqrt3d2 = sqrt(3.0) / 2.0;
 
 uvec4 fetchRGBA8u(ivec2 tc) {
 	vec4 s = texelFetch(DataSampler, tc, 0) * 255.0;
@@ -57,8 +57,8 @@ float getInside(int type, vec3 pos, float inner, float outer, float height, floa
 		pos.z = sin(angle) * len;
 
 		float m = 1.0 / cos(angle - degSegd2);
-		float hs = inner * sqrt3d2;
-		float he = outer * sqrt3d2;
+		float hs = inner * SQRT_3D2;
+		float he = outer * SQRT_3D2;
 		float rhs = hs * m;
 		float rhe = he * m;
 		float h = (len - rhs) / (rhe - rhs);
@@ -127,11 +127,7 @@ vec4 blend(vec4 result, vec4 with, int mode) {
 }
 
 vec3 clip(vec2 coord, float depth) {
-	vec4 clipPos;
-	clipPos.xy = coord * 2.0 - 1.0;
-	clipPos.z = depth; // * 2.0 - 1.0;
-	clipPos.w = 1.0;
-	vec4 homogenousPos = InverseViewProjectionMat * clipPos;
+	vec4 homogenousPos = InverseViewProjectionMat * vec4(coord * 2.0 - 1.0, depth, 1.0);
 	return homogenousPos.xyz / homogenousPos.w;
 }
 

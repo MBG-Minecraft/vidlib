@@ -21,5 +21,5 @@ public record FluidPlane(ZoneFluid fluid, float y) {
 		FluidPlane::new
 	);
 
-	public static final DataType<FluidPlane> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<FluidPlane> DATA_TYPE = DataType.of("fluid_plane", CODEC, STREAM_CODEC);
 }

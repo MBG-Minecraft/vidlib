@@ -52,8 +52,8 @@ public record Zone(
 	Optional<ZoneFluid> fluid,
 	ZoneDisplayInfo display,
 	EnvironmentAttributeMap atmosphere
-) implements CustomRegistryValue<RegistryFriendlyByteBuf, Zone> {
-	public static final DynamicType<RegistryFriendlyByteBuf, Zone> TYPE = DynamicType.create(
+) implements CustomRegistryValue<Zone> {
+	public static final DynamicType<Zone> TYPE = DynamicType.create(
 		"default",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			ExtraCodecs.intRange(-128, 127).optionalFieldOf("priority", 0).forGetter(Zone::priority),
@@ -86,7 +86,7 @@ public record Zone(
 		)
 	);
 
-	public static final CustomRegistry<RegistryFriendlyByteBuf, Zone> REGISTRY = CustomRegistry.create("zone", TYPE);
+	public static final CustomRegistry<Zone> REGISTRY = CustomRegistry.create("zone", TYPE);
 	public static final Codec<Ref<Zone>> CODEC = REGISTRY.codec();
 	public static final StreamCodec<RegistryFriendlyByteBuf, Ref<Zone>> STREAM_CODEC = REGISTRY.streamCodec();
 	public static final DataType<Ref<Zone>> DATA_TYPE = REGISTRY.dataType();
@@ -233,12 +233,12 @@ public record Zone(
 	}
 
 	@Override
-	public CustomRegistry<RegistryFriendlyByteBuf, Zone> getRegistry() {
+	public CustomRegistry<Zone> getRegistry() {
 		return REGISTRY;
 	}
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, Zone> type() {
+	public DynamicType<Zone> type() {
 		return TYPE;
 	}
 }

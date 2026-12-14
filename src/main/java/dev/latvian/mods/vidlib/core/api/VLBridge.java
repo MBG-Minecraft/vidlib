@@ -106,4 +106,6 @@ public class VLBridge {
 	public static BiPredicate<Player, Entity> preventDismount;
 	public static Consumer<ServerPlayer> tickPlayerSync;
 	public static BiFunction<Entity, Component, Component> getBelowNameText;
+	public static BiConsumer<ServerPlayer, ServerLevel> sendLevelInfo;
+	public static BiConsumer<ServerPlayer, Boolean> syncServerPlayer;
 }

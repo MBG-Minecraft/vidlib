@@ -2,10 +2,10 @@ package dev.latvian.mods.vidlib.feature.prop;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
@@ -58,7 +58,7 @@ public abstract class Props {
 			} else {
 				var builder = new S2CPacketBundleBuilder();
 				levelProps.add(prop, builder);
-				builder.send(PlayerTarget.of(level));
+				builder.send((ServerLevel) level);
 			}
 		}
 	}

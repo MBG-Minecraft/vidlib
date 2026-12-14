@@ -3,7 +3,6 @@ package dev.latvian.mods.vidlib.feature.session;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.entity.PlayerInput;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
-import dev.latvian.mods.klib.registry.CustomRegistry;
 import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.vidlib.core.VLExtensions;
@@ -11,9 +10,7 @@ import dev.latvian.mods.vidlib.feature.clothing.PlayerClothing;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
 import dev.latvian.mods.vidlib.feature.data.InternalPlayerData;
-import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
-import dev.latvian.mods.vidlib.feature.input.SyncPlayerInputToClient;
 import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
 import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
@@ -22,7 +19,6 @@ import dev.latvian.mods.vidlib.feature.zone.ZoneTag;
 import dev.latvian.mods.vidlib.math.knumber.SyncGlobalNumberVariablesPayload;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -72,44 +68,15 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	public void sync(S2CPacketConsumer packets, Player player, int syncType) {
 		var level = player.level();
 
-		if (level.getServer() != null) {
-			packets.s2c(level.getServer().clockManager().createFullSyncPacket());
-		}
-		// packets.s2c(new ServerFeaturesPayload(FeatureSet.SERVER_FEATURES.get()));
-
-		CustomRegistry.syncAll(player, packets);
-
 		packets.s2c(new SyncGlobalNumberVariablesPayload(commonData.globalVariables));
 
-		if (syncType > 0) {
-			player.refreshDisplayName();
+		commonData.syncData(packets, this);
 
-			if (player instanceof ServerPlayer serverPlayer) {
-				serverPlayer.refreshTabListName();
-			}
-		}
+		var props = LevelSessionData.of(level).props;
+		packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REPLAY));
 
-		commonData.sync(packets);
-
-		dataMap.syncAll(packets, SyncPlayerDataPayload::new);
-
-		for (var s : commonData.playerMap.values()) {
-			if (s != this) {
-				packets.s2c(new SyncPlayerInputToClient(s.uuid, s.input));
-				s.dataMap.syncAll(packets, SyncPlayerDataPayload::new);
-			}
-		}
-
-		if (syncType > 0) {
-			var props = LevelSessionData.of(level).props;
-
-			if (syncType == 1) {
-				packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REPLAY));
-			}
-
-			for (var prop : props.levelProps) {
-				packets.s2c(prop.createAddPacket());
-			}
+		for (var prop : props.levelProps) {
+			packets.s2c(prop.createAddPacket());
 		}
 	}
 

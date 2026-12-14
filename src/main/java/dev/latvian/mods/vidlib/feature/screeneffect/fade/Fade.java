@@ -9,7 +9,7 @@ import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.gradient.Gradient;
 import dev.latvian.mods.klib.registry.Ref;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.EasingType;
@@ -38,7 +38,7 @@ public record Fade(Ref<Gradient> color, int fadeInTicks, int pauseTicks, Optiona
 
 	public static final Codec<Fade> CODEC = KLibCodecs.or(List.of(LITERAL_CODEC, DIRECT_CODEC));
 
-	public static final StreamCodec<ByteBuf, Fade> STREAM_CODEC = CompositeStreamCodec.of(
+	public static final StreamCodec<RegistryFriendlyByteBuf, Fade> STREAM_CODEC = CompositeStreamCodec.of(
 		Gradient.STREAM_CODEC, Fade::color,
 		ByteBufCodecs.VAR_INT, Fade::fadeInTicks,
 		ByteBufCodecs.VAR_INT, Fade::pauseTicks,

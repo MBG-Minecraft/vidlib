@@ -5,10 +5,10 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.klib.util.StringUtils;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
@@ -28,8 +28,8 @@ public class ClothingSet {
 
 	public static final Codec<ClothingSet> CODEC = ClothingPart.CODEC.listOf().xmap(ClothingSet::of, ClothingSet::parts);
 
-	public static final StreamCodec<ByteBuf, ClothingSet> STREAM_CODEC = KLibStreamCodecs.listOf(ClothingPart.STREAM_CODEC).map(ClothingSet::of, ClothingSet::parts);
-	public static final DataType<ClothingSet> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final StreamCodec<RegistryFriendlyByteBuf, ClothingSet> STREAM_CODEC = KLibStreamCodecs.listOf(ClothingPart.STREAM_CODEC).map(ClothingSet::of, ClothingSet::parts);
+	public static final DataType<ClothingSet> DATA_TYPE = DataType.of("clothing_set", CODEC, STREAM_CODEC);
 
 	public static ClothingSet join(ClothingSet a, ClothingSet b) {
 		if (a.parts.isEmpty()) {

@@ -24,10 +24,9 @@ import dev.latvian.mods.vidlib.feature.zone.ZoneEvent;
 import dev.latvian.mods.vidlib.feature.zone.ZoneHit;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubGatewayEventRegistry;
 import dev.mrbeastgaming.mods.hub.api.gateway.HubServerGatewayEventRegistryEvent;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -81,25 +80,25 @@ public class VLNeoPlatformHelper extends VLPlatformHelper {
 	}
 
 	@Override
-	public void collectScreenShakeTypes(CustomRegistryTypeCollector<ByteBuf, ScreenShakeType> registry) {
+	public void collectScreenShakeTypes(CustomRegistryTypeCollector<ScreenShakeType> registry) {
 		super.collectScreenShakeTypes(registry);
 		ModLoader.postEvent(new ScreenShakeTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectScreenEffectTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, ScreenEffect> registry) {
+	public void collectScreenEffectTypes(CustomRegistryTypeCollector<ScreenEffect> registry) {
 		super.collectScreenEffectTypes(registry);
 		ModLoader.postEvent(new ScreenEffectRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectCutsceneStepTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, CutsceneStepType> registry) {
+	public void collectCutsceneStepTypes(CustomRegistryTypeCollector<CutsceneStepType> registry) {
 		super.collectCutsceneStepTypes(registry);
 		ModLoader.postEvent(new CutsceneStepTypeRegistryEvent(registry));
 	}
 
 	@Override
-	public void collectTTFFiles(CustomRegistryTypeCollector<ByteBuf, TTFFile> registry) {
+	public void collectTTFFiles(CustomRegistryTypeCollector<TTFFile> registry) {
 		super.collectTTFFiles(registry);
 		ModLoader.postEvent(new TTFFileRegistryEvent(registry));
 	}
@@ -141,5 +140,14 @@ public class VLNeoPlatformHelper extends VLPlatformHelper {
 	@Override
 	public void playerClickedOnZone(Player player, ZoneHit hit) {
 		NeoForge.EVENT_BUS.post(new ZoneEvent.ClickedOn(player, hit));
+	}
+
+	@Override
+	public void refreshNames(Player player) {
+		player.refreshDisplayName();
+
+		if (player instanceof ServerPlayer serverPlayer) {
+			serverPlayer.refreshTabListName();
+		}
 	}
 }

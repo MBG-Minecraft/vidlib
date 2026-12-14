@@ -17,20 +17,24 @@ import java.util.List;
 import java.util.UUID;
 
 public record EntitySnapshot(UUID player, Vec3 position, Rotation rotation, boolean crouching) {
-	public static final DataType<EntitySnapshot> DATA_TYPE = DataType.of(RecordCodecBuilder.create(instance -> instance.group(
-		KLibCodecs.UUID.fieldOf("player").forGetter(EntitySnapshot::player),
-		Vec3.CODEC.fieldOf("position").forGetter(EntitySnapshot::position),
-		Rotation.CODEC.fieldOf("rotation").forGetter(EntitySnapshot::rotation),
-		Codec.BOOL.fieldOf("crouching").forGetter(EntitySnapshot::crouching)
-	).apply(instance, EntitySnapshot::new)), CompositeStreamCodec.of(
-		KLibStreamCodecs.UUID, EntitySnapshot::player,
-		MCStreamCodecs.VEC3, EntitySnapshot::position,
-		Rotation.STREAM_CODEC, EntitySnapshot::rotation,
-		ByteBufCodecs.BOOL, EntitySnapshot::crouching,
-		EntitySnapshot::new
-	));
+	public static final DataType<EntitySnapshot> DATA_TYPE = DataType.of(
+		"entity_snapshot",
+		RecordCodecBuilder.create(instance -> instance.group(
+			KLibCodecs.UUID.fieldOf("player").forGetter(EntitySnapshot::player),
+			Vec3.CODEC.fieldOf("position").forGetter(EntitySnapshot::position),
+			Rotation.CODEC.fieldOf("rotation").forGetter(EntitySnapshot::rotation),
+			Codec.BOOL.fieldOf("crouching").forGetter(EntitySnapshot::crouching)
+		).apply(instance, EntitySnapshot::new)),
+		CompositeStreamCodec.of(
+			KLibStreamCodecs.UUID, EntitySnapshot::player,
+			MCStreamCodecs.VEC3, EntitySnapshot::position,
+			Rotation.STREAM_CODEC, EntitySnapshot::rotation,
+			ByteBufCodecs.BOOL, EntitySnapshot::crouching,
+			EntitySnapshot::new
+		)
+	);
 
-	public static final DataType<List<EntitySnapshot>> LIST_DATA_TYPE = DATA_TYPE.listOf();
+	public static final DataType<List<EntitySnapshot>> LIST_DATA_TYPE = DATA_TYPE.listOf("entity_snapshot_list");
 
 	public EntitySnapshot(Entity entity) {
 		this(entity.getUUID(), entity.position(), EntityUtils.getViewRotation(entity, 1F), entity.isCrouching());

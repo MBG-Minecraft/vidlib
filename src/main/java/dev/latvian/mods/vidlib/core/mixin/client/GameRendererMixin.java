@@ -1,6 +1,7 @@
 package dev.latvian.mods.vidlib.core.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.latvian.mods.vidlib.core.api.client.VLGameRenderer;
 import dev.latvian.mods.vidlib.feature.canvas.Canvas;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -36,31 +38,14 @@ public abstract class GameRendererMixin implements VLGameRenderer {
 	@Unique
 	private boolean vl$bobViewport;
 
-	/**
-	 * 1.21.5 redirected {@code LivingEntity.getHurtDir()} away from the hurt-camera bob.
-	 * 26.3's {@code bobHurt(CameraRenderState, PoseStack)} no longer touches the entity: it
-	 * reads {@code CameraEntityRenderState.hurtTime}, so that field read is the equivalent
-	 * expression to neutralise.
-	 */
-	@ModifyExpressionValue(method = "bobHurt", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/CameraEntityRenderState;hurtTime:F"))
-	private float vl$bobHurt(float original) {
-		return 0F;
+	@ModifyArg(method = "bobHurt", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V", ordinal = 2), index = 1)
+	private float vl$bobHurtTiltAmount(float original) {
+		return ClientGameEngine.INSTANCE.overrideCameraHurtTilt(original);
 	}
 
-	@Inject(method = "nightVisionScale", at = @At("HEAD"), cancellable = true)
-	private static void vl$getNightVisionStrength(LivingEntity entity, float delta, CallbackInfoReturnable<Float> cir) {
-		var override = ClientGameEngine.INSTANCE.overrideNightVisionScale(entity, delta);
-
-		if (override != null) {
-			cir.setReturnValue(override);
-		}
-	}
-
-	@Inject(method = "renderLevel", at = @At("HEAD"), cancellable = true)
-	private void vl$renderLevelHead(CallbackInfo ci) {
-		if (minecraft.getWindow().isInvisible()) {
-			ci.cancel();
-		}
+	@ModifyReturnValue(method = "nightVisionScale", at = @At("RETURN"))
+	private static float vl$getNightVisionStrength(float original, @Local(argsOnly = true, name = "camera") LivingEntity camera, @Local(argsOnly = true, name = "a") float a) {
+		return ClientGameEngine.INSTANCE.overrideNightVisionScale(camera, a, original);
 	}
 
 	@Inject(method = "shouldRenderBlockOutline", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getCameraEntity()Lnet/minecraft/world/entity/Entity;"), cancellable = true)

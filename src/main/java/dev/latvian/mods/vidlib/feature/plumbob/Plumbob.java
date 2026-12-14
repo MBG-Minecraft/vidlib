@@ -35,7 +35,7 @@ public record Plumbob(
 		Plumbob::new
 	);
 
-	public static final DataType<Plumbob> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<Plumbob> DATA_TYPE = DataType.of("plumbob", CODEC, STREAM_CODEC);
 
 	public Plumbob(Ref<Icon> icon) {
 		this(icon, Optional.empty(), 0F, 1F);

@@ -271,6 +271,10 @@ public class PropList implements Iterable<Prop> {
 		return map.size();
 	}
 
+	public int[] ids() {
+		return map.keySet().toIntArray();
+	}
+
 	public boolean intersectsSolid(@Nullable Entity entity, AABB collisionBox) {
 		if (entity == null || collidingProps.isEmpty()) {
 			return false;

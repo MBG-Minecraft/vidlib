@@ -8,13 +8,12 @@ import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.kvector.KVector;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public record FollowingPropKVector(int prop, PositionType positionType) implements KVector {
-	public static final DynamicType<RegistryFriendlyByteBuf, KVector> TYPE = DynamicType.create(
+	public static final DynamicType<KVector> TYPE = DynamicType.create(
 		"following_prop",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			Codec.INT.fieldOf("prop").forGetter(FollowingPropKVector::prop),
@@ -28,7 +27,7 @@ public record FollowingPropKVector(int prop, PositionType positionType) implemen
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KVector> type() {
+	public DynamicType<KVector> type() {
 		return TYPE;
 	}
 

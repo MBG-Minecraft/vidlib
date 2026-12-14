@@ -8,7 +8,6 @@ import dev.latvian.mods.vidlib.feature.imgui.ImGuiUtils;
 import dev.latvian.mods.vidlib.feature.imgui.Panel;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
 import imgui.ImGui;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public class ScreenEffectPanel extends Panel {
 	public static final ScreenEffectPanel INSTANCE = new ScreenEffectPanel();
@@ -19,7 +18,7 @@ public class ScreenEffectPanel extends Panel {
 		super("screen-effects", "Screen Effects");
 	}
 
-	private void add(ImGraphics graphics, DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type, ScreenEffectClientInfo<?> clientInfo) {
+	private void add(ImGraphics graphics, DynamicType<ScreenEffect> type, ScreenEffectClientInfo<?> clientInfo) {
 		if (clientInfo.stateFactory == null) {
 			graphics.beginDisabled();
 		}
@@ -62,14 +61,14 @@ public class ScreenEffectPanel extends Panel {
 		int count = 0;
 
 		for (var type : ScreenEffect.REGISTRY.typeList()) {
-			var clientInfo = type instanceof DynamicType<?, ?> dynamicType ? ScreenEffectClientInfo.get(dynamicType) : null;
+			var clientInfo = type instanceof DynamicType<?> dynamicType ? ScreenEffectClientInfo.get(dynamicType) : null;
 
 			if (clientInfo != null) {
 				if (count % 5 != 0) {
 					ImGui.sameLine();
 				}
 
-				add(graphics, (DynamicType<RegistryFriendlyByteBuf, ScreenEffect>) type, clientInfo);
+				add(graphics, (DynamicType<ScreenEffect>) type, clientInfo);
 				count++;
 			}
 		}

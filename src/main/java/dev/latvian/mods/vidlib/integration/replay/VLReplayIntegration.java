@@ -1,5 +1,6 @@
 package dev.latvian.mods.vidlib.integration.replay;
 
+import dev.latvian.mods.klib.KLib;
 import dev.latvian.mods.replay.api.ReplayMarkerData;
 import dev.latvian.mods.replay.api.ReplayMarkerGroup;
 import dev.latvian.mods.replay.api.ReplayMarkerType;
@@ -239,6 +240,9 @@ public class VLReplayIntegration {
 		var packets = event.getPackets();
 		var player = event.getSession().getPlayer();
 		var session = ClientSessionData.of(Minecraft.getInstance());
+
+		KLib.syncAll(player, packets, true);
+
 		session.localPlayer.sync(packets, player, 1);
 
 		if (!session.markers.isEmpty()) {

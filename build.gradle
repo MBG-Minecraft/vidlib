@@ -206,10 +206,9 @@ dependencies {
 	accessTransformers("dev.latvian.mods:klib:$klib_version")
 	interfaceInjectionData("dev.latvian.mods:klib:$klib_version")
 
-	compileOnly("com.github.SrRapero720:watermedia:3.0.4")
-	compileOnly("com.github.SrRapero720:watermedia-binaries:3.0.4")
-
-	compileOnly('com.github.luben:zstd-jni:1.5.7-7')
+	compileOnly("com.github.luben:zstd-jni:$zstd_version")
+	compileOnly("com.github.SrRapero720:watermedia:$watermedia_api_version")
+	compileOnly("com.github.SrRapero720:watermedia-binaries:$watermedia_binaries_version")
 	compileOnly("dev.latvian.mods:imgui-resources:$imgui_resources_version")
 	compileOnly("maven.modrinth:simple-voice-chat:$simple_voice_chat_version")
 	compileOnly("maven.modrinth:iris:$iris_version")

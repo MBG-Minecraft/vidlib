@@ -2,7 +2,6 @@ package dev.latvian.mods.vidlib;
 
 import dev.latvian.mods.klib.command.CustomRegistryRegistryEvent;
 import dev.latvian.mods.klib.data.DataTypeRegistryEvent;
-import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.entity.filter.EntityFilterTypeRegistryEvent;
 import dev.latvian.mods.klib.knumber.KNumberTypeRegistryEvent;
 import dev.latvian.mods.klib.kvector.KVectorTypeRegistryEvent;
@@ -127,7 +126,7 @@ public class VidLibEventHandler {
 
 	@SubscribeEvent
 	public static void dataTypeRegistry(DataTypeRegistryEvent event) {
-		VLDataTypes.register(event.getCollector());
+		VLDataTypes.register(event.getRegistry());
 	}
 
 	@SubscribeEvent
@@ -155,11 +154,6 @@ public class VidLibEventHandler {
 	public static void syncReload(OnDatapackSyncEvent event) {
 		if (event.getPlayer() == null) {
 			AutoInit.Type.DATA_LOADED.invoke();
-
-			for (var player : event.getPlayerList().getPlayers()) {
-				VidLib.sync(player, 0);
-			}
-
 			ServerSessionData.of(event.getPlayerList().getServer()).updateZones(Zone.REGISTRY.values());
 		}
 	}
@@ -167,7 +161,6 @@ public class VidLibEventHandler {
 	@SubscribeEvent
 	public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
 		if (event.getEntity() instanceof ServerPlayer player) {
-			ServerSessionData.of(player.level().getServer()).playerJoined(player);
 			HubServerGateway.playerLoggedIn(player);
 		}
 	}
@@ -187,13 +180,13 @@ public class VidLibEventHandler {
 			var packets = new S2CPacketBundleBuilder();
 			var props = LevelSessionData.of(level).props;
 
-			packets.s2c(new RemoveAllPropsPayload(PropRemoveType.DIMENSION_CHANGE));
+			packets.s2c(new RemoveAllPropsPayload(PropRemoveType.REFRESH));
 
 			for (var prop : props.levelProps) {
 				packets.s2c(prop.createAddPacket());
 			}
 
-			packets.send(PlayerTarget.of(player));
+			packets.send(player);
 			HubServerGateway.playerChangedDimension(player, event.getFrom(), event.getTo());
 		}
 	}

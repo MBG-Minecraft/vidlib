@@ -610,22 +610,25 @@ public class ClientGameEngine {
 		return null;
 	}
 
-	@Nullable
-	public Float overrideNightVisionScale(LivingEntity entity, float delta) {
+	public float overrideNightVisionScale(LivingEntity entity, float delta, float original) {
 		// Removes the night vision fade in/out effect nearing the end of the effect
 		var effect = entity.getEffect(MobEffects.NIGHT_VISION);
 
 		if (effect == null) {
-			return null;
+			return original;
 		}
 
 		int duration = effect.getDuration();
 
 		if (effect.isInfiniteDuration()) {
-			return null;
+			return original;
 		}
 
 		return duration > 20F ? 1F : duration / 20F;
+	}
+
+	public float overrideCameraHurtTilt(float original) {
+		return original;
 	}
 
 	public boolean handleDebugKeys(Minecraft mc, int key) {

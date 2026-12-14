@@ -2,6 +2,7 @@ package dev.latvian.mods.vidlib.feature.prop.builtin.structure;
 
 import dev.latvian.mods.klib.block.PositionedBlock;
 import dev.latvian.mods.klib.color.Color;
+import dev.latvian.mods.klib.data.DataTypes;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.vidlib.feature.auto.AutoRegister;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class StructureProp extends Prop {
-	public static final PropData<StructureProp, Identifier> STRUCTURE = PropData.create(StructureProp.class, "structure", ID.DATA_TYPE, p -> p.structure, StructureProp::setStructure);
+	public static final PropData<StructureProp, Identifier> STRUCTURE = PropData.create(StructureProp.class, "structure", DataTypes.ID, p -> p.structure, StructureProp::setStructure);
 	public static final PropData<StructureProp, Boolean> SOLID = PropData.createBoolean(StructureProp.class, "solid", p -> p.solid, (p, v) -> p.solid = v);
 	public static final PropData<StructureProp, Boolean> CENTER_X = PropData.createBoolean(StructureProp.class, "center_x", p -> p.centerX, (p, v) -> p.centerX = v);
 	public static final PropData<StructureProp, Boolean> CENTER_Y = PropData.createBoolean(StructureProp.class, "center_y", p -> p.centerY, (p, v) -> p.centerY = v);

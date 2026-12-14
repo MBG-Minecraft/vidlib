@@ -7,11 +7,10 @@ import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.vidlib.feature.screeneffect.FocusPoint;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 
 public record RippleEffect(FocusPoint focus, float detail, float intensity, float speed) implements ScreenEffect {
-	public static final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> TYPE = DynamicType.create(
+	public static final DynamicType<ScreenEffect> TYPE = DynamicType.create(
 		"ripple",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			FocusPoint.CODEC.optionalFieldOf("focus", FocusPoint.Screen.CENTER).forGetter(RippleEffect::focus),
@@ -29,7 +28,7 @@ public record RippleEffect(FocusPoint focus, float detail, float intensity, floa
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type() {
+	public DynamicType<ScreenEffect> type() {
 		return TYPE;
 	}
 }

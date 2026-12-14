@@ -113,7 +113,7 @@ public record PropType<P extends Prop>(
 
 	public static final Codec<PropType<?>> CODEC = KLibCodecs.map(ALL, KLibCodecs.INTERN_PATH, PropType::id);
 	public static final StreamCodec<ByteBuf, PropType<?>> STREAM_CODEC = KLibStreamCodecs.map(ALL, KLibStreamCodecs.INTERN_STRING, PropType::id);
-	public static final DataType<PropType<?>> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<PropType<?>> DATA_TYPE = DataType.of("prop_type", CODEC, STREAM_CODEC);
 
 	@Override
 	public boolean test(Prop prop) {

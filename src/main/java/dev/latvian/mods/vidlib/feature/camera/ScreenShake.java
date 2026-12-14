@@ -69,7 +69,7 @@ public record ScreenShake(
 		ScreenShake::new
 	);
 
-	public static final DataType<ScreenShake> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<ScreenShake> DATA_TYPE = DataType.of("screen_shake", CODEC, STREAM_CODEC);
 
 	public static final Identifier MOTION_BLUR_EFFECT = Identifier.withDefaultNamespace("shaders/post/phosphor.json");
 

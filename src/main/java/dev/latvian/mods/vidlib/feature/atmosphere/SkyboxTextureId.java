@@ -15,7 +15,7 @@ public record SkyboxTextureId(
 ) {
 	public static final Codec<SkyboxTextureId> CODEC = ID.CODEC.xmap(SkyboxTextureId::new, SkyboxTextureId::id);
 	public static final StreamCodec<ByteBuf, SkyboxTextureId> STREAM_CODEC = ID.STREAM_CODEC.map(SkyboxTextureId::new, SkyboxTextureId::id);
-	public static final DataType<SkyboxTextureId> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<SkyboxTextureId> DATA_TYPE = DataType.of("skybox_texture_id", CODEC, STREAM_CODEC);
 
 	public static final SkyboxTextureId NONE = new SkyboxTextureId(ID.mc("none"));
 	public static final SkyboxTextureId TEMPLATE = new SkyboxTextureId(ID.vidlib("template"));

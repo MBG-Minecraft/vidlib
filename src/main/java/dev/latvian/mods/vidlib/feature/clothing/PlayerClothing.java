@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.latvian.mods.klib.codec.KLibCodecs;
 import dev.latvian.mods.klib.data.DataType;
-import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
@@ -64,9 +64,9 @@ public record PlayerClothing(Type type, @Nullable ClothingSet custom, @Nullable 
 
 	public static final Codec<PlayerClothing> CODEC = KLibCodecs.or(List.of(NONE_CODEC, PRESET_CODEC, CUSTOM_CODEC));
 
-	public static final StreamCodec<ByteBuf, PlayerClothing> STREAM_CODEC = new StreamCodec<>() {
+	public static final StreamCodec<RegistryFriendlyByteBuf, PlayerClothing> STREAM_CODEC = new StreamCodec<>() {
 		@Override
-		public PlayerClothing decode(ByteBuf buf) {
+		public PlayerClothing decode(RegistryFriendlyByteBuf buf) {
 			return switch (buf.readByte()) {
 				case 1 -> custom(ClothingSet.STREAM_CODEC.decode(buf));
 				case 2 -> preset(ClothingPresets.KEY_STREAM_CODEC.decode(buf));
@@ -75,7 +75,7 @@ public record PlayerClothing(Type type, @Nullable ClothingSet custom, @Nullable 
 		}
 
 		@Override
-		public void encode(ByteBuf buf, PlayerClothing value) {
+		public void encode(RegistryFriendlyByteBuf buf, PlayerClothing value) {
 			if (value.custom != null) {
 				buf.writeByte(1);
 				ClothingSet.STREAM_CODEC.encode(buf, value.custom);
@@ -88,7 +88,7 @@ public record PlayerClothing(Type type, @Nullable ClothingSet custom, @Nullable 
 		}
 	};
 
-	public static final DataType<PlayerClothing> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<PlayerClothing> DATA_TYPE = DataType.of("player_clothing", CODEC, STREAM_CODEC);
 
 	public PlayerClothing(Type type, @Nullable ClothingSet custom, @Nullable ResourceKey<ClothingSet> preset) {
 		this.type = type;

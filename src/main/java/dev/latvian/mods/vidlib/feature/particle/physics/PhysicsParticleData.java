@@ -12,6 +12,7 @@ import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.registry.RefType;
 import dev.latvian.mods.klib.util.JsonRegistryReloadListener;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -44,7 +45,7 @@ public record PhysicsParticleData(
 	Range section,
 	boolean ignoreBlockDensity,
 	float renderDistance
-) implements CustomRegistryValue<ByteBuf, PhysicsParticleData> {
+) implements CustomRegistryValue<PhysicsParticleData> {
 	public static final PhysicsParticleData DEFAULT_VALUE = new PhysicsParticleData(
 		4F,
 		Range.of(80F, 120F),
@@ -194,15 +195,15 @@ public record PhysicsParticleData(
 		Codec.FLOAT.optionalFieldOf("rd", DEFAULT_VALUE.renderDistance).forGetter(PhysicsParticleData::renderDistance)
 	).apply(i, PhysicsParticleData::new)));
 
-	public static final DynamicType<ByteBuf, PhysicsParticleData> TYPE = DynamicType.create(
+	public static final DynamicType<PhysicsParticleData> TYPE = DynamicType.create(
 		"default",
 		DIRECT_MAP_CODEC,
 		DIRECT_STREAM_CODEC
 	);
 
-	public static final CustomRegistry<ByteBuf, PhysicsParticleData> REGISTRY = CustomRegistry.create("physics_particle_data", TYPE);
+	public static final CustomRegistry<PhysicsParticleData> REGISTRY = CustomRegistry.create("physics_particle_data", TYPE);
 	public static final Codec<Ref<PhysicsParticleData>> CODEC = REGISTRY.codec();
-	public static final StreamCodec<ByteBuf, Ref<PhysicsParticleData>> STREAM_CODEC = REGISTRY.streamCodec();
+	public static final StreamCodec<RegistryFriendlyByteBuf, Ref<PhysicsParticleData>> STREAM_CODEC = REGISTRY.streamCodec();
 	public static final DataType<Ref<PhysicsParticleData>> DATA_TYPE = REGISTRY.dataType();
 
 	public static class Loader extends JsonRegistryReloadListener<PhysicsParticleData> {
@@ -212,12 +213,12 @@ public record PhysicsParticleData(
 	}
 
 	@Override
-	public CustomRegistry<ByteBuf, PhysicsParticleData> getRegistry() {
+	public CustomRegistry<PhysicsParticleData> getRegistry() {
 		return REGISTRY;
 	}
 
 	@Override
-	public DynamicType<ByteBuf, PhysicsParticleData> type() {
+	public DynamicType<PhysicsParticleData> type() {
 		return TYPE;
 	}
 }

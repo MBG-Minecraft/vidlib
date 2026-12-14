@@ -3,10 +3,9 @@ package dev.latvian.mods.vidlib.math.knumber;
 import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.registry.CustomRegistryTypeCollector;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public interface VLKNumbers {
-	static void register(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, KNumber> registry) {
+	static void register(CustomRegistryTypeCollector<KNumber> registry) {
 		registry.register(ServerDataKNumber.TYPE);
 		registry.register(LevelDataKNumber.TYPE);
 		registry.register(PlayerDataKNumber.TYPE);

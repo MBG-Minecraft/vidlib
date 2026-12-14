@@ -22,5 +22,5 @@ public record StructureChanges(List<PositionedBlock> modifications) {
 		StructureChanges::new
 	);
 
-	public static final DataType<StructureChanges> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<StructureChanges> DATA_TYPE = DataType.of("structure_changes", CODEC, STREAM_CODEC);
 }

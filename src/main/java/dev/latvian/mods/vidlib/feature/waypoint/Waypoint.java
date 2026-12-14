@@ -66,8 +66,8 @@ public record Waypoint(
 		Waypoint::new
 	);
 
-	public static final DataType<Waypoint> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
-	public static final DataType<List<Waypoint>> LIST_DATA_TYPE = DATA_TYPE.listOf();
+	public static final DataType<Waypoint> DATA_TYPE = DataType.of("waypoint", CODEC, STREAM_CODEC);
+	public static final DataType<List<Waypoint>> LIST_DATA_TYPE = DATA_TYPE.listOf("waypoint_list");
 
 	public static class Builder {
 		private String id = "";

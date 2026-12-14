@@ -6,17 +6,16 @@ import dev.latvian.mods.klib.util.Lazy;
 import dev.latvian.mods.vidlib.feature.auto.ClientAutoRegister;
 import dev.latvian.mods.vidlib.feature.cutscene.CutsceneState;
 import dev.latvian.mods.vidlib.feature.cutscene.step.CutsceneStepType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class CutsceneStepState {
-	public record Factory<Step extends CutsceneStepType>(DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> type, Function<Step, CutsceneStepState> factory, Supplier<CutsceneStepState> defaultFactory) {
+	public record Factory<Step extends CutsceneStepType>(DynamicType<CutsceneStepType> type, Function<Step, CutsceneStepState> factory, Supplier<CutsceneStepState> defaultFactory) {
 	}
 
-	public static final Lazy<Map<DynamicType<RegistryFriendlyByteBuf, CutsceneStepType>, Factory<?>>> ALL = Lazy.identityMap(map -> {
+	public static final Lazy<Map<DynamicType<CutsceneStepType>, Factory<?>>> ALL = Lazy.identityMap(map -> {
 		for (var data : ClientAutoRegister.SCANNED.get()) {
 			if (data.value() instanceof Factory<?> factory) {
 				map.put(factory.type, factory);

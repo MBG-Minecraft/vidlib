@@ -5,10 +5,9 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcon;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 
 public record TargetCutsceneStep(Ref<KVector> position) implements CutsceneStepType {
-	public static final DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> TYPE = DynamicType.create(
+	public static final DynamicType<CutsceneStepType> TYPE = DynamicType.create(
 		"target",
 		"position",
 		KVector.CODEC,
@@ -18,7 +17,7 @@ public record TargetCutsceneStep(Ref<KVector> position) implements CutsceneStepT
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, CutsceneStepType> type() {
+	public DynamicType<CutsceneStepType> type() {
 		return TYPE;
 	}
 

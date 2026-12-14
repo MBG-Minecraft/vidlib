@@ -9,7 +9,7 @@ public enum RenderLightLayer implements StringRepresentable {
 	BLOOM("bloom");
 
 	public static final RenderLightLayer[] VALUES = values();
-	public static final DataType<RenderLightLayer> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<RenderLightLayer> DATA_TYPE = DataType.of("render_light_layer", VALUES);
 
 	private final String name;
 

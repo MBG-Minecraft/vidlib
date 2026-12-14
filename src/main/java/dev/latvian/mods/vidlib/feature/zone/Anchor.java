@@ -32,5 +32,5 @@ public record Anchor(List<AAIBB> volumes) {
 		Anchor::create
 	);
 
-	public static final DataType<Anchor> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<Anchor> DATA_TYPE = DataType.of("anchor", CODEC, STREAM_CODEC);
 }

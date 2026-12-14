@@ -10,14 +10,13 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.screeneffect.FocusPoint;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 public record FocusedChromaticAberrationEffect(FocusPoint focus, Ref<KNumber> strength, Vector3fc shift) implements ScreenEffect {
 	public static final Vector3fc DEFAULT_SHIFT = new Vector3f(0F, 0.5F, 1F);
 
-	public static final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> TYPE = DynamicType.create(
+	public static final DynamicType<ScreenEffect> TYPE = DynamicType.create(
 		"focused_chromatic_aberration",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			FocusPoint.CODEC.optionalFieldOf("focus", FocusPoint.Screen.CENTER).forGetter(FocusedChromaticAberrationEffect::focus),
@@ -33,7 +32,7 @@ public record FocusedChromaticAberrationEffect(FocusPoint focus, Ref<KNumber> st
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type() {
+	public DynamicType<ScreenEffect> type() {
 		return TYPE;
 	}
 }

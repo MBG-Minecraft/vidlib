@@ -5,7 +5,6 @@ import dev.latvian.mods.klib.bulk.BlockModificationConsumer;
 import dev.latvian.mods.klib.bulk.BlockPalette;
 import dev.latvian.mods.klib.bulk.BulkLevelModification;
 import dev.latvian.mods.klib.bulk.SectionData;
-import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
@@ -16,6 +15,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -96,10 +96,10 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 
 		var rerender = new LongOpenHashSet();
 		var undo = new Reference2ObjectOpenHashMap<BlockState, LongArrayList>();
-		var server = !level.isClientSide();
-		var packets = server ? new S2CPacketBundleBuilder() : null;
+		var serverLevel = level instanceof ServerLevel l ? l : null;
+		var packets = serverLevel != null ? new S2CPacketBundleBuilder() : null;
 
-		boolean collectUndoable = (undoable && server) || (!future && !server && LevelSessionData.of(level).commonData.isReplay);
+		boolean collectUndoable = (undoable && serverLevel != null) || (!future && serverLevel == null && LevelSessionData.of(level).commonData.isReplay);
 
 		for (var sd : sections.values()) {
 			if (!sd.modified) {
@@ -132,7 +132,7 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 			boolean rup = false;
 			boolean rnorth = false;
 			boolean rsouth = false;
-			var toClient = server ? new BlockModificationBuilder() : null;
+			var toClient = serverLevel != null ? new BlockModificationBuilder() : null;
 
 			for (int y = 0; y < 16; y++) {
 				for (int x = 0; x < 16; x++) {
@@ -150,7 +150,7 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 								if (prevState != state) {
 									sd.levelChunk.setBlockState(blockPos, state, 0);
 
-									if (server) {
+									if (serverLevel != null) {
 										toClient.set(blockPos, state);
 									}
 
@@ -186,7 +186,7 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 				}
 			}
 
-			if (server) {
+			if (serverLevel != null) {
 				var mod = toClient.build();
 
 				if (mod != BulkLevelModification.NONE) {
@@ -198,7 +198,7 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 
 			rerender.add(sd.pos.asLong());
 
-			if (server) {
+			if (serverLevel != null) {
 				if (rwest) {
 					rerender.add(SectionPos.of(sd.pos.x() - 1, sd.pos.y(), sd.pos.z()).asLong());
 				}
@@ -225,9 +225,9 @@ public class BulkLevelModificationHolder implements BlockModificationConsumer {
 			}
 		}
 
-		if (server) {
+		if (serverLevel != null) {
 			packets.s2c(new RedrawChunkSectionsPayload(new LongArrayList(rerender), false));
-			packets.send(PlayerTarget.of(level));
+			packets.send(serverLevel);
 		}
 
 		if (collectUndoable) {

@@ -12,7 +12,7 @@ public enum NoteVisibility implements StringRepresentable {
 	STAFF("staff");
 
 	public static final NoteVisibility[] VALUES = values();
-	public static final DataType<NoteVisibility> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<NoteVisibility> DATA_TYPE = DataType.of("note_visibility", VALUES);
 	public static final StreamCodec<ByteBuf, NoteVisibility> STREAM_CODEC = KLibStreamCodecs.anyEnum(VALUES);
 
 	private final String name;

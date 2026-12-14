@@ -25,8 +25,8 @@ public record ChancedParticle(ParticleOptions particle, Ref<KNumber> chance) {
 		ChancedParticle::new
 	);
 
-	public static final DataType<ChancedParticle> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
-	public static final DataType<List<ChancedParticle>> LIST_DATA_TYPE = DATA_TYPE.listOf();
+	public static final DataType<ChancedParticle> DATA_TYPE = DataType.of("chanced_particle", CODEC, STREAM_CODEC);
+	public static final DataType<List<ChancedParticle>> LIST_DATA_TYPE = DATA_TYPE.listOf("chanced_particle_list");
 
 	public static final List<ChancedParticle> SOUL_SAND_VALLEY = List.of(new ChancedParticle(ParticleTypes.ASH, KNumber.of(0.00625D).ref()));
 	public static final List<ChancedParticle> BASALT_DELTAS = List.of(new ChancedParticle(ParticleTypes.WHITE_ASH, KNumber.of(0.118093334D).ref()));

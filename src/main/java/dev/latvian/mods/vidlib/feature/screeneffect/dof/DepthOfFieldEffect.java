@@ -7,7 +7,6 @@ import dev.latvian.mods.klib.kvector.KVector;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 
 public record DepthOfFieldEffect(
@@ -18,7 +17,7 @@ public record DepthOfFieldEffect(
 	DepthOfFieldShape shape,
 	DepthOfFieldBlurMode blurMode
 ) implements ScreenEffect {
-	public static final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> TYPE = DynamicType.create(
+	public static final DynamicType<ScreenEffect> TYPE = DynamicType.create(
 		"depth_of_field",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KVector.CODEC.fieldOf("focus").forGetter(DepthOfFieldEffect::focus),
@@ -40,7 +39,7 @@ public record DepthOfFieldEffect(
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type() {
+	public DynamicType<ScreenEffect> type() {
 		return TYPE;
 	}
 }

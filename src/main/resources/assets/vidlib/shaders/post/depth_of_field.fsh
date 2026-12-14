@@ -27,11 +27,7 @@ layout(location = 0) out vec4 fragColor;
 
 vec3 clip(vec2 coord) {
 	float depth = texture(InDepthSampler, coord).r;
-	vec4 clipPos;
-	clipPos.xy = coord * 2.0 - 1.0;
-	clipPos.z = depth; // * 2.0 - 1.0;
-	clipPos.w = 1.0;
-	vec4 homogenousPos = InverseViewProjectionMat * clipPos;
+	vec4 homogenousPos = InverseViewProjectionMat * vec4(coord * 2.0 - 1.0, depth, 1.0);
 	return homogenousPos.xyz / homogenousPos.w;
 }
 

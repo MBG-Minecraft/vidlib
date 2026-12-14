@@ -16,8 +16,8 @@ import dev.latvian.mods.vidlib.feature.screeneffect.ripple.RippleEffect;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
-public interface ScreenEffect extends CustomRegistryValue<RegistryFriendlyByteBuf, ScreenEffect> {
-	CustomRegistry<RegistryFriendlyByteBuf, ScreenEffect> REGISTRY = CustomRegistry.create("screen_effect");
+public interface ScreenEffect extends CustomRegistryValue<ScreenEffect> {
+	CustomRegistry<ScreenEffect> REGISTRY = CustomRegistry.create("screen_effect");
 
 	Codec<Ref<ScreenEffect>> CODEC = REGISTRY.codec();
 	StreamCodec<RegistryFriendlyByteBuf, Ref<ScreenEffect>> STREAM_CODEC = REGISTRY.streamCodec();
@@ -25,7 +25,7 @@ public interface ScreenEffect extends CustomRegistryValue<RegistryFriendlyByteBu
 
 	int PROPERTY_EXTRACTOR = DynamicType.newPropertyId();
 
-	static void builtInTypes(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, ScreenEffect> registry) {
+	static void builtInTypes(CustomRegistryTypeCollector<ScreenEffect> registry) {
 		registry.register(ScreenTintEffect.TYPE);
 		registry.register(OverlayColorEffect.TYPE);
 		registry.register(FocusedChromaticAberrationEffect.TYPE);
@@ -35,7 +35,7 @@ public interface ScreenEffect extends CustomRegistryValue<RegistryFriendlyByteBu
 	}
 
 	@Override
-	default CustomRegistry<RegistryFriendlyByteBuf, ScreenEffect> getRegistry() {
+	default CustomRegistry<ScreenEffect> getRegistry() {
 		return REGISTRY;
 	}
 

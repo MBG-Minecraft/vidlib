@@ -3,24 +3,23 @@ package dev.latvian.mods.vidlib.feature.screeneffect;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcon;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Supplier;
 
 public class ScreenEffectClientInfo<SE extends ScreenEffect> {
 	@Nullable
-	public static ScreenEffectClientInfo<?> get(DynamicType<?, ?> type) {
+	public static ScreenEffectClientInfo<?> get(DynamicType<?> type) {
 		return type.getDynamicTypeProperty(ScreenEffect.PROPERTY_EXTRACTOR, ScreenEffectClientInfo.class);
 	}
 
-	public final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type;
+	public final DynamicType<ScreenEffect> type;
 	public ImIcon icon;
 	public String displayName;
 	public Supplier<? extends ScreenEffectState> stateFactory;
 	public ScreenEffectStateExtractor<SE, ? extends ScreenEffectState> stateExtractor;
 
-	public ScreenEffectClientInfo(DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type) {
+	public ScreenEffectClientInfo(DynamicType<ScreenEffect> type) {
 		this.type = type;
 		this.icon = ImIcons.PALETTE;
 		this.displayName = type.key();

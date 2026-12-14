@@ -180,7 +180,6 @@ public class VLExtensions {
 			lookup.findStaticVarHandle(b, "calculateFallDamage", Function5.class).set((Function5<LivingEntity, Double, Float, DamageSource, Integer, Integer>) (entity, fallDistance, damageMultiplier, damageSource, original) -> CommonGameEngine.INSTANCE.calculateFallDamage(entity, fallDistance, damageMultiplier, damageSource, original));
 			lookup.findStaticVarHandle(b, "getPlayerName", Function.class).set((Function<Player, Component>) player -> {
 				var nickname = PlayerSessionData.of(player).getNickname();
-
 				return Empty.isEmpty(nickname) ? null : nickname;
 			});
 			lookup.findStaticVarHandle(b, "allowPVP", BiPredicate.class).set((BiPredicate<Player, Player>) (from, to) -> CommonGameEngine.INSTANCE.allowPVP(from, to));
@@ -189,6 +188,8 @@ public class VLExtensions {
 			lookup.findStaticVarHandle(b, "preventDismount", BiPredicate.class).set((BiPredicate<Player, Entity>) (player, vehicle) -> vehicle instanceof VLVehicle v && v.preventDismount(player));
 			lookup.findStaticVarHandle(b, "tickPlayerSync", Consumer.class).set((Consumer<ServerPlayer>) player -> CommonGameEngine.INSTANCE.tickPlayerSync(player));
 			lookup.findStaticVarHandle(b, "getBelowNameText", BiFunction.class).set((BiFunction<Entity, Component, Component>) (entity, original) -> CommonGameEngine.INSTANCE.getBelowNameText(entity, original));
+			lookup.findStaticVarHandle(b, "sendLevelInfo", BiConsumer.class).set((BiConsumer<ServerPlayer, ServerLevel>) (player, level) -> CommonGameEngine.INSTANCE.sendLevelInfo(player, level, true));
+			lookup.findStaticVarHandle(b, "syncServerPlayer", BiConsumer.class).set((BiConsumer<ServerPlayer, Boolean>) (player, login) -> CommonGameEngine.INSTANCE.syncServerPlayer(player, login));
 
 			VidLib.LOGGER.info("VLExtensions initialized");
 		} catch (Throwable ex) {

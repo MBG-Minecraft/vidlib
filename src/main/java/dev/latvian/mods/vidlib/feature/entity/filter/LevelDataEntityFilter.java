@@ -5,12 +5,11 @@ import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.NonNull;
 
 public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) implements EntityFilter {
-	public static final DynamicType<RegistryFriendlyByteBuf, EntityFilter> TYPE = DynamicType.create(
+	public static final DynamicType<EntityFilter> TYPE = DynamicType.create(
 		"level_data",
 		"key",
 		DataKey.LEVEL.dataKeyCodec,
@@ -20,7 +19,7 @@ public record LevelDataEntityFilter(DataKey<LevelSessionData<?>, ?> dataKey) imp
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, EntityFilter> type() {
+	public DynamicType<EntityFilter> type() {
 		return TYPE;
 	}
 

@@ -12,17 +12,17 @@ import org.jspecify.annotations.Nullable;
 public class RegistryImBuilder<E> implements ImBuilder<Ref<E>> {
 	public static final ImString SEARCH = ImGuiUtils.resizableString();
 
-	public final CustomRegistry<?, E> registry;
+	public final CustomRegistry<E> registry;
 	public final Object[] value;
 	public boolean allowNull;
 
-	public RegistryImBuilder(CustomRegistry<?, E> registry, @Nullable Ref<E> defaultValue) {
+	public RegistryImBuilder(CustomRegistry<E> registry, @Nullable Ref<E> defaultValue) {
 		this.registry = registry;
 		this.value = new Object[]{defaultValue};
 		this.allowNull = defaultValue == null;
 	}
 
-	public RegistryImBuilder(CustomRegistry<?, E> registry) {
+	public RegistryImBuilder(CustomRegistry<E> registry) {
 		this(registry, null);
 	}
 
@@ -35,7 +35,7 @@ public class RegistryImBuilder<E> implements ImBuilder<Ref<E>> {
 	public ImUpdate imgui(ImGraphics graphics) {
 		var update = ImUpdate.NONE;
 
-		if (value[0] == null || value[0] instanceof UnitType<?, ?>) {
+		if (value[0] == null || value[0] instanceof UnitType<?>) {
 			update = update.or(graphics.combo("###unit", value, allowNull ? "Not Set" : "", registry, Ref::key, SEARCH));
 		}
 

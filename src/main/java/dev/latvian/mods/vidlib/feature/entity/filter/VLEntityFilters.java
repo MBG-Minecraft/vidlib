@@ -6,17 +6,16 @@ import dev.latvian.mods.klib.registry.UnitType;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.platform.CommonGameEngine;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
 public interface VLEntityFilters {
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> STAFF = EntityFilter.simple("staff", entity -> entity instanceof Player player && PlayerSessionData.of(player).isStaff());
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> TALENT = EntityFilter.simple("talent", entity -> entity instanceof Player player && PlayerSessionData.of(player).isTalent());
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> STAFF_OR_TALENT = EntityFilter.simple("staff_or_talent", entity -> entity instanceof Player player && PlayerSessionData.of(player).isStaffOrTalent());
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> AFK = EntityFilter.simple("afk", entity -> entity instanceof Player player && PlayerSessionData.of(player).isAFK());
-	UnitType<RegistryFriendlyByteBuf, EntityFilter> SUSPENDED = EntityFilter.simple("suspended", entity -> CommonGameEngine.INSTANCE.isSuspended(entity));
+	UnitType<EntityFilter> STAFF = EntityFilter.simple("staff", entity -> entity instanceof Player player && PlayerSessionData.of(player).isStaff());
+	UnitType<EntityFilter> TALENT = EntityFilter.simple("talent", entity -> entity instanceof Player player && PlayerSessionData.of(player).isTalent());
+	UnitType<EntityFilter> STAFF_OR_TALENT = EntityFilter.simple("staff_or_talent", entity -> entity instanceof Player player && PlayerSessionData.of(player).isStaffOrTalent());
+	UnitType<EntityFilter> AFK = EntityFilter.simple("afk", entity -> entity instanceof Player player && PlayerSessionData.of(player).isAFK());
+	UnitType<EntityFilter> SUSPENDED = EntityFilter.simple("suspended", entity -> CommonGameEngine.INSTANCE.isSuspended(entity));
 
-	static void register(CustomRegistryTypeCollector<RegistryFriendlyByteBuf, EntityFilter> registry) {
+	static void register(CustomRegistryTypeCollector<EntityFilter> registry) {
 		registry.register(STAFF);
 		registry.register(TALENT);
 		registry.register(STAFF_OR_TALENT);

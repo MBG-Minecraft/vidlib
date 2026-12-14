@@ -270,7 +270,7 @@ public class ExplosionData {
 		ExplosionData::new
 	);
 
-	public static final DataType<ExplosionData> DATA_TYPE = DataType.of(CODEC, STREAM_CODEC);
+	public static final DataType<ExplosionData> DATA_TYPE = DataType.of("explosion_data", CODEC, STREAM_CODEC);
 
 	public float radius;
 	public float depth;

@@ -8,7 +8,7 @@ public enum DepthOfFieldShape implements StringRepresentable {
 	CYLINDER("cylinder");
 
 	public static final DepthOfFieldShape[] VALUES = values();
-	public static final DataType<DepthOfFieldShape> DATA_TYPE = DataType.of(VALUES);
+	public static final DataType<DepthOfFieldShape> DATA_TYPE = DataType.of("depth_of_field_shape", VALUES);
 
 	public final String name;
 

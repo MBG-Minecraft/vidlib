@@ -10,7 +10,7 @@ public enum ZoneRenderType implements StringRepresentable {
 	COLLISIONS("collisions"),
 	BLOCKS("blocks");
 
-	public static final DataType<ZoneRenderType> DATA_TYPE = DataType.of(values());
+	public static final DataType<ZoneRenderType> DATA_TYPE = DataType.of("zone_render_type", values());
 
 	private final String name;
 	private final String nameKey;

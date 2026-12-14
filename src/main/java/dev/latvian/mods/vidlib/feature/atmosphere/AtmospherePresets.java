@@ -113,5 +113,5 @@ public interface AtmospherePresets {
 
 	Codec<EnvironmentAttributeMap> CODEC = KLibCodecs.listOrSelf(DIRECT_CODEC).xmap(AtmospherePresets::join, List::of);
 
-	DataType<EnvironmentAttributeMap> DATA_TYPE = DataType.of(CODEC, ByteBufCodecs.fromCodecTrusted(CODEC));
+	DataType<EnvironmentAttributeMap> DATA_TYPE = DataType.of("atmosphere_preset", CODEC, ByteBufCodecs.fromCodecTrusted(CODEC));
 }

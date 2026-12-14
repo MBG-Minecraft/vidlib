@@ -9,14 +9,13 @@ import dev.latvian.mods.klib.knumber.KNumber;
 import dev.latvian.mods.klib.registry.DynamicType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffect;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 public record AngledChromaticAberrationEffect(Ref<KNumber> strength, Ref<KNumber> angle, Vector3fc shift) implements ScreenEffect {
 	public static final Vector3fc DEFAULT_SHIFT = new Vector3f(-1F, 0F, 1F);
 
-	public static final DynamicType<RegistryFriendlyByteBuf, ScreenEffect> TYPE = DynamicType.create(
+	public static final DynamicType<ScreenEffect> TYPE = DynamicType.create(
 		"angled_chromatic_aberration",
 		RecordCodecBuilder.mapCodec(instance -> instance.group(
 			KNumber.CODEC.optionalFieldOf("strength", KNumber.of(0.1D).ref()).forGetter(AngledChromaticAberrationEffect::strength),
@@ -32,7 +31,7 @@ public record AngledChromaticAberrationEffect(Ref<KNumber> strength, Ref<KNumber
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, ScreenEffect> type() {
+	public DynamicType<ScreenEffect> type() {
 		return TYPE;
 	}
 }

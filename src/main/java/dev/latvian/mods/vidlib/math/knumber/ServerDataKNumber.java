@@ -7,12 +7,11 @@ import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public record ServerDataKNumber(DataKey<CommonSessionData, ?> dataKey) implements KNumber {
-	public static final DynamicType<RegistryFriendlyByteBuf, KNumber> TYPE = DynamicType.create(
+	public static final DynamicType<KNumber> TYPE = DynamicType.create(
 		"server_data",
 		"key",
 		DataKey.SERVER.dataKeyCodec,
@@ -22,7 +21,7 @@ public record ServerDataKNumber(DataKey<CommonSessionData, ?> dataKey) implement
 	);
 
 	@Override
-	public DynamicType<RegistryFriendlyByteBuf, KNumber> type() {
+	public DynamicType<KNumber> type() {
 		return TYPE;
 	}
 
