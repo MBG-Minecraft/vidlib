@@ -43,6 +43,10 @@ public class DecalTexture extends DataTexture implements ReloadableDynamicTextur
 	}
 
 	public int update(List<Decal> decals, Vec3 cameraPos) {
+		if (decals.isEmpty()) {
+			return 0;
+		}
+
 		beginUpdate();
 
 		int maxCount = Math.min(decals.size(), maxDecals);
