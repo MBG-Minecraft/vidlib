@@ -34,7 +34,7 @@ public interface TVCommands {
 				.then(Commands.literal("uri")
 					.then(Commands.argument("uri", StringArgumentType.greedyString())
 						.executes(ctx -> {
-							broadcast(ctx, TVPlayPayload.uri(StringArgumentType.getString(ctx, "uri"), TVPlayPayload.flags(StringArgumentType.getString(ctx, "flags"))));
+							broadcast(ctx, TVPlayPayload.uri(StringArgumentType.getString(ctx, "uri"), TVPlayerFlags.parse(StringArgumentType.getString(ctx, "flags"))));
 							return 1;
 						})
 					)
@@ -42,7 +42,7 @@ public interface TVCommands {
 				.then(Commands.literal("file")
 					.then(Commands.argument("file", StringArgumentType.greedyString())
 						.executes(ctx -> {
-							broadcast(ctx, TVPlayPayload.file(StringArgumentType.getString(ctx, "file"), TVPlayPayload.flags(StringArgumentType.getString(ctx, "flags"))));
+							broadcast(ctx, TVPlayPayload.file(StringArgumentType.getString(ctx, "file"), TVPlayerFlags.parse(StringArgumentType.getString(ctx, "flags"))));
 							return 1;
 						})
 					)

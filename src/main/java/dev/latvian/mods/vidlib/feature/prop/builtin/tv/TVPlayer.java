@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.ClientAsset;
 import org.watermedia.api.player.MediaPlayer;
 import org.watermedia.api.player.PlayerAPI;
+import org.watermedia.api.util.MediaQuality;
 
 import java.net.URI;
 
@@ -20,12 +21,15 @@ public class TVPlayer {
 	private static boolean muted;
 
 	public static void start(URI uri) {
-		start(uri, false, false, false, false);
+		start(uri, 0);
 	}
 
-	public static void start(URI uri, boolean paused, boolean looping, boolean muted, boolean nearest) {
-		TVPlayer.paused = paused;
-		TVPlayer.muted = muted;
+	public static void start(URI uri, @TVPlayerFlags.Usage int flags) {
+		TVPlayer.paused = (flags & TVPlayerFlags.START_PAUSED) != 0;
+		TVPlayer.muted = (flags & TVPlayerFlags.MUTED) != 0;
+		boolean looping = (flags & TVPlayerFlags.LOOPING) != 0;
+		boolean nearest = (flags & TVPlayerFlags.NEAREST) != 0;
+		boolean hd = (flags & TVPlayerFlags.HD) != 0;
 
 		if (player != null && uri.equals(player.mrl().uri())) {
 			player.mute(muted);
@@ -58,6 +62,11 @@ public class TVPlayer {
 			player = WatermediaUtils.createPlayer(resolved, true, true);
 
 			if (player != null) {
+				if (hd) {
+					player.quality(MediaQuality.HIGHEST);
+					player.lod(MediaPlayer.LodLevel.MAX);
+				}
+
 				var texture = new WaterMediaPlayerTexture(player, nearest ? FilterMode.NEAREST : FilterMode.LINEAR);
 				mc.getTextureManager().register(TEXTURE.texturePath(), texture);
 				player.mute(TVPlayer.muted);
