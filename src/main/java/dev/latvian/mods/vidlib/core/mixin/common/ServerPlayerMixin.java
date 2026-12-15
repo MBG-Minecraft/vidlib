@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.List;
+
 @Mixin(value = ServerPlayer.class, priority = 1100) // After KLib's ServerPlayerMixin
 public abstract class ServerPlayerMixin {
 	@WrapOperation(method = "startSleepInBed", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendOverlayMessage(Lnet/minecraft/network/chat/Component;)V"))
@@ -22,5 +24,10 @@ public abstract class ServerPlayerMixin {
 	@Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;sendLevelInfo(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/server/level/ServerLevel;)V"))
 	private void vl$teleport(TeleportTransition transition, CallbackInfoReturnable<ServerPlayer> cir, @Local(name = "newLevel") ServerLevel newLevel) {
 		VLBridge.syncServerPlayer.apply((ServerPlayer) (Object) this, newLevel, 1);
+	}
+
+	@WrapOperation(method = "addPostEffect", at = @At(value = "INVOKE", target = "Ljava/util/List;contains(Ljava/lang/Object;)Z"))
+	private boolean vl$addPostEffect(List<?> instance, Object object, Operation<Boolean> original) {
+		return false;
 	}
 }
