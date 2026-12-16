@@ -19,12 +19,8 @@ public record TVControlPayload(@Usage int control) implements SimplePayload {
 	public @interface Usage {
 	}
 
-	public static final int STOP = 0;
-	public static final int PLAY = 1;
-	public static final int PAUSE = 2;
 	public static final int RESET = 3;
-	public static final int MUTE = 4;
-	public static final int UNMUTE = 5;
+	public static final int REFRESH = 6;
 
 	@AutoPacket
 	public static final SimplePayloadType<TVControlPayload> TYPE = SimplePayloadType.vidlib("tv/control", ByteBufCodecs.VAR_INT.map(TVControlPayload::new, TVControlPayload::control));
@@ -41,12 +37,12 @@ public record TVControlPayload(@Usage int control) implements SimplePayload {
 
 	private void handle() {
 		switch (control) {
-			case STOP -> TVPlayer.stop();
-			case PLAY -> TVPlayer.play();
-			case PAUSE -> TVPlayer.pause();
 			case RESET -> TVPlayer.reset();
-			case MUTE -> TVPlayer.mute();
-			case UNMUTE -> TVPlayer.unmute();
+			case REFRESH -> {
+				var data = TVPlayer.currentTV;
+				TVPlayer.currentTV = TVData.NONE;
+				TVPlayer.updateURL(data);
+			}
 		}
 	}
 }

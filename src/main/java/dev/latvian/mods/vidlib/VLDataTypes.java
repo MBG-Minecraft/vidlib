@@ -18,6 +18,7 @@ import dev.latvian.mods.vidlib.feature.note.NoteVisibility;
 import dev.latvian.mods.vidlib.feature.particle.ChancedParticle;
 import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.prop.PropType;
+import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVData;
 import dev.latvian.mods.vidlib.feature.screeneffect.dof.DepthOfFieldBlurMode;
 import dev.latvian.mods.vidlib.feature.screeneffect.dof.DepthOfFieldShape;
 import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
@@ -59,5 +60,6 @@ public interface VLDataTypes {
 		registry.register(StructureChanges.DATA_TYPE);
 		registry.register(Plumbob.DATA_TYPE);
 		registry.register(NoteVisibility.DATA_TYPE);
+		registry.register(TVData.DATA_TYPE);
 	}
 }

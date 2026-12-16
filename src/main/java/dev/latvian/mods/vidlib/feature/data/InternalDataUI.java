@@ -32,6 +32,7 @@ public interface InternalDataUI {
 		event.add(InternalServerData.MAP_TEXTURE_OVERRIDES, "Map Texture Overrides", null);
 		event.addInt(InternalServerData.MIN_FAKE_LAG, "Min Fake Lag", 0, 1000);
 		event.addInt(InternalServerData.MAX_FAKE_LAG, "Max Fake Lag", 0, 1000);
+		event.addImmutable(InternalServerData.TV, "TV", null);
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOW)

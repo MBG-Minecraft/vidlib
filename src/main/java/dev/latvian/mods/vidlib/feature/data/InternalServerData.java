@@ -4,6 +4,7 @@ import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.vidlib.feature.auto.AutoInit;
 import dev.latvian.mods.vidlib.feature.maptextureoverride.MapTextureOverrides;
+import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVData;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.util.NameDrawType;
 
@@ -21,6 +22,7 @@ public interface InternalServerData {
 	DataKey<CommonSessionData, MapTextureOverrides> MAP_TEXTURE_OVERRIDES = DataKey.SERVER.create("map_texture_overrides", MapTextureOverrides.DATA_TYPE, () -> MapTextureOverrides.EMPTY);
 	DataKey<CommonSessionData, Integer> MIN_FAKE_LAG = DataKey.SERVER.createVarInt("min_fake_lag", 0);
 	DataKey<CommonSessionData, Integer> MAX_FAKE_LAG = DataKey.SERVER.createVarInt("max_fake_lag", 0);
+	DataKey<CommonSessionData, TVData> TV = DataKey.SERVER.create("tv", TVData.DATA_TYPE, () -> TVData.NONE);
 
 	@AutoInit
 	static void bootstrap() {

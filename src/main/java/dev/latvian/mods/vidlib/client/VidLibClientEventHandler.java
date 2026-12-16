@@ -72,6 +72,8 @@ import dev.latvian.mods.vidlib.feature.prop.builtin.structure.StructureProp;
 import dev.latvian.mods.vidlib.feature.prop.builtin.structure.StructurePropRenderState;
 import dev.latvian.mods.vidlib.feature.prop.builtin.text.TextProp;
 import dev.latvian.mods.vidlib.feature.prop.builtin.text.TextPropRenderState;
+import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVData;
+import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVPlayer;
 import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVProp;
 import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVPropRenderState;
 import dev.latvian.mods.vidlib.feature.screeneffect.ScreenEffectRenderingRegistryEvent;
@@ -273,6 +275,7 @@ public class VidLibClientEventHandler {
 			VidLibClient.checkFileSyncOnDisconnect();
 		}
 
+		TVPlayer.updateURL(TVData.NONE);
 		HubClientGateway.ifPresent(gateway -> MiscClientUtils.delayedExecute(gateway.mc, gateway::updateInfo));
 	}
 

@@ -4,6 +4,7 @@ import dev.latvian.mods.klib.util.ID;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.atmosphere.SkyboxRenderer;
 import dev.latvian.mods.vidlib.feature.atmosphere.SkyboxTextureId;
+import dev.latvian.mods.vidlib.feature.data.InternalServerData;
 import dev.latvian.mods.vidlib.feature.progressqueue.ProgressQueue;
 import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVPlayer;
 import dev.mrbeastgaming.mods.hub.api.HubAPI;
@@ -26,6 +27,7 @@ public class VidLibClient {
 		loadHub();
 		Runtime.getRuntime().addShutdownHook(new Thread(HubClientGateway::stopGateway, "Stop-Client-Hub-Gateway"));
 		SkyboxRenderer.setCustomTextureMapping(new SkyboxTextureId(ID.vidlib("tv")), TVPlayer.TEXTURE.texturePath());
+		InternalServerData.TV.addUpdateListener((_, _, value) -> TVPlayer.updateURL(value));
 	}
 
 	public static void loadHub() {

@@ -10,129 +10,107 @@ import org.watermedia.api.player.MediaPlayer;
 import org.watermedia.api.player.PlayerAPI;
 import org.watermedia.api.util.MediaQuality;
 
-import java.net.URI;
+import java.util.Objects;
 
 public class TVPlayer {
-	public static final ClientAsset.ResourceTexture TEXTURE = new ClientAsset.ResourceTexture(ID.vidlib("prop/tv/video"));
+	public static final ClientAsset.ResourceTexture TEXTURE = new ClientAsset.ResourceTexture(ID.vidlib("misc/tv/video"));
 
+	public static TVData currentTV = TVData.NONE;
 	public static MediaPlayer player;
-	private static long requestId;
-	private static boolean paused;
-	private static boolean muted;
+	private static long requestId = 0L;
 
-	public static void start(URI uri) {
-		start(uri, 0);
-	}
+	public static void updateURL(TVData newData) {
+		var oldData = currentTV;
 
-	public static void start(URI uri, @TVPlayerFlags.Usage int flags) {
-		TVPlayer.paused = (flags & TVPlayerFlags.START_PAUSED) != 0;
-		TVPlayer.muted = (flags & TVPlayerFlags.MUTED) != 0;
-		boolean looping = (flags & TVPlayerFlags.LOOPING) != 0;
-		boolean nearest = (flags & TVPlayerFlags.NEAREST) != 0;
-		boolean hd = (flags & TVPlayerFlags.HD) != 0;
+		if (!oldData.equals(newData)) {
+			currentTV = newData;
 
-		if (player != null && uri.equals(player.mrl().uri())) {
-			player.mute(muted);
-			player.repeat(looping);
+			var oldPlayer = player;
+			var oldURI = oldPlayer == null ? null : oldPlayer.mrl().uri();
+			var newURI = newData.toURI();
+			boolean differentURI = !Objects.equals(oldURI, newURI);
 
-			if (!player.ended() && !player.stopped() && !player.error() && player.seek(0L)) {
-				player.pause(paused);
-			} else {
-				startPlayback();
+			if (differentURI) {
+				requestId++;
 			}
 
-			return;
-		}
+			var mc = Minecraft.getInstance();
 
-		stop();
+			if (oldPlayer != null) {
+				if (!differentURI) {
+					oldPlayer.mute(newData.muted());
+					oldPlayer.repeat(newData.looping());
+					oldPlayer.pause(newData.paused());
 
-		long request = requestId;
-		var mc = Minecraft.getInstance();
-		var mrl = PlayerAPI.mrl(uri);
+					if (oldData.nearestFiltering() != newData.nearestFiltering()) {
+						mc.getTextureManager().register(TEXTURE.texturePath(), new WaterMediaPlayerTexture(oldPlayer, newData.nearestFiltering() ? FilterMode.NEAREST : FilterMode.LINEAR));
+					}
 
-		if (mrl.status().failed()) {
-			mrl = mrl.reload();
-		}
+					return;
+				} else if (newURI == null) {
+					mc.getTextureManager().release(TEXTURE.texturePath());
+					oldPlayer.release();
+					player = null;
+				}
+			}
 
-		mrl.subscribe(resolved -> mc.execute(() -> {
-			if (request != requestId || !resolved.status().loaded()) {
+			if (newURI == null) {
 				return;
 			}
 
-			player = WatermediaUtils.createPlayer(resolved, true, true);
+			var mrl = PlayerAPI.mrl(newURI);
 
-			if (player != null) {
-				if (hd) {
-					player.quality(MediaQuality.HIGHEST);
-					player.lod(MediaPlayer.LodLevel.MAX);
+			if (mrl.status().failed()) {
+				mrl = mrl.reload();
+			}
+
+			long request = requestId;
+
+			mrl.subscribe(resolved -> mc.execute(() -> {
+				if (request != requestId) {
+					return;
 				}
 
-				var texture = new WaterMediaPlayerTexture(player, nearest ? FilterMode.NEAREST : FilterMode.LINEAR);
-				mc.getTextureManager().register(TEXTURE.texturePath(), texture);
-				player.mute(TVPlayer.muted);
-				player.repeat(looping);
-				startPlayback();
-			}
-		}));
-	}
+				var newPlayer = resolved.status().loaded() ? WatermediaUtils.createPlayer(resolved, true, true) : null;
 
-	private static void startPlayback() {
-		if (paused) {
-			player.startPaused();
-		} else {
-			player.start();
-		}
-	}
+				if (newPlayer != null) {
+					if (newData.hd()) {
+						newPlayer.quality(MediaQuality.HIGHEST);
+					}
 
-	public static void play() {
-		paused = false;
+					newPlayer.mute(newData.muted());
+					newPlayer.repeat(newData.looping());
 
-		if (player != null) {
-			player.resume();
-		}
-	}
+					if (newData.paused()) {
+						newPlayer.startPaused();
+					} else {
+						newPlayer.start();
+					}
 
-	public static void pause() {
-		paused = true;
+					mc.getTextureManager().register(TEXTURE.texturePath(), new WaterMediaPlayerTexture(newPlayer, newData.nearestFiltering() ? FilterMode.NEAREST : FilterMode.LINEAR));
+					player = newPlayer;
+				} else {
+					mc.getTextureManager().release(TEXTURE.texturePath());
+					player = null;
+				}
 
-		if (player != null) {
-			player.pause();
-		}
-	}
-
-	public static void stop() {
-		requestId++;
-
-		if (player != null) {
-			Minecraft.getInstance().getTextureManager().release(TEXTURE.texturePath());
-			player.release();
-			player = null;
+				if (oldPlayer != null) {
+					oldPlayer.release();
+				}
+			}));
 		}
 	}
 
 	public static void reset() {
-		if (player != null) {
-			player.seek(0L);
-		}
-	}
+		var p = player;
 
-	public static void mute() {
-		muted = true;
-
-		if (player != null) {
-			player.mute(true);
-		}
-	}
-
-	public static void unmute() {
-		muted = false;
-
-		if (player != null) {
-			player.mute(false);
+		if (p != null) {
+			p.seek(0L);
 		}
 	}
 
 	public static boolean hasVideo() {
-		return player != null && !player.stopped() && !player.error() && player.texture() != MediaPlayer.NO_TEXTURE;
+		var p = player;
+		return p != null && !p.stopped() && !p.error() && p.texture() != MediaPlayer.NO_TEXTURE;
 	}
 }

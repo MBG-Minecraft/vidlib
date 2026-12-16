@@ -18,6 +18,7 @@ import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
 import dev.latvian.mods.vidlib.feature.input.SyncPlayerInputToClient;
+import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVData;
 import dev.latvian.mods.vidlib.feature.zone.LevelZones;
 import dev.latvian.mods.vidlib.feature.zone.ResolvedZone;
 import dev.latvian.mods.vidlib.feature.zone.Zone;
@@ -159,18 +160,34 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		}
 	}
 
+	public boolean getHidePlumbobs() {
+		return dataMap.get(InternalServerData.HIDE_PLUMBOBS);
+	}
+
+	public void setHidePlumbobs(boolean value) {
+		dataMap.set(InternalServerData.HIDE_PLUMBOBS, value);
+	}
+
 	public NameDrawType getNameDrawType() {
 		return dataMap.get(InternalServerData.NAME_DRAW_TYPE);
 	}
 
-	public void setNameDrawType(NameDrawType type) {
-		dataMap.set(InternalServerData.NAME_DRAW_TYPE, type);
+	public void setNameDrawType(NameDrawType value) {
+		dataMap.set(InternalServerData.NAME_DRAW_TYPE, value);
 	}
 
 	public void setNameDrawDistance(double min, double mid, double max) {
 		dataMap.set(InternalServerData.NAME_DRAW_MIN_DIST, min);
 		dataMap.set(InternalServerData.NAME_DRAW_MID_DIST, mid);
 		dataMap.set(InternalServerData.NAME_DRAW_MAX_DIST, max);
+	}
+
+	public TVData getTV() {
+		return dataMap.get(InternalServerData.TV);
+	}
+
+	public void setTV(TVData value) {
+		dataMap.set(InternalServerData.TV, value);
 	}
 
 	public void syncData(S2CPacketConsumer packets, @Nullable PlayerSessionData self) {
