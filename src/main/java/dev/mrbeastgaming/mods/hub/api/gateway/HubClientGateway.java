@@ -7,6 +7,7 @@ import dev.latvian.mods.replay.api.ReplayAPI;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.core.api.client.VLJoinMultiplayerScreen;
 import dev.latvian.mods.vidlib.feature.platform.ClientGameEngine;
+import dev.latvian.mods.vidlib.feature.progressqueue.BlockExitScreen;
 import dev.latvian.mods.vidlib.feature.progressqueue.ProgressItem;
 import dev.latvian.mods.vidlib.feature.progressqueue.ProgressItemNameFunction;
 import dev.latvian.mods.vidlib.feature.progressqueue.ProgressQueue;
@@ -149,8 +150,9 @@ public class HubClientGateway extends HubCommonGateway<Minecraft> {
 			mc.vl$exitToTitle();
 		}
 
-		// Display GUI
-		mc.stop();
+		if (!BlockExitScreen.preventExit(mc, true)) {
+			mc.stop();
+		}
 	}
 
 	@Override

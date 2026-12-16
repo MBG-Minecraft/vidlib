@@ -263,11 +263,16 @@ public class VidLibClientEventHandler {
 
 	@SubscribeEvent
 	public static void loggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+		VidLibClient.onLoggedIn();
 		HubClientGateway.ifPresent(HubClientGateway::updateInfo);
 	}
 
 	@SubscribeEvent
 	public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
+		if (HubUserCapabilities.get().autoUploadFiles()) {
+			VidLibClient.checkFileSyncOnDisconnect();
+		}
+
 		HubClientGateway.ifPresent(gateway -> MiscClientUtils.delayedExecute(gateway.mc, gateway::updateInfo));
 	}
 
@@ -691,7 +696,7 @@ public class VidLibClientEventHandler {
 	@SubscribeEvent
 	public static void mainMenuOpened(MainMenuOpenedEvent event) {
 		if (HubUserCapabilities.get().autoUploadFiles()) {
-			VidLibClient.checkFileSync(event.isFirstTime());
+			VidLibClient.checkFileSyncOnMainMenu(event.isFirstTime());
 		}
 
 		var session = HubClientSession.CURRENT;

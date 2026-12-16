@@ -7,10 +7,12 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class ProgressQueue {
 	public static final ReentrantLock LOCK = new ReentrantLock();
+	private static final AtomicInteger BLOCKING_EXIT_COUNT = new AtomicInteger();
 
 	@ApiStatus.Internal
 	public static final LinkedList<ProgressQueue> ACTIVE = new LinkedList<>();
@@ -45,7 +47,19 @@ public class ProgressQueue {
 		return item;
 	}
 
+	public static void beginBlockingExit() {
+		BLOCKING_EXIT_COUNT.incrementAndGet();
+	}
+
+	public static void endBlockingExit() {
+		BLOCKING_EXIT_COUNT.updateAndGet(count -> Math.max(0, count - 1));
+	}
+
 	public static boolean isBlockingExit() {
+		if (BLOCKING_EXIT_COUNT.get() > 0) {
+			return true;
+		}
+
 		LOCK.lock();
 
 		try {
