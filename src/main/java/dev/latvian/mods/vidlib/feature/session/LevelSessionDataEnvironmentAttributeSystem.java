@@ -20,6 +20,11 @@ public class LevelSessionDataEnvironmentAttributeSystem extends EnvironmentAttri
 	}
 
 	@Override
+	public void invalidateTickCache() {
+		fallback.invalidateTickCache();
+	}
+
+	@Override
 	public <Value> Value getDimensionValue(EnvironmentAttribute<Value> attribute) {
 		var value = fallback.getDimensionValue(attribute);
 
