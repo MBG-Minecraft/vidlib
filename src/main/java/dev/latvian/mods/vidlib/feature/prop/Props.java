@@ -3,7 +3,6 @@ package dev.latvian.mods.vidlib.feature.prop;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
-import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ClipContext;
@@ -33,10 +32,6 @@ public abstract class Props {
 
 	public void tick(boolean tick) {
 		levelProps.tick(null, tick);
-	}
-
-	public void tickBukkit(@Nullable S2CPacketConsumer updates, boolean tick) {
-		levelProps.tickBukkit(null, tick);
 	}
 
 	protected void onAdded(Prop prop) {

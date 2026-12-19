@@ -137,52 +137,6 @@ public class PropList implements Iterable<Prop> {
 		}
 	}
 
-	public void tickBukkit(@Nullable S2CPacketConsumer updates, boolean tick) {
-		if (!tick) {
-			return;
-		}
-
-		collidingProps.clear();
-		interactableProps.clear();
-
-		if (!map.isEmpty()) {
-			queueNewProps = true;
-			map.values().removeIf(this::fullTickBukkit);
-			queueNewProps = false;
-		}
-
-		if (!propQueue.isEmpty()) {
-			for (var prop : propQueue) {
-				add(prop, updates);
-			}
-
-			propQueue.clear();
-		}
-
-		if (updates != null) {
-			for (var prop : map.values()) {
-				var update = prop.createUpdatePacket();
-
-				if (update != null) {
-					prop.sync.clear();
-					updates.s2c(update);
-				}
-			}
-		}
-
-		for (var entry : removed.entrySet()) {
-			var list = entry.getValue();
-
-			if (!list.isEmpty()) {
-				if (updates != null) {
-					updates.s2c(new RemovePropsPayload(new IntArrayList(list), entry.getKey()));
-				}
-
-				list.clear();
-			}
-		}
-	}
-
 	public void add(Prop prop, @Nullable S2CPacketConsumer packets) {
 		if (queueNewProps) {
 			propQueue.add(prop);
