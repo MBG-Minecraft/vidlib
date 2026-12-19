@@ -1,5 +1,6 @@
 package dev.latvian.mods.vidlib.feature.auto;
 
+import dev.latvian.mods.klib.auto.AutoHelper;
 import dev.latvian.mods.klib.util.Lazy;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.prop.PropUI;
@@ -27,12 +28,12 @@ public @interface ClientAutoRegister {
 		VidLib.LOGGER.info("Scanning @ClientAutoRegister...");
 		var list = new ArrayList<ScanData>();
 
-		AutoHelper.load(ClientAutoRegister.class, EnumSet.of(ElementType.FIELD), (source, classLoader, ad) -> {
-			var clazz = AutoHelper.initClass(ad, classLoader);
-			var value = AutoHelper.getStaticFieldValue(clazz, ad);
+		AutoHelper.load(ClientAutoRegister.class, EnumSet.of(ElementType.FIELD), (source, classLoader, annotation) -> {
+			var initializedClass = annotation.initClass(classLoader);
+			var value = annotation.getStaticFieldValue(initializedClass);
 
 			if (value != null) {
-				VidLib.LOGGER.info("Found @ClientAutoRegister field " + clazz.getName() + "." + ad.memberName());
+				VidLib.LOGGER.info("Found @ClientAutoRegister field " + initializedClass.getName() + "." + annotation.memberName());
 				list.add(new ScanData(source, value));
 			}
 		});

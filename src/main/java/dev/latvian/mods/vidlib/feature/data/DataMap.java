@@ -1,11 +1,14 @@
 package dev.latvian.mods.vidlib.feature.data;
 
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
+import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.LevelGameTimeProvider;
 import dev.latvian.mods.vidlib.VidLib;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -23,15 +26,15 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 public class DataMap<K> {
-	public final LevelGameTimeProvider worldSession;
+	public final LevelGameTimeProvider commonData;
 	public final K key;
 	public final DataKeyStorage<K> storage;
-	private final TrackedDataMapValue<K>[] map;
+	private final TrackedDataMapValue<K, ?>[] map;
 	public DataMapOverrides.OverrideDataMap<K> overrides;
 	private Optional<Object>[] superOverrides;
 
-	public DataMap(CommonSessionData worldSession, K key, DataKeyStorage<K> storage) {
-		this.worldSession = worldSession;
+	public DataMap(CommonSessionData commonData, K key, DataKeyStorage<K> storage) {
+		this.commonData = commonData;
 		this.key = key;
 		this.storage = storage;
 		this.map = new TrackedDataMapValue[storage.all.size()];
@@ -39,20 +42,17 @@ public class DataMap<K> {
 		this.superOverrides = null;
 
 		for (var type : storage.all.values()) {
-			var value = new TrackedDataMapValue<>(type);
-			value.defaultData = type.getDefaultValue();
-			value.data = value.defaultData;
-			this.map[type.index()] = value;
+			this.map[type.index()] = new TrackedDataMapValue<>(type, commonData.side);
 		}
 	}
 
-	TrackedDataMapValue<K> init(DataKey<K, ?> type) {
-		return map[type.index()];
+	@SuppressWarnings("unchecked")
+	<T> TrackedDataMapValue<K, T> init(DataKey<K, T> type) {
+		return (TrackedDataMapValue<K, T>) map[type.index()];
 	}
 
-	@SuppressWarnings("unchecked")
 	public <T> T getActual(DataKey<K, T> type) {
-		return (T) init(type).data;
+		return init(type).value;
 	}
 
 	@UnknownNullability
@@ -66,7 +66,7 @@ public class DataMap<K> {
 		}
 
 		if (overrides != null) {
-			var v = overrides.getOverride(type, worldSession.getLevelGameTime());
+			var v = overrides.getOverride(type, commonData.getLevelGameTime());
 
 			if (v != null) {
 				return v;
@@ -77,15 +77,11 @@ public class DataMap<K> {
 	}
 
 	public <T> void set(DataKey<K, T> type, @Nullable T value) {
-		var v = init(type);
-		v.data = v.dataKey.process(Cast.to(value));
-		v.setChanged();
+		init(type).set(value, true);
 	}
 
 	public <T> void reset(DataKey<K, T> type) {
-		var v = init(type);
-		v.data = v.defaultData;
-		v.setChanged();
+		init(type).reset(true);
 	}
 
 	public void setSuperOverride(DataKey<K, ?> type, @Nullable Object value) {
@@ -116,7 +112,7 @@ public class DataMap<K> {
 
 	public void load(MinecraftServer server, Path path) {
 		for (var v : map) {
-			v.data = v.defaultData;
+			v.reset(false);
 		}
 
 		if (Files.exists(path)) {
@@ -129,11 +125,7 @@ public class DataMap<K> {
 
 					if (tag != null) {
 						try {
-							var dataValue = type.codec().parse(ops, tag).getOrThrow();
-
-							if (dataValue != null) {
-								init(type).data = dataValue;
-							}
+							init(type).set(Cast.to(type.codec().parse(ops, tag).getOrThrow()), false);
 						} catch (Exception ex) {
 							VidLib.LOGGER.error("Failed to parse '" + type + "' from " + tag, ex);
 						}
@@ -170,9 +162,9 @@ public class DataMap<K> {
 			var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
 			for (var v : map) {
-				if (v.dataKey.save() && v.data != null && !v.data.equals(v.defaultData)) {
+				if (v.dataKey.save() && v.value != null && !v.value.equals(v.defaultValue)) {
 					try {
-						data.put(v.dataKey.id(), v.dataKey.codec().encodeStart(ops, Cast.to(v.data)).getOrThrow());
+						data.put(v.dataKey.id(), v.dataKey.codec().encodeStart(ops, Cast.to(v.value)).getOrThrow());
 					} catch (Exception ex) {
 						VidLib.LOGGER.error("Failed to save " + v.dataKey + ": " + ex);
 					}
@@ -191,20 +183,30 @@ public class DataMap<K> {
 		}
 	}
 
-	public void update(CommonSessionData commonData, List<DataMapValue<K>> update) {
+	public void update(CommonSessionData commonData, Context ctx, List<DataMapValue<K>> update, boolean init) {
+		var registryAccess = ctx.level().registryAccess();
+
 		for (var data : update) {
 			if (data.key() != null) {
-				init(data.key()).update(commonData, key, data.value());
+				init(data.key()).update(
+					registryAccess,
+					commonData.serverPlatformType,
+					commonData,
+					key,
+					data.defaultValue(),
+					data.value(),
+					init
+				);
 			}
 		}
 	}
 
-	public void syncAll(S2CPacketConsumer target, BiFunction<K, List<DataMapValue<K>>, SimplePayload> factory) {
+	public void s2cInit(RegistryAccess registryAccess, PlatformType platformType, S2CPacketConsumer target, BiFunction<K, List<DataMapValue<K>>, CustomPayload> factory) {
 		var list = new ArrayList<DataMapValue<K>>();
 
 		for (var v : map) {
 			if (v.dataKey.sync()) {
-				list.add(new DataMapValue<>(v.dataKey, v.data));
+				list.add(DataMapValue.create(registryAccess, platformType, v, true));
 			}
 		}
 
@@ -213,7 +215,7 @@ public class DataMap<K> {
 		}
 	}
 
-	public void sync(S2CPacketConsumer packetsToEveryone, BiFunction<K, List<DataMapValue<K>>, SimplePayload> factory) {
+	public void s2cSync(RegistryAccess registryAccess, PlatformType platformType, S2CPacketConsumer target, BiFunction<K, List<DataMapValue<K>>, CustomPayload> factory) {
 		List<DataMapValue<K>> syncAll = null;
 
 		for (var v : map) {
@@ -224,12 +226,12 @@ public class DataMap<K> {
 					syncAll = new ArrayList<>();
 				}
 
-				syncAll.add(new DataMapValue<>(v.dataKey, v.data));
+				syncAll.add(DataMapValue.create(registryAccess, platformType, v, false));
 			}
 		}
 
 		if (syncAll != null) {
-			packetsToEveryone.s2c(factory.apply(key, syncAll));
+			target.s2c(factory.apply(key, syncAll));
 		}
 	}
 }

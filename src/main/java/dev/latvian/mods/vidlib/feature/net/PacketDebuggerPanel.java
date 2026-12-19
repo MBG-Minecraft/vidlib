@@ -1,5 +1,6 @@
 package dev.latvian.mods.vidlib.feature.net;
 
+import dev.latvian.mods.klib.net.CustomPayload;
 import dev.latvian.mods.vidlib.feature.imgui.ImGraphics;
 import dev.latvian.mods.vidlib.feature.imgui.Panel;
 import imgui.ImGui;
@@ -10,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PacketDebuggerPanel extends Panel {
-	public record LoggedPacket(Instant timestamp, long gameTime, SimplePayload payload) {
+	public record LoggedPacket(Instant timestamp, long gameTime, CustomPayload payload) {
 	}
 
 	public static final PacketDebuggerPanel INSTANCE = new PacketDebuggerPanel();

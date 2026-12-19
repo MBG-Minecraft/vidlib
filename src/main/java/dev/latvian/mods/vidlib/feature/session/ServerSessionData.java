@@ -3,7 +3,9 @@ package dev.latvian.mods.vidlib.feature.session;
 import com.mojang.util.UndashedUuid;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
+import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.util.PauseType;
+import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.vidlib.VidLibPaths;
 import dev.latvian.mods.vidlib.core.VLExtensions;
 import dev.latvian.mods.vidlib.feature.capture.PacketCapture;
@@ -58,7 +60,8 @@ public class ServerSessionData extends CommonSessionData {
 	public PacketCapture packetCapture;
 
 	private ServerSessionData(MinecraftServer server) {
-		super(server.registryAccess());
+		super(Side.SERVER, server.registryAccess());
+		this.serverPlatformType = PlatformHelper.INSTANCE.getPlatform();
 		this.server = server;
 		this.random = RandomSource.create();
 		this.sessionId = UUID.randomUUID();
@@ -144,22 +147,24 @@ public class ServerSessionData extends CommonSessionData {
 		}
 
 		var packetsToEveryone = new S2CPacketBundleBuilder();
+		var registryAccess = server.registryAccess();
+		var platformType = PlatformHelper.INSTANCE.getPlatform();
 
-		dataMap.sync(packetsToEveryone, SyncServerDataPayload::new);
+		dataMap.s2cSync(registryAccess, platformType, packetsToEveryone, SyncServerDataPayload::new);
 
 		for (var level : levelMap.values()) {
-			level.dataMap.sync(packetsToEveryone, SyncLevelDataPayload::new);
+			level.dataMap.s2cSync(registryAccess, platformType, packetsToEveryone, SyncLevelDataPayload::new);
 		}
 
 		for (var session : playerMap.values()) {
-			session.dataMap.sync(packetsToEveryone, SyncPlayerDataPayload::new);
+			session.dataMap.s2cSync(registryAccess, platformType, packetsToEveryone, SyncPlayerDataPayload::new);
 		}
 
 		for (var player : server.getPlayerList().getPlayers()) {
 			ServerPlayerSessionData.of(player).syncPlayer(player, packetsToEveryone);
 		}
 
-		packetsToEveryone.send(PlayerTarget.of(server));
+		packetsToEveryone.send(server);
 
 		int minFakeLag0 = dataMap.get(InternalServerData.MIN_FAKE_LAG);
 		int maxFakeLag0 = dataMap.get(InternalServerData.MAX_FAKE_LAG);
@@ -188,6 +193,7 @@ public class ServerSessionData extends CommonSessionData {
 
 			if (data != null) {
 				data.setOnline(false);
+				data.clientMods = Map.of();
 				PlayerTarget.of(server).s2c(new RemovePlayerDataPayload(uuid));
 
 				try {

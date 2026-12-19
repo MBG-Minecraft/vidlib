@@ -1,5 +1,6 @@
 package dev.latvian.mods.vidlib.feature.auto;
 
+import dev.latvian.mods.klib.auto.AutoHelper;
 import dev.latvian.mods.klib.platform.PlatformHelper;
 import dev.latvian.mods.klib.util.Empty;
 import dev.latvian.mods.klib.util.Lazy;
@@ -75,7 +76,7 @@ public @interface AutoInit {
 		VidLib.LOGGER.info("Scanning @AutoInit...");
 
 		AutoHelper.load(AutoInit.class, EnumSet.of(ElementType.TYPE, ElementType.METHOD, ElementType.FIELD), (source, classLoader, ad) -> {
-			var types = AutoHelper.getEnumValues(ad, Type.class, "value", EnumSet.of(Type.DEFAULT));
+			var types = ad.getEnumValues(Type.class, "value", EnumSet.of(Type.DEFAULT));
 			var currentSide = PlatformHelper.INSTANCE.getGameType();
 
 			for (var type : types) {
@@ -84,34 +85,34 @@ public @interface AutoInit {
 				}
 
 				if (type.clientOnly && !currentSide.isClient()) {
-					VidLib.LOGGER.info("Skipped @AutoInit class " + ad.clazz().getClassName() + " (Client Only)");
+					VidLib.LOGGER.info("Skipped @AutoInit class " + ad.parentClass().getClassName() + " (Client Only)");
 					return;
 				}
 
 				if (type.methodOnly && ad.targetType() != ElementType.METHOD) {
-					VidLib.LOGGER.info("Skipped @AutoInit class " + ad.clazz().getClassName() + " (Method Only)");
+					VidLib.LOGGER.info("Skipped @AutoInit class " + ad.parentClass().getClassName() + " (Method Only)");
 					return;
 				}
 			}
 
-			var requiresMod = AutoHelper.getValue(ad, "requiresMod", "");
+			var requiresMod = ad.getValue("requiresMod", "");
 
 			if (!requiresMod.isEmpty() && !PlatformHelper.INSTANCE.isModLoaded(requiresMod)) {
-				VidLib.LOGGER.info("Skipped @AutoInit class " + ad.clazz().getClassName() + " (Missing Mod '" + requiresMod + "')");
+				VidLib.LOGGER.info("Skipped @AutoInit class " + ad.parentClass().getClassName() + " (Missing Mod '" + requiresMod + "')");
 				return;
 			}
 
-			var clazz = AutoHelper.initClass(ad, classLoader);
+			var initializedClass = ad.initClass(classLoader);
 
 			if (ad.targetType() == ElementType.METHOD) {
-				var method = AutoHelper.getMethod(clazz, ad, classLoader);
-				VidLib.LOGGER.info("Found @AutoInit method " + clazz.getName() + "#" + method.getName());
+				var method = ad.getMethod(initializedClass, classLoader);
+				VidLib.LOGGER.info("Found @AutoInit method " + initializedClass.getName() + "#" + method.getName());
 
 				for (var type : types) {
 					list.add(new AutoMethod(type == Type.DEFAULT ? Type.GAME_LOADED : type, method));
 				}
 			} else {
-				VidLib.LOGGER.info("Found @AutoInit class " + clazz.getName());
+				VidLib.LOGGER.info("Found @AutoInit class " + initializedClass.getName());
 			}
 		});
 

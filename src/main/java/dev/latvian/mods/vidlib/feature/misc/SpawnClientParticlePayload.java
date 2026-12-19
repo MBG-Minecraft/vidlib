@@ -5,10 +5,11 @@ import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.math.KMath;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,9 +28,9 @@ public record SpawnClientParticlePayload(
 	Vec3 velocityMultiplierMin,
 	Vec3 velocityMultiplierMax,
 	int count
-) implements SimplePayload {
+) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<SpawnClientParticlePayload> TYPE = SimplePayloadType.vidlib("spawn_client_particles", CompositeStreamCodec.of(
+	public static final CustomPayloadType<SpawnClientParticlePayload> TYPE = CustomPayloadType.vidlib("spawn_client_particles", CompositeStreamCodec.of(
 		KLibStreamCodecs.listOf(ByteBufCodecs.either(ParticleTypes.STREAM_CODEC, ByteBufCodecs.STRING_UTF8)), SpawnClientParticlePayload::particles,
 		MCStreamCodecs.VEC3, SpawnClientParticlePayload::pos,
 		MCStreamCodecs.VEC3S, SpawnClientParticlePayload::spread,
@@ -42,7 +43,7 @@ public record SpawnClientParticlePayload(
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
@@ -50,8 +51,8 @@ public record SpawnClientParticlePayload(
 	public void handle(Context ctx) {
 		var level = ctx.level();
 		var random = level.getRandom();
-		var worldData = ctx.commonSessionData();
-		var particleList = particles.stream().map(either -> either.map(Function.identity(), worldData::getParticleOptions)).toList();
+		var commonData = CommonSessionData.of(ctx);
+		var particleList = particles.stream().map(either -> either.map(Function.identity(), commonData::getParticleOptions)).toList();
 
 		var hasSpread = !spread.equals(Vec3.ZERO);
 

@@ -11,9 +11,9 @@ import dev.latvian.mods.klib.entity.PositionType;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.knumber.KNumberVariables;
 import dev.latvian.mods.klib.math.Rotation;
+import dev.latvian.mods.klib.net.CustomPayload;
 import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.vidlib.feature.VLFeatures;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
 import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
 import dev.latvian.mods.vidlib.feature.sound.SoundData;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
@@ -378,7 +378,7 @@ public class Prop {
 		return "%08X".formatted(id);
 	}
 
-	public SimplePayload createAddPacket() {
+	public CustomPayload createAddPacket() {
 		return new AddPropPayload(this);
 	}
 
@@ -387,7 +387,7 @@ public class Prop {
 	}
 
 	@Nullable
-	public SimplePayload createUpdatePacket() {
+	public CustomPayload createUpdatePacket() {
 		return UpdatePropPayload.of(this);
 	}
 

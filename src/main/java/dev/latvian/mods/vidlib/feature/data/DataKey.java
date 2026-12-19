@@ -4,22 +4,54 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.data.DataType;
+import dev.latvian.mods.klib.io.IOUtils;
+import dev.latvian.mods.klib.platform.PlatformHelper;
+import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
+import io.netty.buffer.Unpooled;
+import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 public class DataKey<K, T> {
+	private static final Set<StreamCodec<?, ?>> TRUSTED_CODECS = new ReferenceArraySet<>(List.of(
+		ByteBufCodecs.BYTE,
+		ByteBufCodecs.SHORT,
+		ByteBufCodecs.INT,
+		ByteBufCodecs.LONG,
+		ByteBufCodecs.FLOAT,
+		ByteBufCodecs.DOUBLE,
+		ByteBufCodecs.UNSIGNED_SHORT,
+		ByteBufCodecs.VAR_INT,
+		ByteBufCodecs.VAR_LONG,
+		ByteBufCodecs.STRING_UTF8,
+		ByteBufCodecs.BOOL,
+		ByteBufCodecs.BYTE_ARRAY,
+		ByteBufCodecs.LONG_ARRAY,
+		KLibStreamCodecs.UNIT,
+		KLibStreamCodecs.UUID,
+		KLibStreamCodecs.INSTANT,
+		KLibStreamCodecs.INT_ARRAY,
+		KLibStreamCodecs.VAR_INT_ARRAY,
+		KLibStreamCodecs.VAR_LONG_ARRAY
+	));
+
 	@FunctionalInterface
 	public interface UpdateCallback<K, T> {
 		void onUpdate(CommonSessionData commonData, K key, T value);
@@ -65,6 +97,7 @@ public class DataKey<K, T> {
 			return this;
 		}
 
+		@Contract("_ -> this")
 		public Builder<K, T> preProcess(UnaryOperator<T> preProcess) {
 			key.preProcess = preProcess;
 			return this;
@@ -81,6 +114,7 @@ public class DataKey<K, T> {
 				key.storage.synced.put(key.id, key);
 			}
 
+			key.trusted = TRUSTED_CODECS.contains(key.streamCodec);
 			return key;
 		}
 	}
@@ -98,6 +132,7 @@ public class DataKey<K, T> {
 	private boolean allowClientUpdates;
 	private boolean skipLogging;
 	private @Nullable UnaryOperator<T> preProcess;
+	private boolean trusted;
 
 	private DataKey(DataKeyStorage<K> storage, String id) {
 		this.storage = storage;
@@ -164,6 +199,10 @@ public class DataKey<K, T> {
 		return value == null || preProcess == null ? value : preProcess.apply(value);
 	}
 
+	public boolean isTrusted() {
+		return trusted;
+	}
+
 	@Nullable
 	public Number toNumber(T value) {
 		return value instanceof Number n ? n : type == null ? null : type.toNumber(value);
@@ -186,6 +225,43 @@ public class DataKey<K, T> {
 			for (var listener : onReceived) {
 				listener.onUpdate(commonData, key, value);
 			}
+		}
+	}
+
+	private T decodeUntrusted(RegistryAccess registryAccess, PlatformType platformType, byte[] data) {
+		var buf1 = PlatformHelper.INSTANCE.createBuffer(Unpooled.wrappedBuffer(data), registryAccess, platformType);
+
+		try {
+			return streamCodec.decode(buf1);
+		} finally {
+			buf1.release();
+		}
+	}
+
+	private byte[] encodeUntrusted(RegistryAccess registryAccess, PlatformType platformType, T value) {
+		var buf1 = PlatformHelper.INSTANCE.createBuffer(Unpooled.buffer(), registryAccess, platformType);
+
+		try {
+			streamCodec.encode(buf1, value);
+			return IOUtils.toByteArray(buf1, false);
+		} finally {
+			buf1.release();
+		}
+	}
+
+	public T decode(RegistryAccess registryAccess, PlatformType platformType, Object value) {
+		if (value == null || isTrusted()) {
+			return (T) value;
+		} else {
+			return decodeUntrusted(registryAccess, platformType, (byte[]) value);
+		}
+	}
+
+	public Object encode(RegistryAccess registryAccess, PlatformType platformType, T value) {
+		if (value == null || isTrusted()) {
+			return value;
+		} else {
+			return encodeUntrusted(registryAccess, platformType, value);
 		}
 	}
 }

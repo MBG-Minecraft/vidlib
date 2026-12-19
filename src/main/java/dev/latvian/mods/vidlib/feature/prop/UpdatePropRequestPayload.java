@@ -2,19 +2,20 @@ package dev.latvian.mods.vidlib.feature.prop;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.entity.PlayerTarget;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.codec.ByteBufCodecs;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 
-public record UpdatePropRequestPayload(int id, byte[] update) implements SimplePayload {
+public record UpdatePropRequestPayload(int id, byte[] update) implements CustomPayload {
 	@AutoPacket(to = AutoPacket.To.SERVER)
-	public static final SimplePayloadType<UpdatePropRequestPayload> TYPE = SimplePayloadType.vidlib("prop/update_request", CompositeStreamCodec.of(
+	public static final CustomPayloadType<UpdatePropRequestPayload> TYPE = CustomPayloadType.vidlib("prop/update_request", CompositeStreamCodec.of(
 		ByteBufCodecs.VAR_INT, UpdatePropRequestPayload::id,
 		ByteBufCodecs.BYTE_ARRAY, UpdatePropRequestPayload::update,
 		UpdatePropRequestPayload::new
@@ -42,14 +43,14 @@ public record UpdatePropRequestPayload(int id, byte[] update) implements SimpleP
 	}
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
 	@Override
 	public void handle(Context ctx) {
 		if (ctx.isAdmin()) {
-			var prop = ctx.levelSessionData().props.levelProps.get(id);
+			var prop = LevelSessionData.of(ctx).props.levelProps.get(id);
 
 			if (prop != null) {
 				prop.update(ctx.level().registryAccess(), update, false);

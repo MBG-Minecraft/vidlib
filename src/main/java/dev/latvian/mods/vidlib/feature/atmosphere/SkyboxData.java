@@ -65,4 +65,9 @@ public record SkyboxData(
 	public SkyboxData resolve() {
 		return texture.equals(SkyboxTextureId.NONE) ? null : this;
 	}
+
+	public SkyboxData withAlpha(int alpha) {
+		var tint = this.tint.withAlpha(alpha);
+		return tint.alpha() <= 0 ? NONE : new SkyboxData(texture, rotation, rotating, tint, equirectangular, chromaKey, chromaKeyRange, yOffset);
+	}
 }

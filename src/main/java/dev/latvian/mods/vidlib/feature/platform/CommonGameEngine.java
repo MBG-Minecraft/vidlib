@@ -1,6 +1,7 @@
 package dev.latvian.mods.vidlib.feature.platform;
 
 import dev.latvian.mods.klib.entity.EntityUtils;
+import dev.latvian.mods.klib.net.Context;
 import dev.latvian.mods.klib.net.S2CPacketBundleBuilder;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
 import dev.latvian.mods.klib.particle.LineParticleOptions;
@@ -13,7 +14,6 @@ import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.entity.PlayerProfiles;
 import dev.latvian.mods.vidlib.feature.entity.VLEntityUtils;
 import dev.latvian.mods.vidlib.feature.gradient.VLGradients;
-import dev.latvian.mods.vidlib.feature.net.Context;
 import dev.latvian.mods.vidlib.feature.prop.PropRemoveType;
 import dev.latvian.mods.vidlib.feature.prop.RefreshPropsPayload;
 import dev.latvian.mods.vidlib.feature.prop.RemoveAllPropsPayload;
@@ -32,7 +32,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerLevel;
@@ -181,20 +180,6 @@ public class CommonGameEngine {
 				1D
 			);
 		}
-	}
-
-	public void handlePacket(Context ctx) {
-		if (ctx.listener().flow() == PacketFlow.CLIENTBOUND) {
-			if (!forwardHandlePacketToClient(ctx)) {
-				return;
-			}
-		}
-
-		ctx.payload().handleAsync(ctx);
-	}
-
-	private boolean forwardHandlePacketToClient(Context ctx) {
-		return ClientGameEngine.INSTANCE.handleClientPacket(ctx);
 	}
 
 	public boolean handleClientModList(Context ctx, Map<String, PlatformModInfo> mods) {
@@ -610,15 +595,18 @@ public class CommonGameEngine {
 
 		if (type == 0 || type == 3) {
 			packets.s2c(new SyncGlobalNumberVariablesPayload(session.commonData.globalVariables));
-			session.commonData.syncData(packets, session);
+			var registryAccess = player.registryAccess();
+			var platformType = PlatformHelper.INSTANCE.getPlatform();
+			session.commonData.syncData(registryAccess, platformType, packets, session);
 		}
 
 		packets.send(player);
 	}
 
 	public void playerRemoved(MinecraftServer server, ServerPlayer player) {
-		var session = PlayerSessionData.of(player);
+		var session = ServerPlayerSessionData.of(player);
 		session.setOnline(false);
+		session.clientMods = Map.of();
 
 		var packetCapture = ServerSessionData.of(server).packetCapture;
 

@@ -9,7 +9,6 @@ import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.klib.util.StringUtils;
 import dev.latvian.mods.replay.api.ReplayAPI;
 import dev.latvian.mods.replay.api.ReplayMarkerData;
-import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.feature.camera.ControlledCameraOverride;
 import dev.latvian.mods.vidlib.feature.client.VidLibClientOptions;
 import dev.latvian.mods.vidlib.feature.client.VidLibKeys;
@@ -24,8 +23,6 @@ import dev.latvian.mods.vidlib.feature.item.PositionTool;
 import dev.latvian.mods.vidlib.feature.item.VidLibTool;
 import dev.latvian.mods.vidlib.feature.misc.CameraOverride;
 import dev.latvian.mods.vidlib.feature.misc.MiscClientUtils;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.PacketDebuggerPanel;
 import dev.latvian.mods.vidlib.feature.particle.ChancedParticle;
 import dev.latvian.mods.vidlib.feature.plumbob.Plumbob;
 import dev.latvian.mods.vidlib.feature.session.ClientLevelSessionData;
@@ -571,6 +568,7 @@ public class ClientGameEngine {
 		return false;
 	}
 
+	/*
 	public boolean handleClientPacket(Context ctx) {
 		if (isPacketLoggingEnabled() && ctx.payload().allowDebugLogging()) {
 			VidLib.LOGGER.info("S2C Packet '%s' @ %s".formatted(ctx.payload().type().id(), ctx.payload()));
@@ -584,6 +582,7 @@ public class ClientGameEngine {
 
 		return true;
 	}
+	 */
 
 	public boolean isPacketLoggingEnabled() {
 		return false;

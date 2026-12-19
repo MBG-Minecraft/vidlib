@@ -243,12 +243,14 @@ public class VLReplayIntegration {
 		var player = event.getSession().getPlayer();
 		var level = player.level();
 		var session = ClientSessionData.of(Minecraft.getInstance());
+		var registryAccess = player.registryAccess();
+		var platformType = session.serverPlatformType;
 
 		packets.s2c(new ReplayMarkerPayload(ReplayMarkerData.builder().group(ReplayMarkerGroup.DATA_SYNC).build()));
 		KLib.sync(player, packets, true);
 		CommonGameEngine.INSTANCE.collectLevelInfo(level, packets, false, true);
 		packets.s2c(new SyncGlobalNumberVariablesPayload(session.globalVariables));
-		session.syncData(packets, session.localPlayer);
+		session.syncData(registryAccess, platformType, packets, session.localPlayer);
 
 		if (!session.markers.isEmpty()) {
 			for (var data : session.markers) {

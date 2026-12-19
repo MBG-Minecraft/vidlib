@@ -5,9 +5,8 @@ import com.mojang.serialization.DataResult;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.data.DataType;
 import dev.latvian.mods.klib.data.DataTypes;
+import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.klib.util.UnitSupplier;
-import dev.latvian.mods.vidlib.VidLib;
-import dev.latvian.mods.vidlib.feature.codec.VLStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
@@ -25,8 +24,8 @@ public class DataKeyStorage<K> {
 	public final Map<String, DataKey<K, ?>> all;
 	public final Map<String, DataKey<K, ?>> saved;
 	final Map<String, DataKey<K, ?>> synced;
-	public final StreamCodec<RegistryFriendlyByteBuf, DataMapValue<K>> valueStreamCodec;
-	public final StreamCodec<RegistryFriendlyByteBuf, List<DataMapValue<K>>> valueListStreamCodec;
+	public final StreamCodec<RegistryFriendlyByteBuf, List<DataMapValue<K>>> valueInitListStreamCodec;
+	public final StreamCodec<RegistryFriendlyByteBuf, List<DataMapValue<K>>> valueSyncListStreamCodec;
 	public final Codec<DataKey<K, ?>> dataKeyCodec;
 	public final StreamCodec<ByteBuf, DataKey<K, ?>> dataKeyStreamCodec;
 
@@ -36,38 +35,8 @@ public class DataKeyStorage<K> {
 		this.saved = new Object2ObjectOpenHashMap<>();
 		this.synced = new Object2ObjectOpenHashMap<>();
 
-		this.valueStreamCodec = new StreamCodec<>() {
-			private final DataMapValue<K> invalidValue = new DataMapValue<>(null, null);
-
-			@Override
-			public DataMapValue<K> decode(RegistryFriendlyByteBuf buf) {
-				var id = buf.readUtf();
-				var key = synced.get(id);
-
-				var decoded = VLStreamCodecs.decode(buf);
-
-				if (key == null) {
-					VidLib.LOGGER.error("Data type with id " + id + " not found. Available types in '" + DataKeyStorage.this.name + "': " + synced.keySet());
-					return invalidValue;
-				}
-
-				var value = decoded.value();
-
-				if (decoded.bytes() != null) {
-					value = VLStreamCodecs.decodeValue(buf, key.streamCodec(), decoded.bytes());
-				}
-
-				return new DataMapValue<>(key, value);
-			}
-
-			@Override
-			public void encode(RegistryFriendlyByteBuf buf, DataMapValue<K> dataMapValue) {
-				buf.writeUtf(dataMapValue.key().id());
-				VLStreamCodecs.encode(buf, dataMapValue.key().streamCodec(), dataMapValue.value());
-			}
-		};
-
-		this.valueListStreamCodec = KLibStreamCodecs.listOf(valueStreamCodec);
+		this.valueInitListStreamCodec = KLibStreamCodecs.listOf(StreamCodec.of(this::encodeInit, this::decodeInit));
+		this.valueSyncListStreamCodec = KLibStreamCodecs.listOf(StreamCodec.of(this::encodeSync, this::decodeSync));
 
 		this.dataKeyCodec = Codec.STRING.comapFlatMap(key -> {
 			var dataKey = all.get(key);
@@ -153,5 +122,84 @@ public class DataKeyStorage<K> {
 	@Override
 	public String toString() {
 		return name;
+	}
+
+	private void write(RegistryFriendlyByteBuf buf, DataKey<K, ?> key, Object value) {
+		int flags = 0;
+
+		if (value != null) {
+			flags |= 1;
+		}
+
+		if (key.isTrusted()) {
+			flags |= 2;
+		}
+
+		buf.writeVarInt(flags);
+
+		if (value != null) {
+			if (key.isTrusted()) {
+				key.streamCodec().encode(buf, Cast.to(value));
+			} else {
+				buf.writeByteArray((byte[]) value);
+			}
+		}
+	}
+
+	private Object read(RegistryFriendlyByteBuf buf, DataKey<K, ?> key) {
+		int flags = buf.readVarInt();
+		boolean isNull = (flags & 1) == 0;
+
+		if (isNull) {
+			return null;
+		}
+
+		boolean trusted = (flags & 2) != 0;
+
+		if (trusted != key.isTrusted()) {
+			throw new IllegalStateException("Trusted codec mismatch of " + key + " (local: " + key.isTrusted() + ", remote: " + trusted + ")");
+		}
+
+		if (trusted) {
+			return key.streamCodec().decode(buf);
+		} else {
+			return buf.readByteArray();
+		}
+	}
+
+	private DataMapValue<K> decodeInit(RegistryFriendlyByteBuf buf) {
+		var id = buf.readUtf();
+		var key = synced.get(id);
+
+		if (key == null) {
+			throw new NullPointerException("Data type of '" + name + "' with id " + id + " not found. Available types: " + synced.keySet());
+		}
+
+		var value = read(buf, key);
+		var defaultValue = read(buf, key);
+		return DataMapValue.direct(key, defaultValue, value);
+	}
+
+	private void encodeInit(RegistryFriendlyByteBuf buf, DataMapValue<K> value) {
+		buf.writeUtf(value.key().id());
+		write(buf, value.key(), value.value());
+		write(buf, value.key(), value.defaultValue());
+	}
+
+	private DataMapValue<K> decodeSync(RegistryFriendlyByteBuf buf) {
+		var id = buf.readUtf();
+		var key = synced.get(id);
+
+		if (key == null) {
+			throw new NullPointerException("Data type of '" + name + "' with id " + id + " not found. Available types: " + synced.keySet());
+		}
+
+		var value = read(buf, key);
+		return DataMapValue.direct(key, null, value);
+	}
+
+	private void encodeSync(RegistryFriendlyByteBuf buf, DataMapValue<K> value) {
+		buf.writeUtf(value.key().id());
+		write(buf, value.key(), value.value());
 	}
 }

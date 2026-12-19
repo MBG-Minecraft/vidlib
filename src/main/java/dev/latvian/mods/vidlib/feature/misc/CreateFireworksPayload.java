@@ -2,18 +2,18 @@ package dev.latvian.mods.vidlib.feature.misc;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.component.FireworkExplosion;
 
 import java.util.List;
 
-public record CreateFireworksPayload(double x, double y, double z, double vx, double vy, double vz, List<FireworkExplosion> explosions) implements SimplePayload {
+public record CreateFireworksPayload(double x, double y, double z, double vx, double vy, double vz, List<FireworkExplosion> explosions) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<CreateFireworksPayload> TYPE = SimplePayloadType.vidlib("create_fireworks", CompositeStreamCodec.of(
+	public static final CustomPayloadType<CreateFireworksPayload> TYPE = CustomPayloadType.vidlib("create_fireworks", CompositeStreamCodec.of(
 		ByteBufCodecs.DOUBLE, CreateFireworksPayload::x,
 		ByteBufCodecs.DOUBLE, CreateFireworksPayload::y,
 		ByteBufCodecs.DOUBLE, CreateFireworksPayload::z,
@@ -25,7 +25,7 @@ public record CreateFireworksPayload(double x, double y, double z, double vx, do
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

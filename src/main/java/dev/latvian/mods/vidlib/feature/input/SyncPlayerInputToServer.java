@@ -1,18 +1,19 @@
 package dev.latvian.mods.vidlib.feature.input;
 
 import dev.latvian.mods.klib.entity.PlayerInput;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import dev.latvian.mods.vidlib.feature.entity.VLVehicle;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 
-public record SyncPlayerInputToServer(PlayerInput input) implements SimplePayload {
+public record SyncPlayerInputToServer(PlayerInput input) implements CustomPayload {
 	@AutoPacket(to = AutoPacket.To.SERVER)
-	public static final SimplePayloadType<SyncPlayerInputToServer> TYPE = SimplePayloadType.vidlib("sync_input_to_server", PlayerInput.STREAM_CODEC.map(SyncPlayerInputToServer::new, SyncPlayerInputToServer::input));
+	public static final CustomPayloadType<SyncPlayerInputToServer> TYPE = CustomPayloadType.vidlib("sync_input_to_server", PlayerInput.STREAM_CODEC.map(SyncPlayerInputToServer::new, SyncPlayerInputToServer::input));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
@@ -23,7 +24,7 @@ public record SyncPlayerInputToServer(PlayerInput input) implements SimplePayloa
 
 	@Override
 	public void handle(Context ctx) {
-		ctx.playerSessionData().input = input;
+		PlayerSessionData.of(ctx).input = input;
 
 		if (ctx.player().getVehicle() instanceof VLVehicle vehicle) {
 			vehicle.setPilotInput(ctx.player(), input.flags());

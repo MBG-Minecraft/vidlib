@@ -1,5 +1,6 @@
 package dev.latvian.mods.vidlib;
 
+import dev.latvian.mods.klib.net.KLibNet;
 import dev.latvian.mods.klib.registry.CustomRegistryCollector;
 import dev.latvian.mods.vidlib.core.VLExtensions;
 import dev.latvian.mods.vidlib.feature.atmosphere.VidLibEnvironmentAttributes;
@@ -8,6 +9,7 @@ import dev.latvian.mods.vidlib.feature.camera.ScreenShakeType;
 import dev.latvian.mods.vidlib.feature.cutscene.Cutscene;
 import dev.latvian.mods.vidlib.feature.cutscene.step.CutsceneStepType;
 import dev.latvian.mods.vidlib.feature.font.TTFFile;
+import dev.latvian.mods.vidlib.feature.net.SyncVidLibDataTask;
 import dev.latvian.mods.vidlib.feature.particle.VidLibParticles;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticleData;
 import dev.latvian.mods.vidlib.feature.platform.VLPlatformHelper;
@@ -51,6 +53,7 @@ public class VidLib {
 		HubConfig.load();
 		VidLibEnvironmentAttributes.init();
 		VidLibParticles.init();
+		KLibNet.registerTask(SyncVidLibDataTask::new);
 	}
 
 	public static synchronized void gameLoaded() {

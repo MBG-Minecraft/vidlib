@@ -1,6 +1,6 @@
 package dev.latvian.mods.vidlib.core.mixin.neoforge;
 
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
+import dev.latvian.mods.klib.net.CustomPayload;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.ServerCommonPacketListener;
@@ -15,14 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class NetworkRegistryMixin {
 	@Inject(method = "checkPacket(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/protocol/common/ClientCommonPacketListener;)V", at = @At("HEAD"), cancellable = true)
 	private static void vl$checkPacketC2S(Packet<?> packet, ClientCommonPacketListener listener, CallbackInfo ci) {
-		if (packet instanceof ServerboundCustomPayloadPacket p && p.payload() instanceof SimplePayload) {
+		if (packet instanceof ServerboundCustomPayloadPacket p && p.payload() instanceof CustomPayload) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "checkPacket(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/protocol/common/ServerCommonPacketListener;)V", at = @At("HEAD"), cancellable = true)
 	private static void vl$checkPacketS2C(Packet<?> packet, ServerCommonPacketListener listener, CallbackInfo ci) {
-		if (packet instanceof ServerboundCustomPayloadPacket p && p.payload() instanceof SimplePayload) {
+		if (packet instanceof ServerboundCustomPayloadPacket p && p.payload() instanceof CustomPayload) {
 			ci.cancel();
 		}
 	}

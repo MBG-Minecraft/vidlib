@@ -3,12 +3,12 @@ package dev.latvian.mods.vidlib.feature.camera;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
 import dev.latvian.mods.klib.gradient.Gradient;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import dev.latvian.mods.klib.particle.ShapeParticleOptions;
 import dev.latvian.mods.vidlib.feature.VLFeatures;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.phys.Vec3;
@@ -16,9 +16,9 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Optional;
 
-public record TestScreenShakePayload(ScreenShake shake, Optional<Vec3> position, double maxDistance) implements SimplePayload {
+public record TestScreenShakePayload(ScreenShake shake, Optional<Vec3> position, double maxDistance) implements CustomPayload {
 	@AutoPacket(to = AutoPacket.To.SERVER)
-	public static final SimplePayloadType<TestScreenShakePayload> TYPE = SimplePayloadType.vidlib("screen_shake/test", CompositeStreamCodec.of(
+	public static final CustomPayloadType<TestScreenShakePayload> TYPE = CustomPayloadType.vidlib("screen_shake/test", CompositeStreamCodec.of(
 		ScreenShake.STREAM_CODEC, TestScreenShakePayload::shake,
 		ByteBufCodecs.optional(MCStreamCodecs.VEC3), TestScreenShakePayload::position,
 		ByteBufCodecs.DOUBLE, TestScreenShakePayload::maxDistance,
@@ -26,7 +26,7 @@ public record TestScreenShakePayload(ScreenShake shake, Optional<Vec3> position,
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

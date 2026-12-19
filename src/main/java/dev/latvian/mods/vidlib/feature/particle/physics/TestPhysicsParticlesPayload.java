@@ -1,17 +1,17 @@
 package dev.latvian.mods.vidlib.feature.particle.physics;
 
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import dev.latvian.mods.vidlib.feature.VLFeatures;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
 
-public record TestPhysicsParticlesPayload(PhysicsParticlesDisplayData data) implements SimplePayload {
+public record TestPhysicsParticlesPayload(PhysicsParticlesDisplayData data) implements CustomPayload {
 	@AutoPacket(to = AutoPacket.To.SERVER)
-	public static final SimplePayloadType<TestPhysicsParticlesPayload> TYPE = SimplePayloadType.vidlib("physics_particles/test", PhysicsParticlesDisplayData.STREAM_CODEC.map(TestPhysicsParticlesPayload::new, TestPhysicsParticlesPayload::data));
+	public static final CustomPayloadType<TestPhysicsParticlesPayload> TYPE = CustomPayloadType.vidlib("physics_particles/test", PhysicsParticlesDisplayData.STREAM_CODEC.map(TestPhysicsParticlesPayload::new, TestPhysicsParticlesPayload::data));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

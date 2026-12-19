@@ -1,9 +1,9 @@
 package dev.latvian.mods.vidlib.feature.prop.builtin.tv;
 
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import org.intellij.lang.annotations.MagicConstant;
 
@@ -12,7 +12,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-public record TVControlPayload(@Usage int control) implements SimplePayload {
+public record TVControlPayload(@Usage int control) implements CustomPayload {
 	@Target(ElementType.PARAMETER)
 	@Retention(RetentionPolicy.CLASS)
 	@MagicConstant(valuesFromClass = TVControlPayload.class)
@@ -23,10 +23,10 @@ public record TVControlPayload(@Usage int control) implements SimplePayload {
 	public static final int REFRESH = 6;
 
 	@AutoPacket
-	public static final SimplePayloadType<TVControlPayload> TYPE = SimplePayloadType.vidlib("tv/control", ByteBufCodecs.VAR_INT.map(TVControlPayload::new, TVControlPayload::control));
+	public static final CustomPayloadType<TVControlPayload> TYPE = CustomPayloadType.vidlib("tv/control", ByteBufCodecs.VAR_INT.map(TVControlPayload::new, TVControlPayload::control));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

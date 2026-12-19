@@ -6,6 +6,7 @@ import dev.latvian.mods.klib.entity.PlayerInput;
 import dev.latvian.mods.klib.entity.PlayerTarget;
 import dev.latvian.mods.klib.knumber.KNumberVariables;
 import dev.latvian.mods.klib.kvector.KVector;
+import dev.latvian.mods.klib.net.Context;
 import dev.latvian.mods.klib.particle.ShapeParticleOptions;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.replay.api.ReplayMarkerData;
@@ -15,6 +16,7 @@ import dev.latvian.mods.vidlib.feature.note.Note;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticleData;
 import dev.latvian.mods.vidlib.feature.particle.physics.PhysicsParticlesDisplayData;
 import dev.latvian.mods.vidlib.feature.screeneffect.fade.Fade;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import dev.latvian.mods.vidlib.feature.sound.PositionedSoundData;
 import dev.latvian.mods.vidlib.feature.sound.SoundData;
@@ -53,6 +55,10 @@ public interface VLFeatures {
 
 	static VLFeatures of(Player player) {
 		return of(PlayerTarget.of(player));
+	}
+
+	static VLFeatures of(Context ctx) {
+		return (VLFeatures) CommonSessionData.of(ctx);
 	}
 
 	static void playSound(Entity at, SoundData data, boolean looping, boolean stopImmediately) {

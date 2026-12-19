@@ -3,19 +3,21 @@ package dev.latvian.mods.vidlib.feature.vote;
 import dev.latvian.mods.klib.codec.CollectionStreamCodecs;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.VLFeatures;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 
-public record StartNumberVotingPayload(CompoundTag extraData, Component title, Component subtitle, int max, IntList unavailable, boolean closeOnVote) implements SimplePayload {
+public record StartNumberVotingPayload(CompoundTag extraData, Component title, Component subtitle, int max, IntList unavailable, boolean closeOnVote) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<StartNumberVotingPayload> TYPE = SimplePayloadType.vidlib("start_number_vote", CompositeStreamCodec.of(
+	public static final CustomPayloadType<StartNumberVotingPayload> TYPE = CustomPayloadType.vidlib("start_number_vote", CompositeStreamCodec.of(
 		MCStreamCodecs.COMPOUND_TAG, StartNumberVotingPayload::extraData,
 		ComponentSerialization.TRUSTED_STREAM_CODEC, StartNumberVotingPayload::title,
 		ComponentSerialization.TRUSTED_STREAM_CODEC, StartNumberVotingPayload::subtitle,
@@ -26,16 +28,16 @@ public record StartNumberVotingPayload(CompoundTag extraData, Component title, C
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
 	@Override
 	public void handle(Context ctx) {
-		if (ctx.isReplay()) {
+		if (CommonSessionData.of(ctx).isReplay) {
 			return;
 		}
 
-		ctx.features().openNumberVotingScreen(extraData, title, subtitle, max, unavailable, closeOnVote);
+		VLFeatures.of(ctx).openNumberVotingScreen(extraData, title, subtitle, max, unavailable, closeOnVote);
 	}
 }

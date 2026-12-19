@@ -1,24 +1,25 @@
 package dev.latvian.mods.vidlib.feature.cutscene;
 
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.VLFeatures;
 import net.minecraft.network.codec.StreamCodec;
 
-public enum StopCutscenePayload implements SimplePayload {
+public enum StopCutscenePayload implements CustomPayload {
 	INSTANCE;
 
 	@AutoPacket
-	public static final SimplePayloadType<StopCutscenePayload> TYPE = SimplePayloadType.vidlib("cutscene/stop", StreamCodec.unit(INSTANCE));
+	public static final CustomPayloadType<StopCutscenePayload> TYPE = CustomPayloadType.vidlib("cutscene/stop", StreamCodec.unit(INSTANCE));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
 	@Override
 	public void handle(Context ctx) {
-		ctx.features().stopCutscene();
+		VLFeatures.of(ctx).stopCutscene();
 	}
 }

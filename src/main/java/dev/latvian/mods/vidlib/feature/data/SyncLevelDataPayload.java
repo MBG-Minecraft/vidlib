@@ -2,21 +2,22 @@ package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public record SyncLevelDataPayload(ResourceKey<Level> dimension, List<DataMapValue<LevelSessionData<?>>> update) implements SimplePayload {
+public record SyncLevelDataPayload(ResourceKey<Level> dimension, List<DataMapValue<LevelSessionData<?>>> update) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<SyncLevelDataPayload> TYPE = SimplePayloadType.vidlib("sync_level_data", CompositeStreamCodec.of(
+	public static final CustomPayloadType<SyncLevelDataPayload> TYPE = CustomPayloadType.vidlib("sync_level_data", CompositeStreamCodec.of(
 		MCStreamCodecs.DIMENSION, SyncLevelDataPayload::dimension,
-		DataKey.LEVEL.valueListStreamCodec, SyncLevelDataPayload::update,
+		DataKey.LEVEL.valueSyncListStreamCodec, SyncLevelDataPayload::update,
 		SyncLevelDataPayload::new
 	));
 
@@ -25,7 +26,7 @@ public record SyncLevelDataPayload(ResourceKey<Level> dimension, List<DataMapVal
 	}
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
@@ -42,7 +43,7 @@ public record SyncLevelDataPayload(ResourceKey<Level> dimension, List<DataMapVal
 
 	@Override
 	public void handle(Context ctx) {
-		var session = ctx.commonSessionData();
-		session.getLevel(dimension).dataMap.update(session, update);
+		var session = CommonSessionData.of(ctx);
+		session.getLevel(dimension).dataMap.update(session, ctx, update, false);
 	}
 }

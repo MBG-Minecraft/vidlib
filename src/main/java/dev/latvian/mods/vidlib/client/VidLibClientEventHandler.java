@@ -44,7 +44,6 @@ import dev.latvian.mods.vidlib.feature.entity.VLVehicle;
 import dev.latvian.mods.vidlib.feature.imgui.icon.ImIcons;
 import dev.latvian.mods.vidlib.feature.item.RainbowItemTint;
 import dev.latvian.mods.vidlib.feature.item.VidLibTool;
-import dev.latvian.mods.vidlib.feature.misc.ClientModListPayload;
 import dev.latvian.mods.vidlib.feature.misc.DebugTextEvent;
 import dev.latvian.mods.vidlib.feature.misc.MainMenuOpenedEvent;
 import dev.latvian.mods.vidlib.feature.misc.MiscClientUtils;
@@ -629,10 +628,6 @@ public class VidLibClientEventHandler {
 		PlayerProfiles.cache(event.getPlayer().getGameProfile());
 		var session = ClientSessionData.of(Minecraft.getInstance());
 		session.updateReplayState();
-
-		if (!session.clientModListSentDuringConfig) {
-			event.getPlayer().c2s(new ClientModListPayload(PlatformHelper.INSTANCE.getModList()));
-		}
 	}
 
 	@SubscribeEvent

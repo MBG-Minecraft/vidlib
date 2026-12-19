@@ -2,22 +2,22 @@ package dev.latvian.mods.vidlib.feature.actor;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.MCStreamCodecs;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import net.minecraft.world.phys.Vec3;
 
-public record SummonActorPayload(ActorParticleOptions options, Vec3 pos) implements SimplePayload {
+public record SummonActorPayload(ActorParticleOptions options, Vec3 pos) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<SummonActorPayload> TYPE = SimplePayloadType.vidlib("summon_actor", CompositeStreamCodec.of(
+	public static final CustomPayloadType<SummonActorPayload> TYPE = CustomPayloadType.vidlib("summon_actor", CompositeStreamCodec.of(
 		ActorParticleOptions.STREAM_CODEC, SummonActorPayload::options,
 		MCStreamCodecs.VEC3, SummonActorPayload::pos,
 		SummonActorPayload::new
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

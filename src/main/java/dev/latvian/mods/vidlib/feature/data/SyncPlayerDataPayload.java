@@ -2,20 +2,21 @@ package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import dev.latvian.mods.vidlib.feature.session.PlayerSessionData;
 
 import java.util.List;
 import java.util.UUID;
 
-public record SyncPlayerDataPayload(UUID player, List<DataMapValue<PlayerSessionData>> update) implements SimplePayload {
+public record SyncPlayerDataPayload(UUID player, List<DataMapValue<PlayerSessionData>> update) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<SyncPlayerDataPayload> TYPE = SimplePayloadType.vidlib("sync_player_data", CompositeStreamCodec.of(
+	public static final CustomPayloadType<SyncPlayerDataPayload> TYPE = CustomPayloadType.vidlib("sync_player_data", CompositeStreamCodec.of(
 		KLibStreamCodecs.UUID, SyncPlayerDataPayload::player,
-		DataKey.PLAYER.valueListStreamCodec, SyncPlayerDataPayload::update,
+		DataKey.PLAYER.valueSyncListStreamCodec, SyncPlayerDataPayload::update,
 		SyncPlayerDataPayload::new
 	));
 
@@ -24,7 +25,7 @@ public record SyncPlayerDataPayload(UUID player, List<DataMapValue<PlayerSession
 	}
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
@@ -41,7 +42,7 @@ public record SyncPlayerDataPayload(UUID player, List<DataMapValue<PlayerSession
 
 	@Override
 	public void handle(Context ctx) {
-		var session = ctx.commonSessionData();
-		session.getPlayer(player).dataMap.update(session, update);
+		var session = CommonSessionData.of(ctx);
+		session.getPlayer(player).dataMap.update(session, ctx, update, false);
 	}
 }

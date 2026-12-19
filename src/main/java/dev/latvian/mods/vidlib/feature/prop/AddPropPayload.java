@@ -1,16 +1,16 @@
 package dev.latvian.mods.vidlib.feature.prop;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import dev.latvian.mods.vidlib.feature.session.LevelSessionData;
 import net.minecraft.network.codec.ByteBufCodecs;
 
-public record AddPropPayload(PropType<?> propType, PropSpawnType spawnType, int id, long createdTime, byte[] update) implements SimplePayload {
+public record AddPropPayload(PropType<?> propType, PropSpawnType spawnType, int id, long createdTime, byte[] update) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<AddPropPayload> TYPE = SimplePayloadType.vidlib("prop/add", CompositeStreamCodec.of(
+	public static final CustomPayloadType<AddPropPayload> TYPE = CustomPayloadType.vidlib("prop/add", CompositeStreamCodec.of(
 		PropType.STREAM_CODEC, AddPropPayload::propType,
 		PropSpawnType.STREAM_CODEC, AddPropPayload::spawnType,
 		ByteBufCodecs.VAR_INT, AddPropPayload::id,
@@ -24,7 +24,7 @@ public record AddPropPayload(PropType<?> propType, PropSpawnType spawnType, int 
 	}
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

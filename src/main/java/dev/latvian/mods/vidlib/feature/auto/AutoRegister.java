@@ -1,5 +1,6 @@
 package dev.latvian.mods.vidlib.feature.auto;
 
+import dev.latvian.mods.klib.auto.AutoHelper;
 import dev.latvian.mods.klib.util.Lazy;
 import dev.latvian.mods.vidlib.VidLib;
 import org.jetbrains.annotations.ApiStatus;
@@ -17,7 +18,6 @@ import java.util.List;
  * @see ServerCommandHolder
  * @see dev.latvian.mods.vidlib.feature.prop.PropType
  * @see dev.latvian.mods.vidlib.feature.item.VidLibTool
- * @see dev.latvian.mods.vidlib.feature.net.ConfigurationTaskHolder
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
@@ -28,11 +28,11 @@ public @interface AutoRegister {
 		var list = new ArrayList<ScanData>();
 
 		AutoHelper.load(AutoRegister.class, EnumSet.of(ElementType.FIELD), (source, classLoader, ad) -> {
-			var clazz = AutoHelper.initClass(ad, classLoader);
-			var value = AutoHelper.getStaticFieldValue(clazz, ad);
+			var initializedClass = ad.initClass(classLoader);
+			var value = ad.getStaticFieldValue(initializedClass);
 
 			if (value != null) {
-				VidLib.LOGGER.info("Found @AutoRegister field " + clazz.getName() + "." + ad.memberName());
+				VidLib.LOGGER.info("Found @AutoRegister field " + initializedClass.getName() + "." + ad.memberName());
 				list.add(new ScanData(source, value));
 			}
 		});

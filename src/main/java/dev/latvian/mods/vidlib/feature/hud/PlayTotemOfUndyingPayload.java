@@ -1,25 +1,25 @@
 package dev.latvian.mods.vidlib.feature.hud;
 
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
 
-public record PlayTotemOfUndyingPayload(boolean particles, ItemStack itemStack) implements SimplePayload {
+public record PlayTotemOfUndyingPayload(boolean particles, ItemStack itemStack) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<PlayTotemOfUndyingPayload> TYPE = SimplePayloadType.vidlib("play_totem_of_undying", CompositeStreamCodec.of(
+	public static final CustomPayloadType<PlayTotemOfUndyingPayload> TYPE = CustomPayloadType.vidlib("play_totem_of_undying", CompositeStreamCodec.of(
 		ByteBufCodecs.BOOL, PlayTotemOfUndyingPayload::particles,
 		ItemStack.STREAM_CODEC, PlayTotemOfUndyingPayload::itemStack,
 		PlayTotemOfUndyingPayload::new
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

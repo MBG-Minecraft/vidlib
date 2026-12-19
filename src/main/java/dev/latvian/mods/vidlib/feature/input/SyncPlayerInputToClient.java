@@ -3,23 +3,24 @@ package dev.latvian.mods.vidlib.feature.input;
 import dev.latvian.mods.klib.codec.CompositeStreamCodec;
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
 import dev.latvian.mods.klib.entity.PlayerInput;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.VLFeatures;
 
 import java.util.UUID;
 
-public record SyncPlayerInputToClient(UUID player, PlayerInput input) implements SimplePayload {
+public record SyncPlayerInputToClient(UUID player, PlayerInput input) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<SyncPlayerInputToClient> TYPE = SimplePayloadType.vidlib("sync_input_to_client", CompositeStreamCodec.of(
+	public static final CustomPayloadType<SyncPlayerInputToClient> TYPE = CustomPayloadType.vidlib("sync_input_to_client", CompositeStreamCodec.of(
 		KLibStreamCodecs.UUID, SyncPlayerInputToClient::player,
 		PlayerInput.STREAM_CODEC, SyncPlayerInputToClient::input,
 		SyncPlayerInputToClient::new
 	));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
@@ -30,6 +31,6 @@ public record SyncPlayerInputToClient(UUID player, PlayerInput input) implements
 
 	@Override
 	public void handle(Context ctx) {
-		ctx.features().updateInput(ctx.level(), player, input);
+		VLFeatures.of(ctx).updateInput(ctx.level(), player, input);
 	}
 }

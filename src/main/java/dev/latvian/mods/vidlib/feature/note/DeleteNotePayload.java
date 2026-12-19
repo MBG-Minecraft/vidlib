@@ -1,24 +1,25 @@
 package dev.latvian.mods.vidlib.feature.note;
 
 import dev.latvian.mods.klib.codec.KLibStreamCodecs;
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
+import dev.latvian.mods.vidlib.feature.VLFeatures;
 
 import java.util.UUID;
 
-public record DeleteNotePayload(UUID id) implements SimplePayload {
+public record DeleteNotePayload(UUID id) implements CustomPayload {
 	@AutoPacket
-	public static final SimplePayloadType<DeleteNotePayload> TYPE = SimplePayloadType.vidlib("delete_note", KLibStreamCodecs.UUID.map(DeleteNotePayload::new, DeleteNotePayload::id));
+	public static final CustomPayloadType<DeleteNotePayload> TYPE = CustomPayloadType.vidlib("delete_note", KLibStreamCodecs.UUID.map(DeleteNotePayload::new, DeleteNotePayload::id));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 
 	@Override
 	public void handle(Context ctx) {
-		ctx.features().deleteNote(id);
+		VLFeatures.of(ctx).deleteNote(id);
 	}
 }

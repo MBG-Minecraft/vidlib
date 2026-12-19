@@ -2,6 +2,7 @@ package dev.latvian.mods.vidlib.feature.session;
 
 import dev.latvian.mods.klib.color.Color;
 import dev.latvian.mods.klib.entity.PlayerInput;
+import dev.latvian.mods.klib.net.Context;
 import dev.latvian.mods.klib.util.SkinTexture;
 import dev.latvian.mods.vidlib.core.VLExtensions;
 import dev.latvian.mods.vidlib.feature.clothing.PlayerClothing;
@@ -28,6 +29,10 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 
 	public static PlayerSessionData of(Player player) {
 		return VLExtensions.compute(player, 522, FACTORY);
+	}
+
+	public static PlayerSessionData of(Context ctx) {
+		return of(ctx.player());
 	}
 
 	public final CommonSessionData commonData;

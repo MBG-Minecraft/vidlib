@@ -1,21 +1,21 @@
 package dev.latvian.mods.vidlib.feature.chunks;
 
-import dev.latvian.mods.vidlib.feature.auto.AutoPacket;
-import dev.latvian.mods.vidlib.feature.net.Context;
-import dev.latvian.mods.vidlib.feature.net.SimplePayload;
-import dev.latvian.mods.vidlib.feature.net.SimplePayloadType;
+import dev.latvian.mods.klib.net.AutoPacket;
+import dev.latvian.mods.klib.net.Context;
+import dev.latvian.mods.klib.net.CustomPayload;
+import dev.latvian.mods.klib.net.CustomPayloadType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.codec.StreamCodec;
 
-public record PlayReloadChunksPayload() implements SimplePayload {
+public record PlayReloadChunksPayload() implements CustomPayload {
 
 	public static final PlayReloadChunksPayload INSTANCE = new PlayReloadChunksPayload();
 
 	@AutoPacket
-	public static final SimplePayloadType<PlayReloadChunksPayload> TYPE = SimplePayloadType.vidlib("reload_chunks", StreamCodec.unit(INSTANCE));
+	public static final CustomPayloadType<PlayReloadChunksPayload> TYPE = CustomPayloadType.vidlib("reload_chunks", StreamCodec.unit(INSTANCE));
 
 	@Override
-	public SimplePayloadType<?> getType() {
+	public CustomPayloadType<?> getType() {
 		return TYPE;
 	}
 

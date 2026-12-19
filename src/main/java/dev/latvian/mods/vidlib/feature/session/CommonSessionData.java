@@ -6,17 +6,22 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import dev.latvian.mods.klib.KLibBuiltInRegistries;
 import dev.latvian.mods.klib.knumber.KNumberVariables;
+import dev.latvian.mods.klib.net.Context;
 import dev.latvian.mods.klib.net.S2CPacketConsumer;
+import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.registry.Ref;
+import dev.latvian.mods.klib.util.GameUtils;
 import dev.latvian.mods.klib.util.LevelGameTimeProvider;
 import dev.latvian.mods.klib.util.PauseType;
+import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.vidlib.VidLib;
+import dev.latvian.mods.vidlib.core.api.client.VLClientPacketListener;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMap;
+import dev.latvian.mods.vidlib.feature.data.InitLevelDataPayload;
+import dev.latvian.mods.vidlib.feature.data.InitPlayerDataPayload;
+import dev.latvian.mods.vidlib.feature.data.InitServerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.InternalServerData;
-import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
-import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
-import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
 import dev.latvian.mods.vidlib.feature.input.SyncPlayerInputToClient;
 import dev.latvian.mods.vidlib.feature.prop.builtin.tv.TVData;
 import dev.latvian.mods.vidlib.feature.zone.LevelZones;
@@ -35,6 +40,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -55,6 +61,15 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		return PlayerSessionData.of(player).commonData;
 	}
 
+	public static CommonSessionData of(Context ctx) {
+		return switch (ctx.listener()) {
+			case VLClientPacketListener listener -> listener.vl$getCommonData();
+			case ServerCommonPacketListenerImpl lc -> ServerSessionData.of(GameUtils.getServer(lc));
+			case null, default -> throw new IllegalStateException("Unknown listener type: " + ctx.listener());
+		};
+	}
+
+	public final Side side;
 	public final Map<ResourceKey<Level>, LevelSessionData<?>> levelMap;
 	public final Map<UUID, PlayerSessionData> playerMap;
 	public final KNumberVariables globalVariables;
@@ -66,8 +81,10 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 	public TagParser<Tag> nbtParser;
 	public boolean isReplay;
 	public final Map<String, ParticleOptions> particleCache;
+	public PlatformType serverPlatformType;
 
-	public CommonSessionData(RegistryAccess registryAccess) {
+	public CommonSessionData(Side side, RegistryAccess registryAccess) {
+		this.side = side;
 		this.levelMap = new Reference2ObjectOpenHashMap<>();
 		this.playerMap = new Object2ObjectOpenHashMap<>();
 		this.globalVariables = new KNumberVariables();
@@ -76,6 +93,7 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		updateOps(registryAccess);
 		this.isReplay = false;
 		this.particleCache = new Object2ObjectOpenHashMap<>();
+		this.serverPlatformType = PlatformType.OTHER;
 	}
 
 	public abstract ResourceManager getResourceManager();
@@ -127,9 +145,6 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 
 	public void removePlayer(UUID uuid) {
 		playerMap.remove(uuid);
-	}
-
-	public void setClientModListSentDuringConfig() {
 	}
 
 	public ParticleOptions getParticleOptions(String string) {
@@ -190,21 +205,21 @@ public abstract class CommonSessionData implements LevelGameTimeProvider {
 		dataMap.set(InternalServerData.TV, value);
 	}
 
-	public void syncData(S2CPacketConsumer packets, @Nullable PlayerSessionData self) {
-		dataMap.syncAll(packets, SyncServerDataPayload::new);
+	public void syncData(RegistryAccess registryAccess, PlatformType platformType, S2CPacketConsumer packets, @Nullable PlayerSessionData self) {
+		dataMap.s2cInit(registryAccess, platformType, packets, InitServerDataPayload::new);
 
 		for (var levelData : levelMap.values()) {
-			levelData.dataMap.syncAll(packets, SyncLevelDataPayload::new);
+			levelData.dataMap.s2cInit(registryAccess, platformType, packets, InitLevelDataPayload::new);
 		}
 
 		if (self != null) {
-			self.dataMap.syncAll(packets, SyncPlayerDataPayload::new);
+			self.dataMap.s2cInit(registryAccess, platformType, packets, InitPlayerDataPayload::new);
 		}
 
 		for (var s : playerMap.values()) {
 			if (s != self) {
 				packets.s2c(new SyncPlayerInputToClient(s.uuid, s.input));
-				s.dataMap.syncAll(packets, SyncPlayerDataPayload::new);
+				s.dataMap.s2cInit(registryAccess, platformType, packets, InitPlayerDataPayload::new);
 			}
 		}
 	}

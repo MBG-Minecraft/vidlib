@@ -19,6 +19,7 @@ public record SkyboxTextureId(
 
 	public static final SkyboxTextureId NONE = new SkyboxTextureId(ID.mc("none"));
 	public static final SkyboxTextureId TEMPLATE = new SkyboxTextureId(ID.vidlib("template"));
+	public static final SkyboxTextureId TV = new SkyboxTextureId(ID.vidlib("tv"));
 
 	public SkyboxTextureId(Identifier id) {
 		this(

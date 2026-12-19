@@ -69,6 +69,7 @@ public interface AtmospherePresets {
 	Lazy<EnvironmentAttributeMap> NO_FOG = Lazy.of(() -> EnvironmentAttributeMap.builder().set(EnvironmentAttributes.FOG_START_DISTANCE, 8192F).set(EnvironmentAttributes.FOG_END_DISTANCE, 8192F).build());
 	Lazy<EnvironmentAttributeMap> ASH = Lazy.of(() -> EnvironmentAttributeMap.builder().modify(EnvironmentAttributes.AMBIENT_PARTICLES, ListModifier.append(), AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F)).build());
 	Lazy<EnvironmentAttributeMap> TILTED_CELESTIALS = Lazy.of(() -> EnvironmentAttributeMap.builder().set(EnvironmentAttributes.MOON_ANGLE, 45F).set(EnvironmentAttributes.SUN_ANGLE, 45F).set(VidLibEnvironmentAttributes.CELESTIAL_TILT.get(), 140F).build());
+	Lazy<EnvironmentAttributeMap> TV_SKYBOX = Lazy.of(() -> EnvironmentAttributeMap.builder().set(VidLibEnvironmentAttributes.SKYBOX.get(), SkyboxData.of(SkyboxTextureId.TV)).build());
 
 	Lazy<EnvironmentAttributeMap> TEMPLATE_SKYBOX = Lazy.of(() -> skybox(SkyboxTextureId.TEMPLATE).build());
 
@@ -90,6 +91,7 @@ public interface AtmospherePresets {
 		Map.entry("no_fog", NO_FOG),
 		Map.entry("ash", ASH),
 		Map.entry("tilted_celestials", TILTED_CELESTIALS),
+		Map.entry("tv_skybox", TV_SKYBOX),
 		Map.entry("template_skybox", TEMPLATE_SKYBOX)
 	));
 

@@ -7,6 +7,7 @@ import dev.latvian.mods.klib.bulk.BulkLevelModificationBundle;
 import dev.latvian.mods.klib.entity.EntityUtils;
 import dev.latvian.mods.klib.knumber.KNumberContext;
 import dev.latvian.mods.klib.math.HitBuilder;
+import dev.latvian.mods.klib.net.Context;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.util.PauseType;
 import dev.latvian.mods.vidlib.feature.bulk.BulkLevelModificationHolder;
@@ -47,6 +48,10 @@ public abstract class LevelSessionData<P extends Props> {
 		} else {
 			return VLPlatformHelper.INSTANCE.getClientSessionData(level);
 		}
+	}
+
+	public static LevelSessionData<?> of(Context ctx) {
+		return of(ctx.level());
 	}
 
 	public final CommonSessionData commonData;

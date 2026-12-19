@@ -5,8 +5,10 @@ import com.google.common.cache.CacheBuilder;
 import dev.latvian.mods.klib.core.NoMixinException;
 import dev.latvian.mods.klib.texture.SpriteKey;
 import dev.latvian.mods.klib.texture.UV;
+import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMapValue;
+import dev.latvian.mods.vidlib.feature.data.TrackedDataMapValue;
 import dev.latvian.mods.vidlib.feature.data.UpdateLevelDataValuePayload;
 import dev.latvian.mods.vidlib.feature.data.UpdatePlayerDataValuePayload;
 import dev.latvian.mods.vidlib.feature.data.UpdateServerDataValuePayload;
@@ -22,6 +24,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,6 +33,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiFunction;
 
 @SuppressWarnings("resource")
 public interface VLMinecraftClient {
@@ -61,16 +65,23 @@ public interface VLMinecraftClient {
 		return sprite.isSpecial() ? UV.FULL : getSprite(sprite).uv();
 	}
 
+	default <KArg, K, T> void updateDataValue(KArg arg, DataKey<K, T> key, T value, BiFunction<KArg, List<DataMapValue<K>>, CustomPacketPayload> payload) {
+		var player = vl$self().player;
+		var tracked = new TrackedDataMapValue<>(key, Side.CLIENT);
+		tracked.value = value;
+		player.c2s(payload.apply(arg, List.of(DataMapValue.create(player.registryAccess(), vl$getCommonData().serverPlatformType, tracked, false))));
+	}
+
 	default <T> void updateServerDataValue(DataKey<CommonSessionData, T> key, T value) {
-		vl$self().player.c2s(new UpdateServerDataValuePayload(List.of(new DataMapValue<>(key, value))));
+		updateDataValue((Void) null, key, value, UpdateServerDataValuePayload::new);
 	}
 
 	default <T> void updateLevelDataValue(ResourceKey<Level> dimension, DataKey<LevelSessionData<?>, T> key, T value) {
-		vl$self().player.c2s(new UpdateLevelDataValuePayload(dimension, List.of(new DataMapValue<>(key, value))));
+		updateDataValue(dimension, key, value, UpdateLevelDataValuePayload::new);
 	}
 
 	default <T> void updatePlayerDataValue(UUID player, DataKey<PlayerSessionData, T> key, T value) {
-		vl$self().player.c2s(new UpdatePlayerDataValuePayload(player, List.of(new DataMapValue<>(key, value))));
+		updateDataValue(player, key, value, UpdatePlayerDataValuePayload::new);
 	}
 
 	default <T> void updatePlayerDataValue(DataKey<PlayerSessionData, T> type, T value) {

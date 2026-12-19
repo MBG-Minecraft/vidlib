@@ -8,9 +8,11 @@ import dev.latvian.mods.klib.math.Identity;
 import dev.latvian.mods.klib.math.ProjectedCoordinates;
 import dev.latvian.mods.klib.math.Rotation;
 import dev.latvian.mods.klib.particle.ShapeParticleOptions;
+import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.registry.Ref;
 import dev.latvian.mods.klib.texture.SpriteKey;
 import dev.latvian.mods.klib.util.PauseType;
+import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.klib.util.client.InputUtils;
 import dev.latvian.mods.replay.api.ReplayAPI;
 import dev.latvian.mods.replay.api.ReplayMarkerData;
@@ -126,13 +128,12 @@ public class ClientSessionData extends CommonSessionData implements VLFeatures, 
 	public Map<UUID, Color> glowColors;
 	public WorldBorderOverride worldBorderOverrideStart;
 	public WorldBorderOverride worldBorderOverrideEnd;
-	public boolean clientModListSentDuringConfig;
 	public List<ReplayMarkerData> markers;
 	public Map<UUID, Note> notes;
 	public final Int2IntMap entityBrightnessOverrides;
 
 	public ClientSessionData(Minecraft mc, RegistryAccess registryAccess, UUID localPlayerUUID) {
-		super(registryAccess);
+		super(Side.CLIENT, registryAccess);
 		this.mc = mc;
 		this.localPlayer = new LocalPlayerSessionData(this, localPlayerUUID);
 
@@ -142,12 +143,12 @@ public class ClientSessionData extends CommonSessionData implements VLFeatures, 
 		this.globalVariables = new KNumberVariables();
 		this.debugDecals = new ArrayList<>();
 		this.screenEffects = new ArrayList<>();
-		this.clientModListSentDuringConfig = false;
 		this.markers = new ArrayList<>();
 		this.glowColors = new Object2ObjectLinkedOpenHashMap<>();
 		this.notes = new Object2ObjectLinkedOpenHashMap<>();
 		this.entityBrightnessOverrides = new Int2IntOpenHashMap();
 		this.entityBrightnessOverrides.defaultReturnValue(-1);
+		this.serverPlatformType = PlatformType.OTHER;
 
 		VidLib.LOGGER.info("Client Session Data Initialized");
 
@@ -341,11 +342,6 @@ public class ClientSessionData extends CommonSessionData implements VLFeatures, 
 		if (uuid.equals(localPlayer.uuid)) {
 			mc.getConnection().disconnect(Component.literal("Your player data was reset"));
 		}
-	}
-
-	@Override
-	public void setClientModListSentDuringConfig() {
-		clientModListSentDuringConfig = true;
 	}
 
 	@Nullable
