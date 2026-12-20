@@ -38,7 +38,7 @@ public class DataMapOverrides {
 		}
 
 		public void setLevel(long time, ResourceKey<Level> dimension, DataKey<LevelSessionData<?>, ?> key, Object value) {
-			set(time, levels.computeIfAbsent(dimension, new Reference2ObjectOpenHashMap<>()), key, value);
+			set(time, levels.computeIfAbsent(dimension, _ -> new Reference2ObjectOpenHashMap<>()), key, value);
 		}
 
 		public void setPlayer(long time, UUID player, DataKey<PlayerSessionData, ?> key, Object value) {
