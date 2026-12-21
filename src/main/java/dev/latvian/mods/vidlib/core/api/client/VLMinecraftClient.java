@@ -5,7 +5,6 @@ import com.google.common.cache.CacheBuilder;
 import dev.latvian.mods.klib.core.NoMixinException;
 import dev.latvian.mods.klib.texture.SpriteKey;
 import dev.latvian.mods.klib.texture.UV;
-import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMapValue;
 import dev.latvian.mods.vidlib.feature.data.TrackedDataMapValue;
@@ -67,7 +66,7 @@ public interface VLMinecraftClient {
 
 	default <KArg, K, T> void updateDataValue(KArg arg, DataKey<K, T> key, T value, BiFunction<KArg, List<DataMapValue<K>>, CustomPacketPayload> payload) {
 		var player = vl$self().player;
-		var tracked = new TrackedDataMapValue<>(key, Side.CLIENT);
+		var tracked = new TrackedDataMapValue<>(key);
 		tracked.value = value;
 		player.c2s(payload.apply(arg, List.of(DataMapValue.create(player.registryAccess(), vl$getCommonData().serverPlatformType, tracked, false))));
 	}

@@ -1,6 +1,8 @@
 package dev.latvian.mods.vidlib.integration.replay;
 
 import dev.latvian.mods.klib.KLib;
+import dev.latvian.mods.klib.platform.PlatformType;
+import dev.latvian.mods.klib.util.Cast;
 import dev.latvian.mods.replay.api.ReplayMarkerData;
 import dev.latvian.mods.replay.api.ReplayMarkerGroup;
 import dev.latvian.mods.replay.api.ReplayMarkerType;
@@ -22,7 +24,12 @@ import dev.latvian.mods.replay.api.event.ReplayWindowsMenuBarEvent;
 import dev.latvian.mods.vidlib.VidLib;
 import dev.latvian.mods.vidlib.client.VidLibClientEventHandler;
 import dev.latvian.mods.vidlib.feature.client.VidLibHUD;
+import dev.latvian.mods.vidlib.feature.data.DataKey;
 import dev.latvian.mods.vidlib.feature.data.DataMapOverrides;
+import dev.latvian.mods.vidlib.feature.data.DataMapValue;
+import dev.latvian.mods.vidlib.feature.data.InitLevelDataPayload;
+import dev.latvian.mods.vidlib.feature.data.InitPlayerDataPayload;
+import dev.latvian.mods.vidlib.feature.data.InitServerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncLevelDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncPlayerDataPayload;
 import dev.latvian.mods.vidlib.feature.data.SyncServerDataPayload;
@@ -58,6 +65,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -69,14 +77,35 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 @EventBusSubscriber(modid = VidLib.ID, value = Dist.CLIENT)
 public class VLReplayIntegration {
+	@Nullable
+	private static Object decodeOverrideValue(RegistryAccess registryAccess, DataKey<?, ?> key, @Nullable Object value) {
+		try {
+			return key.decode(registryAccess, PlatformType.OTHER, value);
+		} catch (Exception ex) {
+			VidLib.LOGGER.warn("Failed to decode recorded data override for " + key, ex);
+			return null;
+		}
+	}
+
+	private static void addOverrides(RegistryAccess registryAccess, List<? extends DataMapValue<?>> update, BiConsumer<DataKey<?, ?>, Object> setter) {
+		for (var u : update) {
+			if (u.key() != null) {
+				setter.accept(u.key(), decodeOverrideValue(registryAccess, u.key(), u.value()));
+			}
+		}
+	}
+
 	@SubscribeEvent
 	public static void replaySessionOpened(ReplaySessionOpenedEvent event) {
 		var registryAccess = event.getSession().getRegistryAccess();
@@ -95,27 +124,12 @@ public class VLReplayIntegration {
 				long now = entry.gameTime();
 
 				switch (c.payload()) {
-					case SyncServerDataPayload p -> {
-						for (var u : p.update()) {
-							if (u.key() != null) {
-								dataMapOverrideBuilder.setServer(now, u.key(), u.value());
-							}
-						}
-					}
-					case SyncLevelDataPayload p -> {
-						for (var u : p.update()) {
-							if (u.key() != null) {
-								dataMapOverrideBuilder.setLevel(now, p.dimension(), u.key(), u.value());
-							}
-						}
-					}
-					case SyncPlayerDataPayload p -> {
-						for (var u : p.update()) {
-							if (u.key() != null) {
-								dataMapOverrideBuilder.setPlayer(now, p.player(), u.key(), u.value());
-							}
-						}
-					}
+					case SyncServerDataPayload p -> addOverrides(registryAccess, p.update(), (key, value) -> dataMapOverrideBuilder.setServer(now, Cast.to(key), value));
+					case InitServerDataPayload p -> addOverrides(registryAccess, p.update(), (key, value) -> dataMapOverrideBuilder.setServer(now, Cast.to(key), value));
+					case SyncLevelDataPayload p -> addOverrides(registryAccess, p.update(), (key, value) -> dataMapOverrideBuilder.setLevel(now, p.dimension(), Cast.to(key), value));
+					case InitLevelDataPayload p -> addOverrides(registryAccess, p.update(), (key, value) -> dataMapOverrideBuilder.setLevel(now, p.dimension(), Cast.to(key), value));
+					case SyncPlayerDataPayload p -> addOverrides(registryAccess, p.update(), (key, value) -> dataMapOverrideBuilder.setPlayer(now, p.player(), Cast.to(key), value));
+					case InitPlayerDataPayload p -> addOverrides(registryAccess, p.update(), (key, value) -> dataMapOverrideBuilder.setPlayer(now, p.player(), Cast.to(key), value));
 					// Legacy
 					case AddPropPayload p -> {
 						var map = new IdentityHashMap<PropData<?, ?>, Object>();

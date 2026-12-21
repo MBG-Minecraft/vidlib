@@ -2,7 +2,6 @@ package dev.latvian.mods.vidlib.feature.data;
 
 import dev.latvian.mods.klib.platform.PlatformType;
 import dev.latvian.mods.klib.util.Cast;
-import dev.latvian.mods.klib.util.Side;
 import dev.latvian.mods.vidlib.feature.session.CommonSessionData;
 import net.minecraft.core.RegistryAccess;
 import org.jspecify.annotations.Nullable;
@@ -15,9 +14,9 @@ public class TrackedDataMapValue<K, T> {
 	public int sync;
 	public int changeCount;
 
-	public TrackedDataMapValue(DataKey<K, T> dataKey, Side side) {
+	public TrackedDataMapValue(DataKey<K, T> dataKey) {
 		this.dataKey = dataKey;
-		this.defaultValue = side.isServer() || dataKey.isTrusted() ? dataKey.getDefaultValue() : null;
+		this.defaultValue = dataKey.getDefaultValue();
 		this.value = defaultValue;
 		this.save = -1;
 		this.sync = -1;

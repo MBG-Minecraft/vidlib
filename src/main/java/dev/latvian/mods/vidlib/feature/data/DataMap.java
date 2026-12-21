@@ -42,7 +42,7 @@ public class DataMap<K> {
 		this.superOverrides = null;
 
 		for (var type : storage.all.values()) {
-			this.map[type.index()] = new TrackedDataMapValue<>(type, commonData.side);
+			this.map[type.index()] = new TrackedDataMapValue<>(type);
 		}
 	}
 

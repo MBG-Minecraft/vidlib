@@ -154,7 +154,7 @@ public class ClothedPlayerSkinTexture extends PersistentPixelTexture {
 	}
 
 	public static ClientAsset.@Nullable Texture replace(Minecraft mc, ClientAsset skin, PlayerModelType model, PlayerClothing playerClothing) {
-		if (ClothingPresets.ready && playerClothing != PlayerClothing.NONE) {
+		if (ClothingPresets.ready && playerClothing != null && playerClothing != PlayerClothing.NONE) {
 			var skinImage = MiscClientUtils.SKIN_IMAGE_MAP.get(skin.id());
 
 			if (skinImage == null) {

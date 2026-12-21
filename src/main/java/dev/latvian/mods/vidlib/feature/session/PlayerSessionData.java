@@ -146,7 +146,8 @@ public class PlayerSessionData implements Comparable<PlayerSessionData> {
 	}
 
 	public PlayerClothing getClothing() {
-		return dataMap.get(InternalPlayerData.CLOTHING);
+		var clothing = dataMap.get(InternalPlayerData.CLOTHING);
+		return clothing == null ? PlayerClothing.NONE : clothing;
 	}
 
 	public void setClothing(PlayerClothing clothing) {
